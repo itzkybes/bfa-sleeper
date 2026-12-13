@@ -265,7 +265,7 @@
       </section>
     {/each}
 
-    <p class="rules-note">The selected season controls the historical regular-season length and playoff/Toilet Bowl field sizes. Keeper, trade, and waiver bullets describe the current BFA operating rules. For a scoring comparison sandbox, open the <a href="/scoring-lab">Scoring Lab</a>.</p>
+    <p class="rules-note">The selected season controls the historical regular-season length and playoff/Toilet Bowl field sizes. Keeper, trade, and waiver bullets describe the BFA operating rules.</p>
   {/if}
 </div>
 

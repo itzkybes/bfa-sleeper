@@ -18,7 +18,6 @@ from Sleeper and cached in the browser.
 | `/rosters`        | Single-team **Owner Hub** — career stats, Franchise Records, starters / bench / taxi |
 | `/standings`      | Regular-season + playoff records with weekly PF trend sparklines and the Regular Season MVP Race |
 | `/drafts`         | Historical Sleeper draft boards and a projected next-season first-round order |
-| `/scoring-lab`    | Compare current scoring with proposed weights using NBA season box-score totals |
 | `/matchups`       | **Weekly Recap** — Top 3 Performances, Biggest Blowout, Closest Game, Highest-Scoring Matchup, Bust of the Week, plus head-to-head cards |
 | `/power-rankings` | Rolling four-week form: W-L, average score, margin, score trend, and movement |
 | `/team/[username]`| Per-roster matchup history — H2H summary, opponent records, and weekly results |
@@ -135,10 +134,6 @@ pre-draft, drafting, and unknown seasons expose no weekly stats. The Owner Hub
 uses the same completed matchup snapshots for scores and results. Its live
 schedule lookup is used only to label upcoming opponents, never to count an
 upcoming week as a played result.
-
-### Scoring Lab
-
-The Scoring Lab compares the live Sleeper scoring settings with an editable proposed core. It uses an independent NBA season-totals feed, not the BFA selected-game snapshots. Historical BFA weekly scores cannot be regraded from the current snapshot format because those files intentionally preserve fantasy points rather than raw per-category box scores. Milestone bonuses and game-level foul categories are excluded from the simulation and disclosed in the UI.
 
 ### Draft archive and projection
 

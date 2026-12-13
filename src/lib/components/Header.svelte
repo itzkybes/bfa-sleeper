@@ -48,7 +48,6 @@
     { href: '/standings', label: 'Standings' },
     { href: '/power-rankings', label: 'Trends' },
     { href: '/drafts', label: 'Drafts' },
-    { href: '/scoring-lab', label: 'Scoring Lab' },
     {
       href: '/records',
       label: 'Records',
