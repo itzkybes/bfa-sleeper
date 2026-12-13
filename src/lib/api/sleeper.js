@@ -424,6 +424,51 @@ export async function getCurrentWeekForLeague(leagueId, { maxWeek = 25, minAvg =
   return null;
 }
 
+// ─── Drafts ─────────────────────────────────────────────────────────────
+
+/** List every draft associated with one season of the league. */
+export async function getDraftsForLeague(leagueId, ttl = CACHE_1_HOUR) {
+  try {
+    const data = await fetchWithCache(
+      BASE + '/league/' + encodeURIComponent(leagueId) + '/drafts',
+      {},
+      ttl
+    );
+    return Array.isArray(data) ? data : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+/** Pick-by-pick results for a Sleeper draft. */
+export async function getDraftPicks(draftId, ttl = CACHE_1_HOUR) {
+  if (!draftId) return [];
+  try {
+    const data = await fetchWithCache(
+      BASE + '/draft/' + encodeURIComponent(draftId) + '/picks',
+      {},
+      ttl
+    );
+    return Array.isArray(data) ? data : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+/** Current ownership of traded picks, including future draft years. */
+export async function getLeagueTradedPicks(leagueId, ttl = CACHE_5_MIN) {
+  try {
+    const data = await fetchWithCache(
+      BASE + '/league/' + encodeURIComponent(leagueId) + '/traded_picks',
+      {},
+      ttl
+    );
+    return Array.isArray(data) ? data : [];
+  } catch (e) {
+    return [];
+  }
+}
+
 // ─── Transactions / Trades ──────────────────────────────────────────────
 
 /**

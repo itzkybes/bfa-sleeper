@@ -17,12 +17,15 @@ from Sleeper and cached in the browser.
 | `/`               | BFA hero, "Rando Player" spotlight, and filterable Recent Transactions (trades, waivers, free agents) |
 | `/rosters`        | Single-team **Owner Hub** — career stats, Franchise Records, starters / bench / taxi |
 | `/standings`      | Regular-season + playoff records with weekly PF trend sparklines and the Regular Season MVP Race |
+| `/drafts`         | Historical Sleeper draft boards and a projected next-season first-round order |
+| `/scoring-lab`    | Compare current scoring with proposed weights using NBA season box-score totals |
 | `/matchups`       | **Weekly Recap** — Top 3 Performances, Biggest Blowout, Closest Game, Highest-Scoring Matchup, Bust of the Week, plus head-to-head cards |
 | `/power-rankings` | Rolling four-week form: W-L, average score, margin, score trend, and movement |
 | `/team/[username]`| Per-roster matchup history — H2H summary, opponent records, and weekly results |
 | `/records-team`   | All-time team records, biggest blowouts/nailbiters, and head-to-head matrix |
 | `/records-player` | Season MVPs, All-Time MVP Awards, All-Time Best Player by Team, and cumulative Regular Season / Playoffs scoring leaders by franchise |
 | `/honor-hall`     | Champions, Biggest Loser, three MVPs, and final standings |
+| `/admin/data-integrity` | Read-only checks for missing weeks, malformed matchups, score data, and playoff metadata |
 | `/admin/generate-season-matchups` | Browser-based season snapshot utility |
 
 ### Site map
@@ -132,6 +135,18 @@ pre-draft, drafting, and unknown seasons expose no weekly stats. The Owner Hub
 uses the same completed matchup snapshots for scores and results. Its live
 schedule lookup is used only to label upcoming opponents, never to count an
 upcoming week as a played result.
+
+### Scoring Lab
+
+The Scoring Lab compares the live Sleeper scoring settings with an editable proposed core. It uses an independent NBA season-totals feed, not the BFA selected-game snapshots. Historical BFA weekly scores cannot be regraded from the current snapshot format because those files intentionally preserve fantasy points rather than raw per-category box scores. Milestone bonuses and game-level foul categories are excluded from the simulation and disclosed in the UI.
+
+### Draft archive and projection
+
+The Drafts page reads actual season draft objects and pick results from Sleeper. Its next-season first-round projection reverses final bracket placements only when the season and bracket are complete; otherwise it labels the standings-based order as provisional. Traded future picks are shown separately from the original standings slot.
+
+### Data integrity
+
+The read-only Data Integrity page checks the completed weeks in each checked-in season snapshot. It excludes the active scoring week, future weeks, and does not write to the repository or Sleeper.
 
 ### Owner Hub (rosters page)
 
