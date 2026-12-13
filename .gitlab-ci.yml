@@ -64,8 +64,9 @@ codebase_diagrams:
 test_and_build:
   stage: test
   extends: .node_job
+  coverage: '/all files\\s*\\|\\s*([0-9]+(?:\\.[0-9]+)?)/'
   script:
-    - yarn test
+    - yarn test:coverage
     - yarn build
   <<: *pipeline_rules
 
