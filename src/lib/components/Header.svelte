@@ -150,9 +150,9 @@
       aria-label={open ? 'Close menu' : 'Open menu'}
       data-testid="mobile-menu-toggle"
     >
-      <span class="bar" class:open></span>
-      <span class="bar" class:open></span>
-      <span class="bar" class:open></span>
+      <svg class:open viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false">
+        <path d="M3 6h18M3 12h18M3 18h18" />
+      </svg>
     </button>
   </div>
 
@@ -382,9 +382,9 @@
     transition: transform var(--t-base), opacity var(--t-base);
   }
 
-  .bar.open:nth-child(1) { transform: translateY(7px) rotate(45deg); }
-  .bar.open:nth-child(2) { opacity: 0; }
-  .bar.open:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+  .bar.open:nth-of-type(1) { transform: translateY(7px) rotate(45deg); }
+  .bar.open:nth-of-type(2) { opacity: 0; }
+  .bar.open:nth-of-type(3) { transform: translateY(-7px) rotate(-45deg); }
 
   /* Mobile menu */
   .mobile-menu {
@@ -459,5 +459,117 @@
   @media (max-width: 480px) {
     .brand-line-2 { display: none; }
     .brand-line-1 { font-size: 1.5rem; }
+  }
+
+  /* Navigation and header polish */
+  .header-inner { gap: .8rem; padding-top: .65rem; padding-bottom: .65rem; }
+  .brand { gap: .55rem; flex-shrink: 0; }
+  .brand-logo { width: 60px; height: 60px; }
+  .brand-line-1 { font-size: 1.48rem; }
+  .brand-line-2 { font-size: .78rem; letter-spacing: .12em; }
+  .nav-desktop { flex-wrap: nowrap; gap: .08rem; min-width: 0; }
+  .nav-link, .records-btn {
+    white-space: nowrap; flex-shrink: 0; padding: .55rem .55rem;
+    font-size: .68rem; letter-spacing: .075em;
+  }
+  .nav-link.active::after, .nav-item.has-children.active > .records-btn::after {
+    left: .55rem; right: .55rem;
+  }
+  .site-header { border-bottom-width: 3px; }
+  .hamburger { align-items: center; flex-direction: column; justify-content: center; gap: 5px; padding: 0; width: 42px; height: 42px; }
+  .hamburger .bar { width: 22px; height: 2px; border-radius: 2px; }
+  .hamburger .bar.open:nth-of-type(1) { transform: translateY(7px) rotate(45deg); }
+  .hamburger .bar.open:nth-of-type(2) { opacity: 0; }
+  .hamburger .bar.open:nth-of-type(3) { transform: translateY(-7px) rotate(-45deg); }
+  @media (max-width: 1100px) {
+    .nav-desktop { display: none; }
+    .hamburger { display: inline-flex; }
+    .brand-logo { width: 56px; height: 56px; }
+    .brand-line-1 { font-size: 1.35rem; }
+    .brand-line-2 { font-size: .76rem; }
+    .header-inner { padding: .65rem var(--s-4); }
+  }
+  @media (max-width: 480px) {
+    .brand-logo { width: 48px; height: 48px; }
+    .brand-line-1 { font-size: 1.25rem; }
+    .mobile-inner { padding: .65rem var(--s-3); }
+    .mobile-link { padding: .75rem .7rem; font-size: .76rem; }
+  }
+
+
+  /* Give the desktop navigation the full available header width */
+  .wrap.header-inner {
+    width: 100%;
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+    box-sizing: border-box;
+    gap: 1.25rem;
+    padding-left: clamp(1rem, 2.5vw, 2.5rem);
+    padding-right: clamp(1rem, 2.5vw, 2.5rem);
+  }
+  .brand { flex: 0 0 auto; }
+  .nav-desktop {
+    flex: 1 1 auto;
+    justify-content: flex-start;
+    gap: .45rem;
+    margin-left: clamp(.5rem, 1vw, 1rem);
+  }
+  .nav-link, .records-btn {
+    padding: .68rem .62rem;
+    font-size: .77rem;
+    letter-spacing: .085em;
+    gap: .4rem;
+  }
+  .nav-link.active::after, .nav-item.has-children.active > .records-btn::after {
+    left: .62rem;
+    right: .62rem;
+  }
+  @media (max-width: 1100px) {
+    .nav-desktop { display: none; }
+    .hamburger { display: inline-flex; }
+  }
+
+
+  /* High-contrast mobile menu control: visible bars, no empty outline button */
+  .site-header .hamburger {
+    appearance: none;
+    -webkit-appearance: none;
+    border: 0 !important;
+    outline: none;
+    box-shadow: none !important;
+    background: transparent !important;
+    min-width: 42px;
+    min-height: 42px;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .site-header .hamburger svg {
+    display: block;
+    width: 26px;
+    height: 26px;
+    overflow: visible;
+    fill: none;
+    stroke: #fff;
+    stroke-width: 2.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 1;
+    visibility: visible;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .65));
+  }
+  .site-header .hamburger svg path {
+    stroke: #fff !important;
+    fill: none !important;
+  }
+  .site-header .hamburger svg.open {
+    transform: rotate(0deg);
+  }
+  .site-header .hamburger:hover,
+  .site-header .hamburger:focus-visible {
+    border: 0 !important;
+    outline: 2px solid #f0a064;
+    outline-offset: 2px;
   }
 </style>

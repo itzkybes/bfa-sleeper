@@ -180,4 +180,28 @@
     .issue-row { grid-template-columns: 3.8rem minmax(0,1fr); }
     .issue-week { grid-column: 2; text-align: left; }
   }
+
+  @media (max-width: 760px) {
+    .page { padding: 1.5rem var(--s-3) 2.5rem; }
+    .toolbar { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; gap: .7rem; }
+    .filter, .filter select, .btn { width: 100%; min-width: 0; }
+    .last-run { padding: 0; margin: 0; }
+    .summary-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; }
+    .summary-card { display: grid; justify-items: center; text-align: center; gap: .25rem; padding: .65rem .35rem; font-size: .68rem; }
+    .summary-card strong { font-size: 1.25rem; }
+    .report-head { align-items: flex-start; padding: .85rem; }
+    .report-head h2 { font-size: 1.05rem; }
+    .report-head p { font-size: .68rem; line-height: 1.4; }
+    .issue-list { padding: .3rem .85rem .55rem; }
+    .issue-row { grid-template-columns: 3.5rem minmax(0, 1fr) auto; gap: .4rem; font-size: .76rem; }
+    .notice { padding: .85rem; font-size: .76rem; }
+  }
+  @media (max-width: 420px) {
+    .summary-grid { grid-template-columns: 1fr; }
+    .summary-card { display: flex; justify-content: space-between; text-align: left; padding: .7rem .85rem; }
+    .report-head { flex-direction: column; gap: .55rem; }
+    .issue-row { grid-template-columns: 3.1rem minmax(0, 1fr); }
+    .issue-week { grid-column: 2; }
+  }
+
 </style>

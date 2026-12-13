@@ -308,4 +308,30 @@
     .block { padding: 1rem; }
     .season-toolbar { align-items: stretch; }
   }
+
+  @media (max-width: 760px) {
+    .page { padding: 1.5rem var(--s-3) 2.5rem; }
+    .season-toolbar { align-items: stretch; padding: .85rem; }
+    .season-toolbar label, .season-toolbar select { width: 100%; min-width: 0; }
+    .season-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .season-summary span { text-align: center; font-size: .66rem; }
+    .block { padding: .95rem; }
+    .block-head { align-items: flex-start; }
+    .meta-line { font-size: .64rem; letter-spacing: .06em; }
+    .slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .slot { justify-content: space-between; padding: .5rem .55rem; }
+    .slot-pos { font-size: .82rem; }
+    .slot-count { font-size: .75rem; }
+    .scoring-grid { grid-template-columns: minmax(0, 1fr); }
+    .scoring-group { min-width: 0; padding: .75rem; }
+    .scoring-table { width: 100%; }
+    .rules-list { padding-left: 1.05rem; }
+    .rules-list li { font-size: .88rem; }
+  }
+  @media (max-width: 400px) {
+    .season-summary { grid-template-columns: 1fr; }
+    .slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .block-title { font-size: 1.12rem; }
+  }
+
 </style>
