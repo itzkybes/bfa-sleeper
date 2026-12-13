@@ -27,10 +27,23 @@
   let futureTradedPicks = [];
   let projectionIsFinal = false;
   let projectionNote = '';
+  let projectionRoundCount = 1;
+  let projectionType = 'unknown';
+  let selectedProjectionRound = 1;
+  let projectionFormatNote = '';
 
   $: selectedArchive = archives.find((archive) => String(archive.season) === String(selectedSeason)) || null;
   $: selectedDraft = selectedArchive?.drafts?.find((draft) => String(draft.info.draft_id) === String(selectedDraftId)) || selectedArchive?.drafts?.[0] || null;
   $: orderedFuturePicks = [...futureTradedPicks].sort((a, b) => Number(a.round) - Number(b.round) || Number(a.roster_id) - Number(b.roster_id));
+  $: projectionRoundNumbers = Array.from({ length: projectionRoundCount }, (_, index) => index + 1);
+  $: projectedRoundOrder = projectionType === 'snake' && selectedProjectionRound % 2 === 0
+    ? [...projectedOrder].reverse()
+    : projectedOrder;
+  $: projectedRoundPicks = projectedRoundOrder.map((row, index) => ({
+    ...row,
+    overallPick: (selectedProjectionRound - 1) * projectedOrder.length + index + 1,
+    currentHolder: pickHolder(row.rosterId, selectedProjectionRound)
+  }));
   $: draftRounds = (() => {
     const picks = selectedDraft?.picks || [];
     const rounds = [...new Set(picks.map((pick) => Number(pick.round)).filter((round) => Number.isInteger(round) && round > 0))].sort((a, b) => a - b);
@@ -88,6 +101,16 @@
         };
       }));
       archives = history.filter((archive) => archive.season);
+      const latestCompletedDraft = history
+        .flatMap((archive) => archive.drafts)
+        .filter((draft) => String(draft.info?.status || '').toLowerCase() === 'complete')
+        .sort((a, b) => Number(b.info?.start_time || b.info?.created || 0) - Number(a.info?.start_time || a.info?.created || 0))[0];
+      projectionRoundCount = Math.max(1, Number(latestCompletedDraft?.info?.settings?.rounds) || 1);
+      projectionType = String(latestCompletedDraft?.info?.type || 'unknown').toLowerCase();
+      projectionFormatNote = latestCompletedDraft
+        ? 'Format based on the most recent completed BFA draft: ' + projectionType + ', ' + projectionRoundCount + ' rounds.'
+        : 'No completed historical draft settings were available; showing a first-round-only projection.';
+      selectedProjectionRound = 1;
       const active = pickActiveLeague(seasons);
       activeSeason = active;
       const latestArchive = archives.find((archive) => archive.drafts.length > 0);
@@ -246,19 +269,30 @@
         </div>
         <span class="projection-tag" class:final={projectionIsFinal}>{projectionIsFinal ? 'Final order' : 'Live projection'}</span>
       </div>
-      <p class="projection-note">{projectionNote}</p>
+      <p class="projection-note">{projectionNote} {projectionFormatNote}</p>
       {#if projectedOrder.length}
+        <div class="projection-controls">
+          <label>
+            <span>Draft round</span>
+            <select bind:value={selectedProjectionRound}>
+              {#each projectionRoundNumbers as round}
+                <option value={round}>Round {round}</option>
+              {/each}
+            </select>
+          </label>
+          <span class="round-style">{projectionType === 'snake' ? 'Snake order' : projectionType === 'linear' ? 'Linear order' : 'Order based on last completed draft'}</span>
+        </div>
         <div class="projection-table">
           <div class="projection-header">
             <span>Pick</span>
-            <span>Team earning the slot</span>
+            <span>Original slot</span>
             <span>Pick currently held by</span>
           </div>
-          {#each projectedOrder as row, index}
+          {#each projectedRoundPicks as pick}
             <div class="projection-row">
-              <span class="projection-number">{index + 1}</span>
-              <span class="projection-team">{row.teamName || row.meta?.team_name || 'Unknown team'}</span>
-              <span class="projection-holder">{pickHolder(row.rosterId, 1)}</span>
+              <span class="projection-number">{pick.overallPick}</span>
+              <span class="projection-team">{pick.teamName || pick.meta?.team_name || 'Unknown team'}</span>
+              <span class="projection-holder">{pick.currentHolder}</span>
             </div>
           {/each}
         </div>
@@ -280,7 +314,7 @@
           <p class="empty-inline">No traded picks for {projectionSeason} were returned by Sleeper.</p>
         {/if}
       </div>
-      <p class="fine-print">The projection applies the BFA rule that the last-place team picks first and the champion picks last. “Team earning the slot” is the original standings-based slot; “Pick currently held by” reflects traded first-round picks. Only round one is projected until the next draft settings and draft format are created in Sleeper.</p>
+      <p class="fine-print">The projection applies the BFA rule that the last-place team picks first and the champion picks last. It uses the most recent completed Sleeper draft type and round count as a planning assumption; the actual next draft can differ. Snake drafts reverse the order each round. “Original slot” is the standings-based position; “Pick currently held by” reflects traded picks for the selected round.</p>
     </section>
   {/if}
 </div>
@@ -314,6 +348,10 @@
   .projection-tag { border: 1px solid var(--border-subtle); border-radius: 999px; padding: .35rem .7rem; color: #e6b15e; font-size: .7rem; font-weight: 850; text-transform: uppercase; }
   .projection-tag.final { color: #78c9a7; }
   .projection-note { color: var(--text-secondary); font-size: .8rem; line-height: 1.5; }
+  .projection-controls { display: flex; align-items: end; flex-wrap: wrap; gap: .8rem; margin: .8rem 0; }
+  .projection-controls label { display: grid; gap: .3rem; color: var(--text-secondary); font-size: .7rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+  .projection-controls select { background: var(--surface-2); border: 1px solid var(--border-subtle); border-radius: var(--r-sm); color: var(--text-primary); padding: .55rem .7rem; }
+  .round-style { color: var(--text-tertiary); font-size: .75rem; padding-bottom: .55rem; }
   .projection-table { margin-top: .8rem; }
   .projection-header, .projection-row { display: grid; grid-template-columns: 3.6rem minmax(0,1fr) minmax(0,1fr); gap: .7rem; align-items: center; padding: .65rem .4rem; }
   .projection-header { color: var(--text-tertiary); font-size: .66rem; font-weight: 850; text-transform: uppercase; letter-spacing: .1em; border-bottom: 1px solid var(--border-strong); }

@@ -29,7 +29,7 @@ from Sleeper and cached in the browser.
 
 ### Site map
 
-Every public page is one click away in the header nav. The commissioner data tools
+Every public page is one click away in the header nav. The Drafts page is in the header; supporting commissioner tools
 are linked from the footer. Arrows show the other links between pages;
 `/team/[username]` is reached from anywhere a team name is listed.
 
