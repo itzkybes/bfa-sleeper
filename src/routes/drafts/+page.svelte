@@ -20,7 +20,6 @@
   let error = null;
   let archives = [];
   let selectedSeason = '';
-  let selectedDraftId = '';
   let playersMap = {};
   let activeSeason = null;
   let projectionSeason = '';
@@ -34,7 +33,7 @@
   let projectionFormatNote = '';
 
   $: selectedArchive = archives.find((archive) => String(archive.season) === String(selectedSeason)) || null;
-  $: selectedDraft = selectedArchive?.drafts?.find((draft) => String(draft.info.draft_id) === String(selectedDraftId)) || selectedArchive?.drafts?.[0] || null;
+  $: selectedDraft = selectedArchive?.drafts?.[0] || null;
   $: orderedFuturePicks = [...futureTradedPicks].sort((a, b) => Number(a.round) - Number(b.round) || Number(a.roster_id) - Number(b.roster_id));
   $: projectionRoundNumbers = Array.from({ length: projectionRoundCount }, (_, index) => index + 1);
   $: projectedRoundOrder = projectionType === 'snake' && selectedProjectionRound % 2 === 0
@@ -151,7 +150,6 @@
       activeSeason = active;
       const latestArchive = archives.find((archive) => archive.drafts.length > 0);
       selectedSeason = String(latestArchive?.season || active?.season || archives[0]?.season || '');
-      selectedDraftId = String(latestArchive?.drafts?.[0]?.info?.draft_id || '');
 
       const activeId = active?.league_id || BASE_LEAGUE_ID;
       const [standings, tradedPicks, activeRosterMap, leagueMeta, players] = await Promise.all([
@@ -203,8 +201,6 @@
 
   function changeSeason(event) {
     selectedSeason = event.currentTarget.value;
-    const archive = archives.find((item) => String(item.season) === String(selectedSeason));
-    selectedDraftId = String(archive?.drafts?.[0]?.info?.draft_id || '');
   }
 
   function dateLabel(timestamp) {
@@ -251,16 +247,6 @@
           <select value={selectedSeason} on:change={changeSeason}>
             {#each archives as archive}
               <option value={archive.season}>{archive.season}</option>
-            {/each}
-          </select>
-        </label>
-        <label>
-          <span>Draft</span>
-          <select bind:value={selectedDraftId}>
-            {#each (selectedArchive ? selectedArchive.drafts : []) as draft}
-              <option value={draft.info.draft_id}>
-                {draft.info.metadata?.name || draft.info.type || 'Draft'} · {dateLabel(draft.info.start_time)}
-              </option>
             {/each}
           </select>
         </label>
