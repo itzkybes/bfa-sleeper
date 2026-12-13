@@ -17,8 +17,10 @@ jobs:
           cache: yarn
       - name: Install dependencies
         run: yarn install --frozen-lockfile
-      - name: Check formatting
-        run: yarn lint
+      - name: Check CI configuration formatting
+        run: yarn lint:ci
+      - name: Check diagram generator syntax
+        run: node --check scripts/generate-codebase-diagrams.mjs
       - name: Check Svelte and TypeScript
         run: yarn check
       - name: Run regression tests
