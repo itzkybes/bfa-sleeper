@@ -150,6 +150,7 @@
       aria-label={open ? 'Close menu' : 'Open menu'}
       data-testid="mobile-menu-toggle"
     >
+      <img src="/bfa-logo.png" alt="" class="hamburger-logo" />
       <span class="bar" class:open></span>
       <span class="bar" class:open></span>
       <span class="bar" class:open></span>
@@ -476,7 +477,13 @@
     left: .55rem; right: .55rem;
   }
   .site-header { border-bottom-width: 3px; }
-  @media (max-width: 1160px) {
+  .hamburger-logo { width: 17px; height: 17px; object-fit: contain; flex: 0 0 auto; }
+  .hamburger { align-items: center; flex-direction: row; gap: 3px; padding: 0 5px; width: 48px; }
+  .hamburger .bar { width: 5px; height: 18px; border-radius: 2px; }
+  .hamburger .bar.open:nth-child(2) { opacity: 1; }
+  .hamburger .bar.open:nth-child(1) { transform: none; }
+  .hamburger .bar.open:nth-child(3) { transform: none; }
+  @media (max-width: 1100px) {
     .nav-desktop { display: none; }
     .hamburger { display: inline-flex; }
     .brand-logo { width: 56px; height: 56px; }
@@ -503,19 +510,19 @@
   .brand { flex: 0 0 auto; }
   .nav-desktop {
     flex: 1 1 auto;
-    justify-content: space-between;
-    gap: .25rem;
-    margin-left: clamp(1rem, 2vw, 2.25rem);
+    justify-content: flex-start;
+    gap: .45rem;
+    margin-left: clamp(.5rem, 1vw, 1rem);
   }
   .nav-link, .records-btn {
-    padding: .68rem .72rem;
+    padding: .68rem .62rem;
     font-size: .77rem;
     letter-spacing: .085em;
     gap: .4rem;
   }
   .nav-link.active::after, .nav-item.has-children.active > .records-btn::after {
-    left: .72rem;
-    right: .72rem;
+    left: .62rem;
+    right: .62rem;
   }
   @media (max-width: 1100px) {
     .nav-desktop { display: none; }
