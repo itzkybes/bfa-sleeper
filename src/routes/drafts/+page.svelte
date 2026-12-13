@@ -460,4 +460,46 @@
     .future-pick-row span:last-child { grid-column: 2; }
     .pick-team { font-size: .7rem; }
   }
+
+  /* Small-screen draft layout */
+  .tabs { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { flex: 0 0 auto; white-space: nowrap; }
+  .panel { min-width: 0; }
+  .pick-row, .projection-row, .projection-header, .future-pick-row { min-width: 0; }
+  @media (max-width: 760px) {
+    .page { padding: 1.5rem var(--s-3) 2.5rem; }
+    .panel { padding: .9rem; }
+    .filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: .65rem; }
+    .filters label, .filters select { width: 100%; min-width: 0; }
+    .projection-controls { align-items: stretch; display: grid; grid-template-columns: minmax(0, 1fr); }
+    .projection-controls label, .projection-controls select { width: 100%; min-width: 0; }
+    .draft-meta { gap: .45rem .7rem; font-size: .7rem; }
+    .panel-head { align-items: flex-start; }
+    .pick-row { grid-template-columns: 2.35rem minmax(0, 1fr) minmax(0, 7.5rem) auto; gap: .35rem; }
+    .pick-player { font-size: .78rem; gap: .4rem; }
+    .pick-team { font-size: .7rem; gap: .35rem; }
+    .player-avatar { width: 1.9rem; height: 1.9rem; }
+    .team-avatar { width: 1.55rem; height: 1.55rem; }
+    .projection-header, .projection-row { grid-template-columns: 2.2rem minmax(0, 1fr) minmax(0, 1fr); gap: .35rem; }
+    .projection-header { font-size: .58rem; letter-spacing: .04em; }
+    .projection-row { font-size: .72rem; }
+    .projection-team, .projection-holder { gap: .35rem; }
+    .future-pick-row { grid-template-columns: 3.6rem minmax(0, 1fr) minmax(0, 1fr); gap: .35rem; font-size: .68rem; }
+  }
+  @media (max-width: 480px) {
+    .page-title { font-size: clamp(2rem, 10vw, 2.8rem); }
+    .page-sub { font-size: .88rem; }
+    .pick-row { grid-template-columns: 2rem minmax(0, 1fr) minmax(0, 6rem); }
+    .keeper-tag { grid-column: 3; grid-row: 2; justify-self: end; }
+    .pick-team { grid-column: 3; grid-row: 1; }
+    .pick-player { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+    .projection-header, .projection-row { grid-template-columns: 1.8rem minmax(0, 1fr) minmax(0, 1fr); }
+    .projection-team, .projection-holder { font-size: .68rem; }
+    .projection-team .team-avatar, .projection-holder .team-avatar { width: 1.35rem; height: 1.35rem; }
+    .future-pick-row { grid-template-columns: 3.1rem minmax(0, 1fr); }
+    .future-pick-row span:last-child { grid-column: 2; }
+    .round-title { font-size: .9rem; }
+  }
+
 </style>
