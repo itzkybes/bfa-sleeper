@@ -225,7 +225,7 @@
   <header class="page-head rise">
     <div class="eyebrow">League history · Future planning</div>
     <h1 class="page-title">Drafts</h1>
-    <p class="page-sub">Browse completed BFA drafts and preview next season's first-round order using standings and Sleeper's traded-pick ledger.</p>
+    <p class="page-sub">Browse completed BFA drafts and preview next season's draft order using standings and Sleeper's traded-pick ledger.</p>
   </header>
 
   {#if loading}
@@ -317,7 +317,7 @@
       <div class="panel-head">
         <div>
           <h2>{projectionSeason} projected draft</h2>
-          <p>First round · {projectionIsFinal ? 'Finalized' : 'Provisional'}</p>
+          <p>{projectionRoundCount} rounds · {projectionIsFinal ? 'Finalized' : 'Provisional'}</p>
         </div>
         <span class="projection-tag" class:final={projectionIsFinal}>{projectionIsFinal ? 'Final order' : 'Live projection'}</span>
       </div>
