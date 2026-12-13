@@ -54,3 +54,17 @@ test('does not inspect the active scoring week or future weeks', () => {
   assert.equal(report.checkedWeeks, 1);
   assert.equal(report.status, 'ok');
 });
+
+
+test('marks pre-draft future seasons pending instead of treating missing files as errors', () => {
+  const report = auditSeasonSnapshot({
+    season: 2027,
+    snapshot: null,
+    expectedFormat: format,
+    leagueStatus: 'pre_draft',
+    completedThroughWeek: 0,
+    teamCount: 14
+  });
+  assert.equal(report.status, 'pending');
+  assert.equal(report.issues[0].code, 'season-not-active');
+});

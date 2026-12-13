@@ -27,6 +27,21 @@ export function auditSeasonSnapshot({
 } = {}) {
   const issues = [];
   const expectedTeams = Math.max(1, Number(teamCount) || 14);
+
+  // Pre-draft / drafting / inactive future league records do not have a
+  // completed schedule to validate yet. Keep them visible as pending instead
+  // of reporting an expected missing-snapshot error.
+  if (!['complete', 'in_season'].includes(String(leagueStatus || ''))) {
+    addIssue(issues, 'info', 'season-not-active', 'Snapshot checks will begin when this season enters its active schedule.');
+    return {
+      season: String(season || ''),
+      status: 'pending',
+      checkedWeeks: 0,
+      expectedWeeks: 0,
+      teamCount: expectedTeams,
+      issues
+    };
+  }
   const finalWeek = leagueStatus === 'complete'
     ? Number(expectedFormat?.playoffEnd) || Number(completedThroughWeek) || 0
     : Math.min(Number(completedThroughWeek) || 0, Number(expectedFormat?.playoffEnd) || 99);
