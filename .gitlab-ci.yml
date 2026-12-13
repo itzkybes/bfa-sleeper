@@ -35,8 +35,9 @@ code_quality:
   stage: quality
   extends: .node_job
   script:
-    - yarn lint
+    - yarn lint:ci
     - yarn check
+    - node --check scripts/generate-codebase-diagrams.mjs
   <<: *pipeline_rules
 
 codebase_diagrams:
