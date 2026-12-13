@@ -530,4 +530,39 @@
     .hamburger { display: inline-flex; }
   }
 
+
+  /* High-contrast mobile menu control: visible bars, no empty outline button */
+  .site-header .hamburger {
+    appearance: none;
+    -webkit-appearance: none;
+    border: 0 !important;
+    outline: none;
+    box-shadow: none !important;
+    background: transparent !important;
+    min-width: 42px;
+    min-height: 42px;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .site-header .hamburger .bar {
+    display: block;
+    flex: 0 0 3px;
+    width: 26px !important;
+    height: 3px !important;
+    min-height: 3px;
+    margin: 0 !important;
+    border: 0;
+    border-radius: 3px;
+    background: #ffffff !important;
+    opacity: 1;
+    visibility: visible;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .55);
+  }
+  .site-header .hamburger:hover,
+  .site-header .hamburger:focus-visible {
+    border: 0 !important;
+    outline: 2px solid #f0a064;
+    outline-offset: 2px;
+  }
 </style>
