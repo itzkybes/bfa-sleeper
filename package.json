@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
+    "diagrams": "node scripts/generate-codebase-diagrams.mjs",
     "test": "node --test",
     "preview": "vite preview",
     "check": "svelte-check --tsconfig ./jsconfig.json",
