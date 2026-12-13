@@ -2,7 +2,6 @@ stages:
   - quality
   - diagrams
   - test
-  - deploy
   - verify
 
 default:
@@ -11,6 +10,9 @@ default:
 variables:
   COREPACK_HOME: "$CI_PROJECT_DIR/.corepack"
   YARN_CACHE_FOLDER: "$CI_PROJECT_DIR/.yarn-cache"
+  # Vercel's standard project domain. Set a GitLab PRODUCTION_URL variable
+  # to override this if the project uses a custom production domain.
+  PRODUCTION_URL: "https://bfa-sleeper.vercel.app"
 
 cache:
   key:
@@ -67,8 +69,8 @@ test_and_build:
     - yarn build
   <<: *pipeline_rules
 
-deploy_production:
-  stage: deploy
+verify_production:
+  stage: verify
   needs:
     - job: code_quality
       artifacts: false
@@ -78,53 +80,24 @@ deploy_production:
       artifacts: false
   script:
     - |
-      if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
-        echo "Missing required GitLab CI/CD variables: VERCEL_TOKEN, VERCEL_ORG_ID, and VERCEL_PROJECT_ID."
-        exit 1
-      fi
-    - mkdir -p .vercel
-    - printf '{"projectId":"%s","orgId":"%s"}' "$VERCEL_PROJECT_ID" "$VERCEL_ORG_ID" > .vercel/project.json
-    - npx --yes vercel@latest pull --yes --environment=production --token="$VERCEL_TOKEN"
-    - npx --yes vercel@latest build --prod --token="$VERCEL_TOKEN"
-    - |
-      DEPLOYMENT_OUTPUT="$(npx --yes vercel@latest deploy --prebuilt --prod --token="$VERCEL_TOKEN" 2>&1)"
-      printf '%s\n' "$DEPLOYMENT_OUTPUT"
+      set -eu
 
-      DEPLOYMENT_URL="$(printf '%s\n' "$DEPLOYMENT_OUTPUT" | sed -nE 's/^Production:[[:space:]]+(https?:\/\/[^[:space:]]+).*/\1/p' | tail -n 1)"
-      if [ -z "$DEPLOYMENT_URL" ]; then
-        DEPLOYMENT_URL="$(printf '%s\n' "$DEPLOYMENT_OUTPUT" | grep -Eo 'https://[^[:space:]]+' | tail -n 1 | sed 's/[),]$//')"
-      fi
+      TARGET_URL="${PRODUCTION_URL:-https://bfa-sleeper.vercel.app}"
+      case "$TARGET_URL" in
+        https://*) ;;
+        *)
+          echo "PRODUCTION_URL must use HTTPS."
+          exit 1
+          ;;
+      esac
 
-      if [ -z "$DEPLOYMENT_URL" ]; then
-        echo "Could not determine the production deployment URL from the Vercel CLI output."
-        exit 1
-      fi
-
-      printf 'DEPLOYMENT_URL=%s\n' "$DEPLOYMENT_URL" > deployment.env
-  artifacts:
-    reports:
-      dotenv: deployment.env
-    expire_in: 1 day
-  rules:
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && ($CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "web")'
-
-verify_production:
-  stage: verify
-  needs:
-    - job: deploy_production
-      artifacts: true
-  script:
-    - |
-      TARGET_URL="${PRODUCTION_URL:-$DEPLOYMENT_URL}"
-      if [ -z "$TARGET_URL" ]; then
-        echo "No deployment URL was provided by Vercel or PRODUCTION_URL."
-        exit 1
-      fi
+      echo "Allowing Vercel's automatic GitHub production deployment to finish..."
+      sleep 90
 
       echo "Checking production site: $TARGET_URL"
       curl --fail --silent --show-error --location \
-        --retry 6 --retry-delay 10 --retry-all-errors --max-time 30 \
-        "$TARGET_URL" --output /dev/null
+        --retry 12 --retry-delay 10 --retry-connrefused --retry-all-errors \
+        --max-time 30 "$TARGET_URL" --output /dev/null
 
       echo "Production site responded successfully."
   rules:
