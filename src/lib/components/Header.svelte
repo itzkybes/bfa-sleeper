@@ -150,9 +150,9 @@
       aria-label={open ? 'Close menu' : 'Open menu'}
       data-testid="mobile-menu-toggle"
     >
-      <span class="bar" class:open></span>
-      <span class="bar" class:open></span>
-      <span class="bar" class:open></span>
+      <svg class:open viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false">
+        <path d="M3 6h18M3 12h18M3 18h18" />
+      </svg>
     </button>
   </div>
 
@@ -545,20 +545,26 @@
     justify-content: center;
     gap: 6px;
   }
-  .site-header .hamburger .bar {
+  .site-header .hamburger svg {
     display: block;
-    flex: 0 0 3px;
-    width: 26px !important;
-    height: 3px !important;
-    min-height: 3px;
-    margin: 0 !important;
-    border: 0;
-    border-radius: 3px;
-    background: #ffffff !important;
-    background-color: #ffffff !important;
+    width: 26px;
+    height: 26px;
+    overflow: visible;
+    fill: none;
+    stroke: #fff;
+    stroke-width: 2.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
     opacity: 1;
     visibility: visible;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, .55);
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .65));
+  }
+  .site-header .hamburger svg path {
+    stroke: #fff !important;
+    fill: none !important;
+  }
+  .site-header .hamburger svg.open {
+    transform: rotate(0deg);
   }
   .site-header .hamburger:hover,
   .site-header .hamburger:focus-visible {
