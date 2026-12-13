@@ -1,0 +1,113 @@
+name: Sync season matchup files
+
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: "What should be regenerated?"
+        required: true
+        type: choice
+        default: week
+        options:
+          - week
+          - current-week
+          - full-season
+      year:
+        description: "Season year (required for a single-week refresh)"
+        required: false
+        type: string
+      week:
+        description: "Completed week number (required for a single-week refresh)"
+        required: false
+        type: string
+      years:
+        description: "Comma-separated seasons for full-season mode; leave blank to regenerate every discovered season"
+        required: false
+        type: string
+  schedule:
+    - cron: "20 9 * * 1"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: season-matchup-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run season matchup generator
+        id: refresh
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          OPERATION: ${{ inputs.operation }}
+          INPUT_YEAR: ${{ inputs.year }}
+          INPUT_WEEK: ${{ inputs.week }}
+          INPUT_YEARS: ${{ inputs.years }}
+        run: |
+          if [[ "$EVENT_NAME" == "schedule" || "$OPERATION" == "current-week" ]]; then
+            node scripts/regenerate-season-matchups.mjs --current-week
+            echo "description=latest finalized week" >> "$GITHUB_OUTPUT"
+          elif [[ "$OPERATION" == "week" ]]; then
+            if [[ ! "$INPUT_YEAR" =~ ^[0-9]{4}$ ]]; then
+              echo "Enter a four-digit season year." >&2
+              exit 1
+            fi
+            if [[ ! "$INPUT_WEEK" =~ ^[0-9]+$ ]] || (( INPUT_WEEK < 1 )); then
+              echo "Enter a valid week number (1 or greater)." >&2
+              exit 1
+            fi
+            node scripts/regenerate-season-matchups.mjs --week "$INPUT_YEAR" "$INPUT_WEEK"
+            echo "description=season $INPUT_YEAR, week $INPUT_WEEK" >> "$GITHUB_OUTPUT"
+          elif [[ "$OPERATION" == "full-season" ]]; then
+            if [[ -n "$INPUT_YEARS" ]]; then
+              IFS=',' read -r -a YEARS <<< "$INPUT_YEARS"
+              args=()
+              for year in "${YEARS[@]}"; do
+                year="$(echo "$year" | xargs)"
+                if [[ ! "$year" =~ ^[0-9]{4}$ ]]; then
+                  echo "Invalid season year in years input: $year" >&2
+                  exit 1
+                fi
+                args+=("$year")
+              done
+              if [[ "${#args[@]}" -eq 0 ]]; then
+                echo "Provide at least one season year or leave years blank to regenerate all seasons." >&2
+                exit 1
+              fi
+              node scripts/regenerate-season-matchups.mjs "${args[@]}"
+            else
+              node scripts/regenerate-season-matchups.mjs
+            fi
+            echo "description=full-season regeneration" >> "$GITHUB_OUTPUT"
+          else
+            echo "Unknown operation: $OPERATION" >&2
+            exit 1
+          fi
+
+      - name: Commit updated season files
+        shell: bash
+        env:
+          DESCRIPTION: ${{ steps.refresh.outputs.description }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add static/season_matchups/*.json
+          if git diff --cached --quiet; then
+            echo "Season matchup files are already current."
+          else
+            git commit -m "Update season matchups: $DESCRIPTION"
+            git push
+          fi
