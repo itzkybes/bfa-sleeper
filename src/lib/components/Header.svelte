@@ -151,9 +151,11 @@
       data-testid="mobile-menu-toggle"
     >
       <img src="/bfa-logo.png" alt="" class="hamburger-logo" />
-      <span class="bar" class:open></span>
-      <span class="bar" class:open></span>
-      <span class="bar" class:open></span>
+      <span class="hamburger-bars">
+        <span class="bar" class:open></span>
+        <span class="bar" class:open></span>
+        <span class="bar" class:open></span>
+      </span>
     </button>
   </div>
 
