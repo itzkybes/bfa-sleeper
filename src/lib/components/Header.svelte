@@ -383,9 +383,9 @@
     transition: transform var(--t-base), opacity var(--t-base);
   }
 
-  .bar.open:nth-child(1) { transform: translateY(7px) rotate(45deg); }
-  .bar.open:nth-child(2) { opacity: 0; }
-  .bar.open:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+  .bar.open:nth-of-type(1) { transform: translateY(7px) rotate(45deg); }
+  .bar.open:nth-of-type(2) { opacity: 0; }
+  .bar.open:nth-of-type(3) { transform: translateY(-7px) rotate(-45deg); }
 
   /* Mobile menu */
   .mobile-menu {
