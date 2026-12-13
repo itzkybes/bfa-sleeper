@@ -7,6 +7,7 @@
     getLeague,
     getLeagueTradedPicks,
     getPlayersNba,
+    playerHeadshot,
     getRosterMapWithOwners,
     getSeasonsChain,
     pickActiveLeague
@@ -42,7 +43,8 @@
   $: projectedRoundPicks = projectedRoundOrder.map((row, index) => ({
     ...row,
     overallPick: (selectedProjectionRound - 1) * projectedOrder.length + index + 1,
-    currentHolder: pickHolder(row.rosterId, selectedProjectionRound)
+    currentHolder: pickHolder(row.rosterId, selectedProjectionRound),
+    currentHolderMeta: pickHolderMeta(row.rosterId, selectedProjectionRound)
   }));
   $: draftRounds = (() => {
     const picks = selectedDraft?.picks || [];
@@ -53,9 +55,33 @@
     }));
   })();
 
+  function teamMetaForPick(pick) {
+    const rid = String(pick?.roster_id ?? '');
+    return selectedArchive?.rosterMap?.[rid] || {};
+  }
+
   function teamForPick(pick) {
     const rid = String(pick?.roster_id ?? '');
-    return selectedArchive?.rosterMap?.[rid]?.team_name || (rid ? 'Roster ' + rid : 'Unknown team');
+    return teamMetaForPick(pick).team_name || (rid ? 'Roster ' + rid : 'Unknown team');
+  }
+
+  function teamLogo(meta) {
+    return meta?.team_avatar || meta?.owner_avatar || '';
+  }
+
+  function initials(value) {
+    return String(value || '')
+      .trim()
+      .split(/\\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0])
+      .join('')
+      .toUpperCase() || 'BFA';
+  }
+
+  function playerInitials(pick) {
+    return initials(playerForPick(pick));
   }
 
   function playerForPick(pick) {
@@ -65,14 +91,24 @@
     return fromMetadata || player?.full_name || (player ? [player.first_name, player.last_name].filter(Boolean).join(' ') : '') || ('Player ' + (pick?.player_id || 'unknown'));
   }
 
-  function pickHolder(originalRosterId, round) {
+  function pickHolderMeta(originalRosterId, round) {
     const traded = futureTradedPicks.find((pick) =>
       String(pick.season) === String(projectionSeason) &&
       Number(pick.round) === Number(round) &&
       String(pick.roster_id) === String(originalRosterId)
     );
     const holderId = String(traded?.owner_id ?? originalRosterId);
-    const meta = projectedOrder.find((row) => String(row.rosterId) === holderId)?.meta;
+    return projectedOrder.find((row) => String(row.rosterId) === holderId)?.meta || {};
+  }
+
+  function pickHolder(originalRosterId, round) {
+    const meta = pickHolderMeta(originalRosterId, round);
+    const traded = futureTradedPicks.find((pick) =>
+      String(pick.season) === String(projectionSeason) &&
+      Number(pick.round) === Number(round) &&
+      String(pick.roster_id) === String(originalRosterId)
+    );
+    const holderId = String(traded?.owner_id ?? originalRosterId);
     return meta?.team_name || (holderId ? 'Roster ' + holderId : '—');
   }
 
@@ -248,8 +284,24 @@
               {#each round.picks as pick}
                 <article class="pick-row">
                   <span class="pick-number">#{pick.pick_no || '—'}</span>
-                  <span class="pick-player">{playerForPick(pick)}</span>
-                  <span class="pick-team">{teamForPick(pick)}</span>
+                  <div class="pick-player">
+                    <span class="player-avatar">
+                      <span class="avatar-fallback">{playerInitials(pick)}</span>
+                      {#if pick.player_id}
+                        <img class="player-headshot" src={playerHeadshot(pick.player_id)} alt="" aria-hidden="true" on:error={(event) => (event.currentTarget.style.display = 'none')} />
+                      {/if}
+                    </span>
+                    <span class="pick-player-name">{playerForPick(pick)}</span>
+                  </div>
+                  <div class="pick-team">
+                    <span class="team-avatar">
+                      <span class="avatar-fallback">{initials(teamForPick(pick))}</span>
+                      {#if teamLogo(teamMetaForPick(pick))}
+                        <img src={teamLogo(teamMetaForPick(pick))} alt="" aria-hidden="true" on:error={(event) => (event.currentTarget.style.display = 'none')} />
+                      {/if}
+                    </span>
+                    <span class="pick-team-name">{teamForPick(pick)}</span>
+                  </div>
                   {#if pick.is_keeper}
                     <span class="keeper-tag">Keeper</span>
                   {/if}
@@ -291,8 +343,24 @@
           {#each projectedRoundPicks as pick}
             <div class="projection-row">
               <span class="projection-number">{pick.overallPick}</span>
-              <span class="projection-team">{pick.teamName || pick.meta?.team_name || 'Unknown team'}</span>
-              <span class="projection-holder">{pick.currentHolder}</span>
+              <span class="projection-team">
+                <span class="team-avatar">
+                  <span class="avatar-fallback">{initials(pick.teamName || pick.meta?.team_name)}</span>
+                  {#if teamLogo(pick.meta)}
+                    <img src={teamLogo(pick.meta)} alt="" aria-hidden="true" on:error={(event) => (event.currentTarget.style.display = 'none')} />
+                  {/if}
+                </span>
+                <span>{pick.teamName || pick.meta?.team_name || 'Unknown team'}</span>
+              </span>
+              <span class="projection-holder">
+                <span class="team-avatar">
+                  <span class="avatar-fallback">{initials(pick.currentHolder)}</span>
+                  {#if teamLogo(pick.currentHolderMeta)}
+                    <img src={teamLogo(pick.currentHolderMeta)} alt="" aria-hidden="true" on:error={(event) => (event.currentTarget.style.display = 'none')} />
+                  {/if}
+                </span>
+                <span>{pick.currentHolder}</span>
+              </span>
             </div>
           {/each}
         </div>
@@ -306,8 +374,26 @@
           {#each orderedFuturePicks as pick}
             <div class="future-pick-row">
               <span>Round {pick.round}</span>
-              <span>Original: {pick.roster_id ? (projectedOrder.find((row) => row.rosterId === String(pick.roster_id))?.teamName || 'Roster ' + pick.roster_id) : 'Unknown'}</span>
-              <span>Current holder: {projectedOrder.find((row) => row.rosterId === String(pick.owner_id))?.teamName || 'Roster ' + pick.owner_id}</span>
+              <span class="future-team-cell">
+                Original:
+                <span class="team-avatar">
+                  <span class="avatar-fallback">{initials(projectedOrder.find((row) => row.rosterId === String(pick.roster_id))?.teamName || 'Roster ' + pick.roster_id)}</span>
+                  {#if teamLogo(projectedOrder.find((row) => row.rosterId === String(pick.roster_id))?.meta)}
+                    <img src={teamLogo(projectedOrder.find((row) => row.rosterId === String(pick.roster_id))?.meta)} alt="" aria-hidden="true" on:error={(event) => (event.currentTarget.style.display = 'none')} />
+                  {/if}
+                </span>
+                <span>{pick.roster_id ? (projectedOrder.find((row) => row.rosterId === String(pick.roster_id))?.teamName || 'Roster ' + pick.roster_id) : 'Unknown'}</span>
+              </span>
+              <span class="future-team-cell">
+                Current holder:
+                <span class="team-avatar">
+                  <span class="avatar-fallback">{initials(projectedOrder.find((row) => row.rosterId === String(pick.owner_id))?.teamName || 'Roster ' + pick.owner_id)}</span>
+                  {#if teamLogo(projectedOrder.find((row) => row.rosterId === String(pick.owner_id))?.meta)}
+                    <img src={teamLogo(projectedOrder.find((row) => row.rosterId === String(pick.owner_id))?.meta)} alt="" aria-hidden="true" on:error={(event) => (event.currentTarget.style.display = 'none')} />
+                  {/if}
+                </span>
+                <span>{projectedOrder.find((row) => row.rosterId === String(pick.owner_id))?.teamName || 'Roster ' + pick.owner_id}</span>
+              </span>
             </div>
           {/each}
         {:else}
@@ -340,8 +426,18 @@
   .pick-list { border-top: 1px solid var(--border-subtle); }
   .pick-row { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr) minmax(8rem, 14rem) 4rem; gap: .6rem; align-items: center; padding: .55rem .3rem; border-bottom: 1px solid var(--border-subtle); }
   .pick-number { color: var(--text-tertiary); font-variant-numeric: tabular-nums; font-size: .77rem; }
-  .pick-player { color: var(--text-primary); font-size: .84rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .pick-team { color: var(--text-secondary); font-size: .78rem; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pick-player, .pick-team { display: flex; align-items: center; min-width: 0; gap: .55rem; }
+  .pick-player { color: var(--text-primary); font-size: .84rem; font-weight: 700; }
+  .pick-player-name, .pick-team-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pick-team { color: var(--text-secondary); font-size: .78rem; justify-content: flex-end; text-align: right; }
+  .player-avatar, .team-avatar { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; overflow: hidden; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--border-subtle); }
+  .player-avatar { width: 2.15rem; height: 2.15rem; }
+  .team-avatar { width: 1.8rem; height: 1.8rem; }
+  .player-avatar img, .team-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .player-avatar img { object-position: center top; }
+  .avatar-fallback { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; color: var(--text-tertiary); font-size: .55rem; font-weight: 850; letter-spacing: -.03em; }
+  .player-avatar .avatar-fallback { font-size: .62rem; }
+  .team-avatar .avatar-fallback { font-size: .5rem; }
   .keeper-tag { justify-self: end; font-size: .64rem; font-weight: 800; color: var(--accent); text-transform: uppercase; }
   .empty-state { color: var(--text-tertiary); background: var(--surface-2); border-radius: var(--r-sm); padding: 1.2rem; font-size: .84rem; line-height: 1.5; }
   .empty-inline { color: var(--text-tertiary); font-size: .8rem; }
@@ -357,11 +453,14 @@
   .projection-header { color: var(--text-tertiary); font-size: .66rem; font-weight: 850; text-transform: uppercase; letter-spacing: .1em; border-bottom: 1px solid var(--border-strong); }
   .projection-row { border-bottom: 1px solid var(--border-subtle); font-size: .82rem; }
   .projection-number { color: var(--accent); font-family: var(--font-display); font-size: 1rem; }
+  .projection-team, .projection-holder { display: flex; align-items: center; min-width: 0; gap: .55rem; }
   .projection-team { color: var(--text-primary); font-weight: 700; }
   .projection-holder { color: var(--text-secondary); }
+  .projection-team > span:last-child, .projection-holder > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .future-picks { border-top: 1px solid var(--border-subtle); margin-top: 1.2rem; padding-top: 1rem; }
   .future-picks h3 { font: 1rem var(--font-display); color: var(--text-primary); text-transform: uppercase; margin: 0 0 .6rem; }
   .future-pick-row { display: grid; grid-template-columns: 5rem 1fr 1fr; gap: .6rem; padding: .45rem .2rem; border-bottom: 1px solid var(--border-subtle); color: var(--text-secondary); font-size: .76rem; }
+  .future-team-cell { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; min-width: 0; }
   .fine-print { margin: .8rem 0 0; color: var(--text-tertiary); font-size: .74rem; line-height: 1.5; }
   @media (max-width: 620px) {
     .pick-row { grid-template-columns: 2.4rem minmax(0,1fr) 8rem; gap: .4rem; }
