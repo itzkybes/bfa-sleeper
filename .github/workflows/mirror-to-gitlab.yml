@@ -38,8 +38,8 @@ jobs:
           cat > "${RUNNER_TEMP}/git-askpass.sh" <<'ASKPASS'
           #!/usr/bin/env bash
           case "$1" in
-            *Username*) printf '%s\\n' "oauth2" ;;
-            *Password*) printf '%s\\n' "$GITLAB_PUSH_TOKEN" ;;
+            *Username*) printf '%s\n' "oauth2" ;;
+            *Password*) printf '%s\n' "$GITLAB_PUSH_TOKEN" ;;
             *) exit 1 ;;
           esac
           ASKPASS
