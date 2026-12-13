@@ -491,4 +491,35 @@
     .mobile-link { padding: .75rem .7rem; font-size: .76rem; }
   }
 
+
+  /* Give the desktop navigation the full available header width */
+  .header-inner {
+    width: 100%;
+    max-width: 1600px;
+    gap: 1.25rem;
+    padding-left: clamp(1rem, 2.5vw, 2.5rem);
+    padding-right: clamp(1rem, 2.5vw, 2.5rem);
+  }
+  .brand { flex: 0 0 auto; }
+  .nav-desktop {
+    flex: 1 1 auto;
+    justify-content: space-between;
+    gap: .25rem;
+    margin-left: clamp(1rem, 2vw, 2.25rem);
+  }
+  .nav-link, .records-btn {
+    padding: .68rem .72rem;
+    font-size: .77rem;
+    letter-spacing: .085em;
+    gap: .4rem;
+  }
+  .nav-link.active::after, .nav-item.has-children.active > .records-btn::after {
+    left: .72rem;
+    right: .72rem;
+  }
+  @media (max-width: 1100px) {
+    .nav-desktop { display: none; }
+    .hamburger { display: inline-flex; }
+  }
+
 </style>
