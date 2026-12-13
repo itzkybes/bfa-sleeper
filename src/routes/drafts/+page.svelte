@@ -21,7 +21,6 @@
   let archives = [];
   let selectedSeason = '';
   let playersMap = {};
-  let playersByName = {};
   let activeSeason = null;
   let projectionSeason = '';
   let projectedOrder = [];
@@ -33,12 +32,6 @@
   let selectedProjectionRound = 1;
   let projectionFormatNote = '';
 
-  $: playersByName = Object.values(playersMap || {}).reduce((index, player) => {
-    const fullName = player?.full_name || [player?.first_name, player?.last_name].filter(Boolean).join(' ');
-    const key = normalizePlayerName(fullName);
-    if (key) index[key] = player;
-    return index;
-  }, {});
   $: selectedArchive = archives.find((archive) => String(archive.season) === String(selectedSeason)) || null;
   $: selectedDraft = selectedArchive?.drafts?.[0] || null;
   $: orderedFuturePicks = [...futureTradedPicks].sort((a, b) => Number(a.round) - Number(b.round) || Number(a.roster_id) - Number(b.roster_id));
@@ -86,22 +79,8 @@
       .toUpperCase() || 'BFA';
   }
 
-  function normalizePlayerName(value) {
-    return String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-  }
-
   function playerIdForPick(pick) {
     return pick?.player_id || pick?.metadata?.player_id || '';
-  }
-
-  function playerRecordForPick(pick) {
-    const playerId = playerIdForPick(pick);
-    const directMatch = playerId ? playersMap[String(playerId)] : null;
-    if (directMatch) return directMatch;
-
-    const metadata = pick?.metadata || {};
-    const metadataName = [metadata.first_name, metadata.last_name].filter(Boolean).join(' ').trim();
-    return metadataName ? playersByName[normalizePlayerName(metadataName)] || null : null;
   }
 
   function playerInitials(pick) {
@@ -111,23 +90,8 @@
   function playerForPick(pick) {
     const metadata = pick?.metadata || {};
     const fromMetadata = [metadata.first_name, metadata.last_name].filter(Boolean).join(' ').trim();
-    const player = playerRecordForPick(pick);
-    const playerId = playerIdForPick(pick);
-    return fromMetadata || player?.full_name || (player ? [player.first_name, player.last_name].filter(Boolean).join(' ') : '') || ('Player ' + (playerId || 'unknown'));
-  }
-
-  function handlePlayerHeadshotError(event, pick) {
-    const image = event.currentTarget;
-    const espnId = String(playerRecordForPick(pick)?.espn_id || '').trim();
-    const fallbackTried = image.dataset.espnFallbackTried === 'true';
-
-    if (!fallbackTried && /^\d+$/.test(espnId)) {
-      image.dataset.espnFallbackTried = 'true';
-      image.src = 'https://a.espncdn.com/i/headshots/nba/players/full/' + espnId + '.png';
-      return;
-    }
-
-    image.style.display = 'none';
+    const player = playersMap[String(playerIdForPick(pick))];
+    return fromMetadata || player?.full_name || (player ? [player.first_name, player.last_name].filter(Boolean).join(' ') : '') || ('Player ' + (playerIdForPick(pick) || 'unknown'));
   }
 
   function pickHolderMeta(originalRosterId, round) {
@@ -314,7 +278,7 @@
                     <span class="player-avatar">
                       <span class="avatar-fallback">{playerInitials(pick)}</span>
                       {#if playerIdForPick(pick)}
-                        <img class="player-headshot" src={playerHeadshot(playerIdForPick(pick))} alt="" aria-hidden="true" on:error={(event) => handlePlayerHeadshotError(event, pick)} />
+                        <img class="player-headshot" src={playerHeadshot(playerIdForPick(pick))} alt="" aria-hidden="true" on:error={(event) => (event.currentTarget.style.display = 'none')} />
                       {/if}
                     </span>
                     <span class="pick-player-name">{playerForPick(pick)}</span>
