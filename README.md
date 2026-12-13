@@ -192,7 +192,6 @@ src/
 │       ├── format.js              formatNumber, avatarOrPlaceholder, playerDisplayName
 │       ├── positions.js           Expand `fantasy_positions` to full slot eligibility (PG→PG,G,UTIL …)
 │       ├── scoringLabels.js       Display labels for scoring categories
-│       ├── dominantColor.js       Optional canvas-based dominant-color extractor (unused at the moment)
 │       └── vitals.js              Web Vitals → Vercel Analytics
 ├── routes/                        One folder per page (+ /admin)
 ├── app.css                        BFA color tokens + global type/layout

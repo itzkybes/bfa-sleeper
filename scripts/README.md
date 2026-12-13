@@ -27,25 +27,38 @@ responses and merges the existing snapshot so manual scores are not lost.
 
 ### Scheduled and manual single-week generation
 
-The GitHub Actions workflow **Sync season matchup files** runs every Monday at
-09:20 UTC, after the BFA fantasy week closes at 2:59 AM Eastern. It runs:
+The GitHub Actions workflow is located at
+`.github/workflows/sync-season-matchups.yml` and is named
+**Sync season matchup files**. It runs every Monday at 09:20 UTC, after the BFA
+fantasy week closes at 2:59 AM Eastern. The scheduled run executes:
 
 ```bash
 node scripts/regenerate-season-matchups.mjs --current-week
 ```
 
 That mode reads the current season's Sleeper `settings.leg`, then refreshes
-only the immediately preceding completed week. It does not rebuild other
-weeks. To manually regenerate one completed week:
+only the latest week that has passed the generator's one-week finalization
+buffer. It does not rebuild other weeks.
+
+To manually regenerate one completed week, use:
 
 ```bash
 node scripts/regenerate-season-matchups.mjs --week 2026 5
 ```
 
-The same operation is available from the repository's Actions tab by entering
-a season in `year` and a completed week in `week`. Leave both blank for the
-scheduled/current-week mode. Use `years` to invoke manual full-season
-generation from Actions.
+The same operation is available in the repository's **Actions** tab:
+1. Open **Sync season matchup files** and choose **Run workflow**.
+2. Select **week** as the operation.
+3. Enter the season year (for example, `2026`) and week number (for example,
+   `5`).
+4. Run the workflow. The job updates only that week's rows in the matching
+   season JSON and commits the changed file to `main`.
+
+The other operation choices are **current-week** (the same logic as the
+scheduled run) and **full-season**. For full-season mode, enter comma-separated
+years to limit the rebuild (for example, `2025,2026`), or leave the years field
+blank to regenerate all discovered seasons. A single-week run requires both
+the year and week fields; it will fail safely if either is missing.
 
 ### Scoring and override handling
 
