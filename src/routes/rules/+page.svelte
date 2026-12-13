@@ -188,7 +188,7 @@
         <span>Season</span>
         <select value={selectedSeasonId} on:change={onSeasonChange}>
           {#each seasons as season}
-            <option value={season.league_id}>{season.season} · {season.status || 'unknown status'}</option>
+            <option value={season.league_id}>{season.season}</option>
           {/each}
         </select>
       </label>
