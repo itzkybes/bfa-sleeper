@@ -79,13 +79,18 @@ export function auditSeasonSnapshot({
     checkedWeeks += 1;
     const seenTeams = new Set();
     const seenMatchups = new Set();
+    const isRegularWeek = !Number.isFinite(Number(expectedFormat?.playoffStart)) ||
+      week < Number(expectedFormat.playoffStart);
     const expectedMatchups = Math.ceil(expectedTeams / 2);
-    if (entries.length !== expectedMatchups) {
+    // The championship playoff / Toilet Bowl can contain byes and placement
+    // paths, so postseason rows are structurally checked without requiring
+    // every roster to appear in a played matchup that week.
+    if (isRegularWeek && entries.length !== expectedMatchups) {
       addIssue(
         issues,
         'warning',
         'matchup-count',
-        'Week ' + week + ' has ' + entries.length + ' matchup rows; expected ' + expectedMatchups + '.',
+        'Regular-season week ' + week + ' has ' + entries.length + ' matchup rows; expected ' + expectedMatchups + '.',
         week
       );
     }
@@ -131,12 +136,12 @@ export function auditSeasonSnapshot({
       }
     }
 
-    if (seenTeams.size !== expectedTeams) {
+    if (isRegularWeek && seenTeams.size !== expectedTeams) {
       addIssue(
         issues,
         'warning',
         'team-count',
-        'Week ' + week + ' includes ' + seenTeams.size + ' unique teams; expected ' + expectedTeams + '.',
+        'Regular-season week ' + week + ' includes ' + seenTeams.size + ' unique teams; expected ' + expectedTeams + '.',
         week
       );
     }

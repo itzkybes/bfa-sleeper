@@ -68,3 +68,21 @@ test('marks pre-draft future seasons pending instead of treating missing files a
   assert.equal(report.status, 'pending');
   assert.equal(report.issues[0].code, 'season-not-active');
 });
+
+
+test('allows postseason byes and placement brackets to omit some rosters', () => {
+  const snapshot = {};
+  for (let week = 1; week <= 18; week += 1) snapshot[String(week)] = makeWeek();
+  snapshot['19'] = makeWeek().slice(0, 6);
+  snapshot['20'] = makeWeek().slice(0, 6);
+  snapshot['21'] = makeWeek().slice(0, 6);
+  const report = auditSeasonSnapshot({
+    season: 2026, snapshot,
+    expectedFormat: format,
+    leagueStatus: 'complete',
+    completedThroughWeek: 21,
+    teamCount: 14
+  });
+  assert.equal(report.status, 'ok');
+  assert.equal(report.checkedWeeks, 21);
+});
