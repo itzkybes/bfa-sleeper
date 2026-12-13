@@ -31,7 +31,7 @@ jobs:
           for diagram in artifacts/codebase-diagrams/*.dot; do
             dot -Tsvg "$diagram" -o "${diagram%.dot}.svg"
           done
-      - name: Run regression tests
-        run: yarn test
+      - name: Run regression tests with coverage
+        run: yarn test:coverage
       - name: Build production site
         run: yarn build
