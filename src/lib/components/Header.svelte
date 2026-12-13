@@ -460,4 +460,35 @@
     .brand-line-2 { display: none; }
     .brand-line-1 { font-size: 1.5rem; }
   }
+
+  /* Navigation and header polish */
+  .header-inner { gap: .8rem; padding-top: .65rem; padding-bottom: .65rem; }
+  .brand { gap: .55rem; flex-shrink: 0; }
+  .brand-logo { width: 60px; height: 60px; }
+  .brand-line-1 { font-size: 1.48rem; }
+  .brand-line-2 { font-size: .78rem; letter-spacing: .12em; }
+  .nav-desktop { flex-wrap: nowrap; gap: .08rem; min-width: 0; }
+  .nav-link, .records-btn {
+    white-space: nowrap; flex-shrink: 0; padding: .55rem .55rem;
+    font-size: .68rem; letter-spacing: .075em;
+  }
+  .nav-link.active::after, .nav-item.has-children.active > .records-btn::after {
+    left: .55rem; right: .55rem;
+  }
+  .site-header { border-bottom-width: 3px; }
+  @media (max-width: 1160px) {
+    .nav-desktop { display: none; }
+    .hamburger { display: inline-flex; }
+    .brand-logo { width: 56px; height: 56px; }
+    .brand-line-1 { font-size: 1.35rem; }
+    .brand-line-2 { font-size: .76rem; }
+    .header-inner { padding: .65rem var(--s-4); }
+  }
+  @media (max-width: 480px) {
+    .brand-logo { width: 48px; height: 48px; }
+    .brand-line-1 { font-size: 1.25rem; }
+    .mobile-inner { padding: .65rem var(--s-3); }
+    .mobile-link { padding: .75rem .7rem; font-size: .76rem; }
+  }
+
 </style>
