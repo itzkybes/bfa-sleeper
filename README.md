@@ -17,18 +17,20 @@ from Sleeper and cached in the browser.
 | `/`               | BFA hero, "Rando Player" spotlight, and filterable Recent Transactions (trades, waivers, free agents) |
 | `/rosters`        | Single-team **Owner Hub** — career stats, Franchise Records, starters / bench / taxi |
 | `/standings`      | Regular-season + playoff records with weekly PF trend sparklines and the Regular Season MVP Race |
+| `/drafts`         | Historical Sleeper draft boards and a projected next-season first-round order |
 | `/matchups`       | **Weekly Recap** — Top 3 Performances, Biggest Blowout, Closest Game, Highest-Scoring Matchup, Bust of the Week, plus head-to-head cards |
 | `/power-rankings` | Rolling four-week form: W-L, average score, margin, score trend, and movement |
 | `/team/[username]`| Per-roster matchup history — H2H summary, opponent records, and weekly results |
 | `/records-team`   | All-time team records, biggest blowouts/nailbiters, and head-to-head matrix |
 | `/records-player` | Season MVPs, All-Time MVP Awards, All-Time Best Player by Team, and cumulative Regular Season / Playoffs scoring leaders by franchise |
 | `/honor-hall`     | Champions, Biggest Loser, three MVPs, and final standings |
+| `/admin/data-integrity` | Read-only checks for missing weeks, malformed matchups, score data, and playoff metadata |
 | `/admin/generate-season-matchups` | Browser-based season snapshot utility |
 
 ### Site map
 
-Every page in the box is one click away in the header nav. The two admin tools
-are reachable only from the footer. Arrows show the other links between pages;
+Every public page is one click away in the header nav. The Drafts page is in the header; supporting commissioner tools
+are linked from the footer. Arrows show the other links between pages;
 `/team/[username]` is reached from anywhere a team name is listed.
 
 ```mermaid
@@ -40,6 +42,7 @@ flowchart LR
         matchups["/matchups<br/>Weekly Recap"]
         standings["/standings"]
         power["/power-rankings"]
+        drafts["/drafts<br/>Draft history + projection"]
         subgraph records ["Records menu"]
             direction TB
             rteam["/records-team"]
@@ -53,6 +56,7 @@ flowchart LR
         direction TB
         gen["/admin/generate-season-matchups"]
         lookup["/admin/player-id-lookup"]
+        integrity["/admin/data-integrity"]
     end
 
     team["/team/[username]<br/>Head-to-Head + history"]
@@ -66,7 +70,7 @@ flowchart LR
     team -- "opponent has no username → Owner Hub" --> rosters
 
     classDef admin stroke-dasharray: 4 3
-    class gen,lookup admin
+    class gen,lookup,integrity admin
 ```
 
 ### Three different MVPs, three different definitions
@@ -132,6 +136,14 @@ pre-draft, drafting, and unknown seasons expose no weekly stats. The Owner Hub
 uses the same completed matchup snapshots for scores and results. Its live
 schedule lookup is used only to label upcoming opponents, never to count an
 upcoming week as a played result.
+
+### Draft archive and projection
+
+The Drafts page reads actual season draft objects and pick results from Sleeper. Its next-season projection uses the most recent completed draft's round count and snake/linear format. It reverses final bracket placements only when the season and bracket are complete; otherwise it labels the standings-based order as provisional. Traded future picks are shown separately from the original standings slot.
+
+### Data integrity
+
+The read-only Data Integrity page checks the completed weeks in each checked-in season snapshot. Regular-season weeks are checked for all 14 teams; postseason weeks are checked structurally without treating playoff byes or placement paths as missing teams. It excludes the active scoring week and inactive future seasons, and does not write to the repository or Sleeper.
 
 ### Owner Hub (rosters page)
 

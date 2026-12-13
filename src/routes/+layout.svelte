@@ -40,6 +40,7 @@
         <a href="/matchups" data-testid="footer-link-matchups">Matchups</a>
         <a href="/standings" data-testid="footer-link-standings">Standings</a>
         <a href="/power-rankings" data-testid="footer-link-trends">Trends</a>
+        <a href="/drafts" data-testid="footer-link-drafts">Drafts</a>
       </div>
       <div class="footer-col">
         <div class="col-title">Records</div>
@@ -52,6 +53,7 @@
         <div class="col-title">Tooling</div>
         <a href="/admin/generate-season-matchups" data-testid="footer-link-generate-season">Generate Season Matchups</a>
         <a href="/admin/player-id-lookup" data-testid="footer-link-player-id-lookup">Player ID Lookup</a>
+        <a href="/admin/data-integrity" data-testid="footer-link-data-integrity">Data Integrity</a>
       </div>
       <div class="footer-col">
         <div class="col-title">External</div>

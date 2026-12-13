@@ -47,6 +47,7 @@
     { href: '/matchups', label: 'Matchups' },
     { href: '/standings', label: 'Standings' },
     { href: '/power-rankings', label: 'Trends' },
+    { href: '/drafts', label: 'Drafts' },
     {
       href: '/records',
       label: 'Records',
