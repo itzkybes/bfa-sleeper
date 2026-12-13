@@ -29,8 +29,8 @@ from Sleeper and cached in the browser.
 
 ### Site map
 
-Every page in the box is one click away in the header nav. The two admin tools
-are reachable only from the footer. Arrows show the other links between pages;
+Every public page is one click away in the header nav. The commissioner data tools
+are linked from the footer. Arrows show the other links between pages;
 `/team/[username]` is reached from anywhere a team name is listed.
 
 ```mermaid
@@ -42,6 +42,7 @@ flowchart LR
         matchups["/matchups<br/>Weekly Recap"]
         standings["/standings"]
         power["/power-rankings"]
+        drafts["/drafts<br/>Draft history + projection"]
         subgraph records ["Records menu"]
             direction TB
             rteam["/records-team"]
@@ -55,6 +56,7 @@ flowchart LR
         direction TB
         gen["/admin/generate-season-matchups"]
         lookup["/admin/player-id-lookup"]
+        integrity["/admin/data-integrity"]
     end
 
     team["/team/[username]<br/>Head-to-Head + history"]
@@ -68,7 +70,7 @@ flowchart LR
     team -- "opponent has no username → Owner Hub" --> rosters
 
     classDef admin stroke-dasharray: 4 3
-    class gen,lookup admin
+    class gen,lookup,integrity admin
 ```
 
 ### Three different MVPs, three different definitions
