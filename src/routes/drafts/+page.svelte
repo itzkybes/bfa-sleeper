@@ -121,7 +121,7 @@
     const espnId = String(playerRecordForPick(pick)?.espn_id || '').trim();
     const fallbackTried = image.dataset.espnFallbackTried === 'true';
 
-    if (!fallbackTried && /^\\d+$/.test(espnId)) {
+    if (!fallbackTried && /^\d+$/.test(espnId)) {
       image.dataset.espnFallbackTried = 'true';
       image.src = 'https://a.espncdn.com/i/headshots/nba/players/full/' + espnId + '.png';
       return;
