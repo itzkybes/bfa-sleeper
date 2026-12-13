@@ -65,12 +65,17 @@ jobs:
               echo "Enter a four-digit season year." >&2
               exit 1
             fi
-            if [[ ! "$INPUT_WEEK" =~ ^[0-9]+$ ]] || (( INPUT_WEEK < 1 )); then
+            if [[ ! "$INPUT_WEEK" =~ ^[0-9]+$ ]]; then
               echo "Enter a valid week number (1 or greater)." >&2
               exit 1
             fi
-            node scripts/regenerate-season-matchups.mjs --week "$INPUT_YEAR" "$INPUT_WEEK"
-            echo "description=season $INPUT_YEAR, week $INPUT_WEEK" >> "$GITHUB_OUTPUT"
+            WEEK_NUMBER=$((10#$INPUT_WEEK))
+            if (( WEEK_NUMBER < 1 )); then
+              echo "Enter a valid week number (1 or greater)." >&2
+              exit 1
+            fi
+            node scripts/regenerate-season-matchups.mjs --week "$INPUT_YEAR" "$WEEK_NUMBER"
+            echo "description=season $INPUT_YEAR, week $WEEK_NUMBER" >> "$GITHUB_OUTPUT"
           elif [[ "$OPERATION" == "full-season" ]]; then
             if [[ -n "$INPUT_YEARS" ]]; then
               IFS=',' read -r -a YEARS <<< "$INPUT_YEARS"
@@ -84,7 +89,7 @@ jobs:
                 args+=("$year")
               done
               if [[ "${#args[@]}" -eq 0 ]]; then
-                echo "Provide at least one season year or leave years blank to regenerate all seasons." >&2
+                echo "Provide at least one season year or leave years blank to regenerate all discovered seasons." >&2
                 exit 1
               fi
               node scripts/regenerate-season-matchups.mjs "${args[@]}"
