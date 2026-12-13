@@ -72,7 +72,7 @@
   function initials(value) {
     return String(value || '')
       .trim()
-      .split(/\\s+/)
+      .split(/\s+/)
       .filter(Boolean)
       .slice(0, 2)
       .map((part) => part[0])
