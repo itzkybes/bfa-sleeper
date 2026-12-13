@@ -139,11 +139,11 @@ upcoming week as a played result.
 
 ### Draft archive and projection
 
-The Drafts page reads actual season draft objects and pick results from Sleeper. Its next-season first-round projection reverses final bracket placements only when the season and bracket are complete; otherwise it labels the standings-based order as provisional. Traded future picks are shown separately from the original standings slot.
+The Drafts page reads actual season draft objects and pick results from Sleeper. Its next-season projection uses the most recent completed draft's round count and snake/linear format. It reverses final bracket placements only when the season and bracket are complete; otherwise it labels the standings-based order as provisional. Traded future picks are shown separately from the original standings slot.
 
 ### Data integrity
 
-The read-only Data Integrity page checks the completed weeks in each checked-in season snapshot. It excludes the active scoring week, future weeks, and does not write to the repository or Sleeper.
+The read-only Data Integrity page checks the completed weeks in each checked-in season snapshot. Regular-season weeks are checked for all 14 teams; postseason weeks are checked structurally without treating playoff byes or placement paths as missing teams. It excludes the active scoring week and inactive future seasons, and does not write to the repository or Sleeper.
 
 ### Owner Hub (rosters page)
 
