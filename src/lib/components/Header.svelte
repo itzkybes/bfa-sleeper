@@ -150,12 +150,9 @@
       aria-label={open ? 'Close menu' : 'Open menu'}
       data-testid="mobile-menu-toggle"
     >
-      <img src="/bfa-logo.png" alt="" class="hamburger-logo" />
-      <span class="hamburger-bars">
-        <span class="bar" class:open></span>
-        <span class="bar" class:open></span>
-        <span class="bar" class:open></span>
-      </span>
+      <span class="bar" class:open></span>
+      <span class="bar" class:open></span>
+      <span class="bar" class:open></span>
     </button>
   </div>
 
@@ -479,12 +476,11 @@
     left: .55rem; right: .55rem;
   }
   .site-header { border-bottom-width: 3px; }
-  .hamburger-logo { width: 17px; height: 17px; object-fit: contain; flex: 0 0 auto; }
-  .hamburger { align-items: center; flex-direction: row; gap: 3px; padding: 0 5px; width: 48px; }
-  .hamburger .bar { width: 5px; height: 18px; border-radius: 2px; }
-  .hamburger .bar.open:nth-child(2) { opacity: 1; }
-  .hamburger .bar.open:nth-child(1) { transform: none; }
-  .hamburger .bar.open:nth-child(3) { transform: none; }
+  .hamburger { align-items: center; flex-direction: column; justify-content: center; gap: 5px; padding: 0; width: 42px; height: 42px; }
+  .hamburger .bar { width: 22px; height: 2px; border-radius: 2px; }
+  .hamburger .bar.open:nth-of-type(1) { transform: translateY(7px) rotate(45deg); }
+  .hamburger .bar.open:nth-of-type(2) { opacity: 0; }
+  .hamburger .bar.open:nth-of-type(3) { transform: translateY(-7px) rotate(-45deg); }
   @media (max-width: 1100px) {
     .nav-desktop { display: none; }
     .hamburger { display: inline-flex; }
@@ -502,9 +498,12 @@
 
 
   /* Give the desktop navigation the full available header width */
-  .header-inner {
+  .wrap.header-inner {
     width: 100%;
-    max-width: 1600px;
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+    box-sizing: border-box;
     gap: 1.25rem;
     padding-left: clamp(1rem, 2.5vw, 2.5rem);
     padding-right: clamp(1rem, 2.5vw, 2.5rem);
