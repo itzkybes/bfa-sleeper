@@ -1,0 +1,51 @@
+name: Mirror main to GitLab
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mirror-gitlab-main
+  cancel-in-progress: true
+
+jobs:
+  mirror:
+    name: Push main to GitLab
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out latest main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Push main to GitLab
+        shell: bash
+        env:
+          BFA_TOKEN: ${{ secrets.BFA_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          if [[ -z "${BFA_TOKEN}" ]]; then
+            echo "::error::Missing BFA_TOKEN repository secret."
+            exit 1
+          fi
+
+          cat > "${RUNNER_TEMP}/git-askpass.sh" <<'ASKPASS'
+          #!/usr/bin/env bash
+          case "$1" in
+            *Username*) printf '%s\n' "oauth2" ;;
+            *Password*) printf '%s\n' "$BFA_TOKEN" ;;
+            *) exit 1 ;;
+          esac
+          ASKPASS
+          chmod 700 "${RUNNER_TEMP}/git-askpass.sh"
+
+          export GIT_ASKPASS="${RUNNER_TEMP}/git-askpass.sh"
+          export GIT_TERMINAL_PROMPT=0
+
+          git push https://gitlab.com/kybes-group/bfa-sleeper.git main:refs/heads/main
