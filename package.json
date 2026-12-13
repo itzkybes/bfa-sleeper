@@ -8,6 +8,7 @@
     "diagrams": "node scripts/generate-codebase-diagrams.mjs",
     "lint:ci": "prettier --check package.json .github/workflows/tests.yml",
     "test": "node --test",
+    "test:coverage": "node --experimental-test-coverage --test --test-coverage-include='src/**/*.js' --test-coverage-include='scripts/**/*.mjs' --test-coverage-exclude='**/*.test.js' --test-coverage-exclude='**/*.test.mjs'",
     "preview": "vite preview",
     "check": "svelte-check --tsconfig ./jsconfig.json",
     "check:watch": "svelte-check --tsconfig ./jsconfig.json --watch",
