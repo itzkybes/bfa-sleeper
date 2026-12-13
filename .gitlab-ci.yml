@@ -1,0 +1,48 @@
+stages:
+  - test
+  - deploy
+
+default:
+  image: node:22-bookworm
+
+variables:
+  COREPACK_HOME: "$CI_PROJECT_DIR/.corepack"
+  YARN_CACHE_FOLDER: "$CI_PROJECT_DIR/.yarn-cache"
+
+cache:
+  key:
+    files:
+      - yarn.lock
+  paths:
+    - .yarn-cache/
+
+test_and_build:
+  stage: test
+  before_script:
+    - corepack enable
+    - corepack prepare yarn@1.22.22 --activate
+    - yarn install --frozen-lockfile
+  script:
+    - yarn test
+    - yarn build
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+
+deploy_production:
+  stage: deploy
+  needs:
+    - test_and_build
+  script:
+    - |
+      if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
+        echo "Missing required GitLab CI/CD variables: VERCEL_TOKEN, VERCEL_ORG_ID, and VERCEL_PROJECT_ID."
+        exit 1
+      fi
+    - mkdir -p .vercel
+    - printf '{"projectId":"%s","orgId":"%s"}' "$VERCEL_PROJECT_ID" "$VERCEL_ORG_ID" > .vercel/project.json
+    - npx --yes vercel@latest pull --yes --environment=production --token="$VERCEL_TOKEN"
+    - npx --yes vercel@latest build --prod --token="$VERCEL_TOKEN"
+    - npx --yes vercel@latest deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && ($CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "web")'
