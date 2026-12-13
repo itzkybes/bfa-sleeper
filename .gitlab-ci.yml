@@ -1,6 +1,9 @@
 stages:
+  - quality
+  - diagrams
   - test
   - deploy
+  - verify
 
 default:
   image: node:22-bookworm
@@ -16,24 +19,62 @@ cache:
   paths:
     - .yarn-cache/
 
-test_and_build:
-  stage: test
+.node_job:
   before_script:
     - corepack enable
     - corepack prepare yarn@1.22.22 --activate
     - yarn install --frozen-lockfile
-  script:
-    - yarn test
-    - yarn build
+
+.pipeline_rules: &pipeline_rules
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_PIPELINE_SOURCE == "push"'
     - if: '$CI_PIPELINE_SOURCE == "web"'
 
+code_quality:
+  stage: quality
+  extends: .node_job
+  script:
+    - yarn lint
+    - yarn check
+  <<: *pipeline_rules
+
+codebase_diagrams:
+  stage: diagrams
+  script:
+    - apt-get update -qq
+    - apt-get install -y --no-install-recommends graphviz
+    - node scripts/generate-codebase-diagrams.mjs
+    - |
+      for diagram in artifacts/codebase-diagrams/*.dot; do
+        dot -Tsvg "$diagram" -o "${diagram%.dot}.svg"
+      done
+    - ls -lh artifacts/codebase-diagrams/
+  artifacts:
+    name: "bfa-codebase-diagrams-$CI_COMMIT_REF_SLUG-$CI_COMMIT_SHORT_SHA"
+    when: always
+    paths:
+      - artifacts/codebase-diagrams/
+    expire_in: 90 days
+  <<: *pipeline_rules
+
+test_and_build:
+  stage: test
+  extends: .node_job
+  script:
+    - yarn test
+    - yarn build
+  <<: *pipeline_rules
+
 deploy_production:
   stage: deploy
   needs:
-    - test_and_build
+    - job: code_quality
+      artifacts: false
+    - job: codebase_diagrams
+      artifacts: false
+    - job: test_and_build
+      artifacts: false
   script:
     - |
       if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
@@ -44,6 +85,46 @@ deploy_production:
     - printf '{"projectId":"%s","orgId":"%s"}' "$VERCEL_PROJECT_ID" "$VERCEL_ORG_ID" > .vercel/project.json
     - npx --yes vercel@latest pull --yes --environment=production --token="$VERCEL_TOKEN"
     - npx --yes vercel@latest build --prod --token="$VERCEL_TOKEN"
-    - npx --yes vercel@latest deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+    - |
+      DEPLOYMENT_OUTPUT="$(npx --yes vercel@latest deploy --prebuilt --prod --token="$VERCEL_TOKEN" 2>&1)"
+      printf '%s\n' "$DEPLOYMENT_OUTPUT"
+
+      DEPLOYMENT_URL="$(printf '%s\n' "$DEPLOYMENT_OUTPUT" | sed -nE 's/^Production:[[:space:]]+(https?:\/\/[^[:space:]]+).*/\1/p' | tail -n 1)"
+      if [ -z "$DEPLOYMENT_URL" ]; then
+        DEPLOYMENT_URL="$(printf '%s\n' "$DEPLOYMENT_OUTPUT" | grep -Eo 'https://[^[:space:]]+' | tail -n 1 | sed 's/[),]$//')"
+      fi
+
+      if [ -z "$DEPLOYMENT_URL" ]; then
+        echo "Could not determine the production deployment URL from the Vercel CLI output."
+        exit 1
+      fi
+
+      printf 'DEPLOYMENT_URL=%s\n' "$DEPLOYMENT_URL" > deployment.env
+  artifacts:
+    reports:
+      dotenv: deployment.env
+    expire_in: 1 day
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && ($CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "web")'
+
+verify_production:
+  stage: verify
+  needs:
+    - job: deploy_production
+      artifacts: true
+  script:
+    - |
+      TARGET_URL="${PRODUCTION_URL:-$DEPLOYMENT_URL}"
+      if [ -z "$TARGET_URL" ]; then
+        echo "No deployment URL was provided by Vercel or PRODUCTION_URL."
+        exit 1
+      fi
+
+      echo "Checking production site: $TARGET_URL"
+      curl --fail --silent --show-error --location \
+        --retry 6 --retry-delay 10 --retry-all-errors --max-time 30 \
+        "$TARGET_URL" --output /dev/null
+
+      echo "Production site responded successfully."
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && ($CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "web")'
