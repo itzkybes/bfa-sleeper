@@ -1,6 +1,8 @@
 stages:
+  - quality
+  - diagrams
   - test
-  - deploy
+  - verify
 
 default:
   image: node:22-bookworm
@@ -8,6 +10,9 @@ default:
 variables:
   COREPACK_HOME: "$CI_PROJECT_DIR/.corepack"
   YARN_CACHE_FOLDER: "$CI_PROJECT_DIR/.yarn-cache"
+  # Vercel's standard project domain. Set a GitLab PRODUCTION_URL variable
+  # to override this if the project uses a custom production domain.
+  PRODUCTION_URL: "https://bfa-sleeper.vercel.app"
 
 cache:
   key:
@@ -16,34 +21,84 @@ cache:
   paths:
     - .yarn-cache/
 
-test_and_build:
-  stage: test
+.node_job:
   before_script:
     - corepack enable
     - corepack prepare yarn@1.22.22 --activate
     - yarn install --frozen-lockfile
-  script:
-    - yarn test
-    - yarn build
+
+.pipeline_rules: &pipeline_rules
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_PIPELINE_SOURCE == "push"'
     - if: '$CI_PIPELINE_SOURCE == "web"'
 
-deploy_production:
-  stage: deploy
+code_quality:
+  stage: quality
+  extends: .node_job
+  script:
+    - yarn lint:ci
+    - yarn check
+    - node --check scripts/generate-codebase-diagrams.mjs
+  <<: *pipeline_rules
+
+codebase_diagrams:
+  stage: diagrams
+  script:
+    - apt-get update -qq
+    - apt-get install -y --no-install-recommends graphviz
+    - node scripts/generate-codebase-diagrams.mjs
+    - |
+      for diagram in artifacts/codebase-diagrams/*.dot; do
+        dot -Tsvg "$diagram" -o "${diagram%.dot}.svg"
+      done
+    - ls -lh artifacts/codebase-diagrams/
+  artifacts:
+    name: "bfa-codebase-diagrams-$CI_COMMIT_REF_SLUG-$CI_COMMIT_SHORT_SHA"
+    when: always
+    paths:
+      - artifacts/codebase-diagrams/
+    expire_in: 90 days
+  <<: *pipeline_rules
+
+test_and_build:
+  stage: test
+  extends: .node_job
+  script:
+    - yarn test
+    - yarn build
+  <<: *pipeline_rules
+
+verify_production:
+  stage: verify
   needs:
-    - test_and_build
+    - job: code_quality
+      artifacts: false
+    - job: codebase_diagrams
+      artifacts: false
+    - job: test_and_build
+      artifacts: false
   script:
     - |
-      if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
-        echo "Missing required GitLab CI/CD variables: VERCEL_TOKEN, VERCEL_ORG_ID, and VERCEL_PROJECT_ID."
-        exit 1
-      fi
-    - mkdir -p .vercel
-    - printf '{"projectId":"%s","orgId":"%s"}' "$VERCEL_PROJECT_ID" "$VERCEL_ORG_ID" > .vercel/project.json
-    - npx --yes vercel@latest pull --yes --environment=production --token="$VERCEL_TOKEN"
-    - npx --yes vercel@latest build --prod --token="$VERCEL_TOKEN"
-    - npx --yes vercel@latest deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+      set -eu
+
+      TARGET_URL="${PRODUCTION_URL:-https://bfa-sleeper.vercel.app}"
+      case "$TARGET_URL" in
+        https://*) ;;
+        *)
+          echo "PRODUCTION_URL must use HTTPS."
+          exit 1
+          ;;
+      esac
+
+      echo "Allowing Vercel's automatic GitHub production deployment to finish..."
+      sleep 90
+
+      echo "Checking production site: $TARGET_URL"
+      curl --fail --silent --show-error --location \
+        --retry 12 --retry-delay 10 --retry-connrefused --retry-all-errors \
+        --max-time 30 "$TARGET_URL" --output /dev/null
+
+      echo "Production site responded successfully."
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && ($CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "web")'

@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
+    "diagrams": "node scripts/generate-codebase-diagrams.mjs",
+    "lint:ci": "prettier --check package.json .github/workflows/tests.yml",
     "test": "node --test",
     "preview": "vite preview",
     "check": "svelte-check --tsconfig ./jsconfig.json",

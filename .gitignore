@@ -21,3 +21,6 @@ package-lock.json
 # OS / editor
 .DS_Store
 *.log
+
+# Generated codebase diagram artifacts
+artifacts/codebase-diagrams/

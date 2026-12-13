@@ -2,9 +2,6 @@ name: Tests
 
 on:
   pull_request:
-  push:
-    branches:
-      - main
 
 jobs:
   unit-tests:
@@ -20,6 +17,20 @@ jobs:
           cache: yarn
       - name: Install dependencies
         run: yarn install --frozen-lockfile
+      - name: Check CI configuration formatting
+        run: yarn lint:ci
+      - name: Check diagram generator syntax
+        run: node --check scripts/generate-codebase-diagrams.mjs
+      - name: Check Svelte and TypeScript
+        run: yarn check
+      - name: Install Graphviz
+        run: sudo apt-get update && sudo apt-get install -y graphviz
+      - name: Generate and render codebase diagrams
+        run: |
+          yarn diagrams
+          for diagram in artifacts/codebase-diagrams/*.dot; do
+            dot -Tsvg "$diagram" -o "${diagram%.dot}.svg"
+          done
       - name: Run regression tests
         run: yarn test
       - name: Build production site
