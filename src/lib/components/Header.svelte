@@ -555,6 +555,7 @@
     border: 0;
     border-radius: 3px;
     background: #ffffff !important;
+    background-color: #ffffff !important;
     opacity: 1;
     visibility: visible;
     box-shadow: 0 1px 3px rgba(0, 0, 0, .55);
