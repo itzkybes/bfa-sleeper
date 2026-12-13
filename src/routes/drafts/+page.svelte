@@ -261,7 +261,7 @@
           <span>{formatPickType(selectedDraft.info)}</span>
           <span>{selectedDraft.picks.length} picks</span>
           <span>{selectedDraft.info.settings?.rounds || draftRounds.length || '—'} rounds</span>
-          <span>{dateLabel(selectedDraft.info.start_time)}</span>
+          <span>Draft date: {dateLabel(selectedDraft.info.start_time)}</span>
         </div>
         {#each draftRounds as round}
           <div class="round-block">
