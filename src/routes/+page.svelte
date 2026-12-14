@@ -291,8 +291,7 @@
         <span class="title-accent">Badger Bowl</span>
       </h1>
       <p class="hero-sub">
-        Track rosters, standings, matchups, and league records. Real-time data straight from Sleeper -
-        no fluff, just the cold hard buckets.
+        Keep up with rosters, standings, matchups, and league records. Everything comes straight from Sleeper. No fluff. Just the cold hard buckets.
       </p>
       <div class="hero-actions">
         <a class="btn primary" href="/rosters" data-testid="hero-cta-rosters">View Rosters →</a>
