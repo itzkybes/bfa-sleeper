@@ -328,7 +328,7 @@
   <header class="page-head rise">
     <div class="head-row">
       <div>
-        <div class="eyebrow">Honors · Season {selectedSeason}</div>
+        <div class="eyebrow">Season {selectedSeason} Honors</div>
         <h1 class="page-title">Honor Hall</h1>
         <p class="page-sub">Review the final results from each season. See the champion and every team’s final placement.</p>
       </div>
