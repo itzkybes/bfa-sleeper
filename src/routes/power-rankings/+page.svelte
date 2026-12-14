@@ -345,7 +345,7 @@
     </section>
 
     <div class="section-heading rankings-heading">
-      <div><div class="eyebrow">League snapshot · Weeks {weekWindow[0]}-{weekWindow[weekWindow.length - 1]}</div><h2>Power Rankings</h2></div>
+      <div><div class="eyebrow">League snapshot for weeks {weekWindow[0]} through {weekWindow[weekWindow.length - 1]}</div><h2>Power Rankings</h2></div>
       <p>The rankings use the last {weekWindow.length} weeks. Scoring makes up 60% of each ranking. Wins and losses make up the other 40%. Movement compares each team with its previous ranking period.</p>
     </div>
     <section class="block" aria-label="Power rankings">
@@ -459,7 +459,7 @@
 
     <div class="section-heading analytics-heading">
       <div>
-        <div class="eyebrow">{#if seasonComparisonWeeks.length}Weeks {seasonComparisonWeeks[0]}-{seasonComparisonWeeks[seasonComparisonWeeks.length - 1]}{/if}</div>
+        <div class="eyebrow">{#if seasonComparisonWeeks.length}Weeks {seasonComparisonWeeks[0]} through {seasonComparisonWeeks[seasonComparisonWeeks.length - 1]}{/if}</div>
         <h2>Recent vs Season Average</h2>
       </div>
       <p>See how each team has scored lately compared with its season average. A positive difference means its scoring has gone up.</p>
