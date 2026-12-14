@@ -187,7 +187,7 @@
       <div>
         <div class="eyebrow">League · Standings</div>
         <h1 class="page-title">Standings</h1>
-        <p class="page-sub">See where every team stands in the regular season and playoffs. Pick a season to look back at past races.</p>
+        <p class="page-sub">See the current regular season and playoff standings. Choose a past season to revisit the race.</p>
       </div>
       <div class="season-form">
         <label for="season-select" class="visually-hidden">Season</label>
