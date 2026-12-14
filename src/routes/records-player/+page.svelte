@@ -37,7 +37,7 @@
       const active = pickActiveLeague(chain);
       const latest = active || (chain.length ? chain[chain.length - 1] : null);
 
-      // Fetch the most-recent league's roster map ONCE — this is the canonical
+      // Fetch the most-recent league's roster map ONCE - this is the canonical
       // source for the "current" team_name + team_avatar so every all-time
       // table renders the franchise's latest branding regardless of which
       // season the record came from. Keyed by owner_username so we can
@@ -322,7 +322,7 @@
       <div>
         <div class="eyebrow">All-Time · Player Records</div>
         <h1 class="page-title">Player Records</h1>
-        <p class="page-sub">Season MVPs, all-time MVP awards, and each franchise's top scorers.</p>
+        <p class="page-sub">Meet the players who have stood out, from season MVPs to each team’s top scorers.</p>
       </div>
     </div>
   </header>
@@ -333,7 +333,7 @@
     <ErrorBoundary {error} onRetry={loadAll} context="player records" />
   {:else}
     <section class="block" data-testid="season-mvps">
-      <SectionHeader compact title="Season MVPs" description="Newest season first · regular season, playoffs, and finals" />
+      <SectionHeader compact title="Season MVPs" description="Starting with the latest season, including regular season, playoffs, and finals" />
       {#if seasonMvpRows.length}
         <div class="table-wrap">
           <table class="bfa-table season-mvp-table">
@@ -353,7 +353,7 @@
                             <div class="team-owner-cell">{rosterInfo(award).teamName}</div>
                           </div>
                         </div>
-                      {:else}<span class="muted">{row.bracketComplete ? '—' : 'Pending'}</span>{/if}
+                      {:else}<span class="muted">{row.bracketComplete ? '-' : 'Pending'}</span>{/if}
                     </td>
                   {/each}
                 </tr>
@@ -365,7 +365,7 @@
     </section>
 
     <section class="block" data-testid="all-time-mvp-awards">
-      <SectionHeader compact title="All-Time MVP Awards" description="Award counts across every completed BFA season" />
+      <SectionHeader compact title="All-Time MVP Awards" description="Awards earned across all completed BFA seasons" />
       {#if allTimeMvpAwards.length}
         <div class="table-wrap">
           <table class="bfa-table">
@@ -403,7 +403,7 @@
                           <div class="team-owner-cell">{row.latestRoster.owner_name}</div>
                         </div>
                       </div>
-                    {:else}<span class="muted">—</span>{/if}
+                    {:else}<span class="muted">-</span>{/if}
                   </td>
                 </tr>
               {/each}
@@ -416,7 +416,7 @@
     </section>
 
     <section class="block" data-testid="all-time-best-by-team">
-      <SectionHeader compact title="All-Time Best Player · By Team" description="Highest single-season scorer ever · regular vs playoffs" />
+      <SectionHeader compact title="All-Time Best Player · By Team" description="Each team’s highest-scoring player in a single season, split between regular season and playoffs" />
       {#if allTimeBestByTeam.length}
         <div class="table-wrap">
           <table class="bfa-table">
@@ -454,9 +454,9 @@
                           <div class="player-meta-cell">'{String(row.reg.season).slice(-2)} season</div>
                         </div>
                       </div>
-                    {:else}<span class="muted">—</span>{/if}
+                    {:else}<span class="muted">-</span>{/if}
                   </td>
-                  <td class="col-num">{#if row.reg}<span class="num bigpts">{fmt(row.reg.points)}</span>{:else}<span class="muted">—</span>{/if}</td>
+                  <td class="col-num">{#if row.reg}<span class="num bigpts">{fmt(row.reg.points)}</span>{:else}<span class="muted">-</span>{/if}</td>
                   <td>
                     {#if row.playoff}
                       <div class="player-cell">
@@ -466,9 +466,9 @@
                           <div class="player-meta-cell">'{String(row.playoff.season).slice(-2)} playoffs</div>
                         </div>
                       </div>
-                    {:else}<span class="muted">—</span>{/if}
+                    {:else}<span class="muted">-</span>{/if}
                   </td>
-                  <td class="col-num">{#if row.playoff}<span class="num bigpts">{fmt(row.playoff.points)}</span>{:else}<span class="muted">—</span>{/if}</td>
+                  <td class="col-num">{#if row.playoff}<span class="num bigpts">{fmt(row.playoff.points)}</span>{:else}<span class="muted">-</span>{/if}</td>
                 </tr>
               {/each}
             </tbody>
@@ -477,7 +477,7 @@
       {:else}<div class="empty-card">No team data yet.</div>{/if}
     </section>
     <section class="block" data-testid="all-time-scoring-by-team">
-      <SectionHeader compact title="All-Time Scoring Leader · By Team" description="Highest cumulative scorers for each franchise · split by phase" />
+      <SectionHeader compact title="All-Time Scoring Leader · By Team" description="Each team’s career scoring leaders, shown separately for the regular season and playoffs" />
       {#if allTimeScoringByTeam.length}
         <div class="table-wrap">
           <table class="bfa-table">
@@ -502,18 +502,18 @@
                         <img class="record-headshot" src={playerHeadshot(row.regularLeader.playerId)} alt={row.regularLeader.playerName} on:error={(e) => (e.currentTarget.style.visibility = 'hidden')} />
                         <div class="player-name-cell">{row.regularLeader.playerName}</div>
                       </div>
-                    {:else}<span class="muted">—</span>{/if}
+                    {:else}<span class="muted">-</span>{/if}
                   </td>
-                  <td class="col-num">{#if row.regularLeader}<span class="num bigpts">{fmt(row.regularLeader.totalPoints)}</span>{:else}<span class="muted">—</span>{/if}</td>
+                  <td class="col-num">{#if row.regularLeader}<span class="num bigpts">{fmt(row.regularLeader.totalPoints)}</span>{:else}<span class="muted">-</span>{/if}</td>
                   <td>
                     {#if row.playoffLeader}
                       <div class="player-cell">
                         <img class="record-headshot" src={playerHeadshot(row.playoffLeader.playerId)} alt={row.playoffLeader.playerName} on:error={(e) => (e.currentTarget.style.visibility = 'hidden')} />
                         <div class="player-name-cell">{row.playoffLeader.playerName}</div>
                       </div>
-                    {:else}<span class="muted">—</span>{/if}
+                    {:else}<span class="muted">-</span>{/if}
                   </td>
-                  <td class="col-num">{#if row.playoffLeader}<span class="num bigpts">{fmt(row.playoffLeader.totalPoints)}</span>{:else}<span class="muted">—</span>{/if}</td>
+                  <td class="col-num">{#if row.playoffLeader}<span class="num bigpts">{fmt(row.playoffLeader.totalPoints)}</span>{:else}<span class="muted">-</span>{/if}</td>
                 </tr>
               {/each}
             </tbody>
