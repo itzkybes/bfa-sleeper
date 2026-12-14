@@ -67,7 +67,7 @@
 
 <div class="page wrap">
   <header class="page-head rise">
-    <div class="eyebrow">Commissioner tools · Quality checks</div>
+    <div class="eyebrow">Commissioner Quality Checks</div>
     <h1 class="page-title">Data Integrity</h1>
     <p class="page-sub">Check the matchup data behind BFA standings and records. The page also checks player leaders and weekly recaps. It only reports problems and never changes the data.</p>
   </header>
@@ -111,7 +111,7 @@
         <div class="report-head">
           <div>
             <h2>{report.season} season</h2>
-            <p>{report.leagueName} · {report.leagueStatus} · {report.checkedWeeks}/{report.expectedWeeks || 0} completed weeks checked</p>
+            <p>{report.leagueName} is {report.leagueStatus}. {report.checkedWeeks} of {report.expectedWeeks || 0} completed weeks checked.</p>
           </div>
           <span class="status" class:ok={report.status === 'ok'} class:warning={report.status === 'warning'} class:error={report.status === 'error'}>
             {statusLabel(report.status)}
