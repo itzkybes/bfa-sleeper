@@ -173,7 +173,7 @@
 
 <div class="page wrap">
   <header class="page-head rise">
-    <div class="eyebrow">League · Documentation</div>
+    <div class="eyebrow">League Rules and Scoring</div>
     <h1 class="page-title">Rules &amp; Scoring</h1>
     <p class="page-sub">Learn how BFA works and how scoring is calculated. Choose a season to see its schedule and playoff format.</p>
   </header>
