@@ -321,7 +321,7 @@
       <div>
         <div class="eyebrow">League · Weekly Recap</div>
         <h1 class="page-title">Weekly Recap</h1>
-        <p class="page-sub">Catch up on the week’s best performances, biggest blowout, closest finish, and every matchup.</p>
+        <p class="page-sub">See the week’s top performances. Check out the biggest blowout and the closest finish. Browse every matchup.</p>
       </div>
 
       <div class="filters">
