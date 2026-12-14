@@ -89,7 +89,7 @@
   function copyJSON(jsonStr) {
     if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(jsonStr).then(
-        () => alert('JSON copied to clipboard — paste into GitHub file.'),
+        () => alert('JSON copied. Paste it into the matching file on GitHub.'),
         (err) => alert('Copy failed: ' + String(err))
       );
     } else {
@@ -109,7 +109,7 @@
       const years = yearsParam
         ? yearsParam.split(',').map(y => y.trim()).filter(Boolean)
         : completedYears;
-      messages = [`Requested years: ${years.join(', ') || '(none — all seasons appear in-progress)'}`];
+      messages = [`Requested years: ${years.join(', ') || '(none, all seasons appear to be in progress)'}`];
       for (const yr of years) {
         const target = seasons.find(s => String(s.season) === yr);
         if (!target) { messages = [...messages, `Skip ${yr}: no league found in chain`]; continue; }
@@ -198,7 +198,7 @@
   <header class="page-head rise">
     <div class="eyebrow">Admin · Tooling</div>
     <h1 class="page-title">Generate Season Matchups JSON</h1>
-    <p class="page-sub">Manually regenerates full season snapshots, capped at each season’s configured final playoff week. Files are NOT written — copy the JSON into GitHub. BFA overrides and unmarked legacy scores are preserved; generated Sleeper totals can refresh. Pass <code>?years=2022,2023,2024</code> in the URL.</p>
+    <p class="page-sub">Regenerate matchup data for a full season, up to that season’s final playoff week. This page won’t save the files for you. Copy the JSON and update the matching files in GitHub. BFA overrides and older scores without override markers are kept, while Sleeper totals can be refreshed. To choose seasons, add <code>?years=2022,2023,2024</code> to the URL.</p>
   </header>
 
   {#if loading}
@@ -210,7 +210,7 @@
       <div class="block-head"><h2 class="block-title">Messages</h2></div>
       {#if messages.length}
         <ol class="msg-list">{#each messages as m}<li>{m}</li>{/each}</ol>
-      {:else}<div class="empty-card">No messages.</div>{/if}
+      {:else}<div class="empty-card">Nothing to report yet.</div>{/if}
     </section>
 
     {#each outputs as out}
