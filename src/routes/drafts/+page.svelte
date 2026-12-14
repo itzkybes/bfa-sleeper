@@ -223,7 +223,7 @@
 
 <div class="page wrap">
   <header class="page-head rise">
-    <div class="eyebrow">League history · Future planning</div>
+    <div class="eyebrow">BFA Draft History and Future Planning</div>
     <h1 class="page-title">Drafts</h1>
     <p class="page-sub">Browse past BFA drafts and preview next season’s draft order. The preview also accounts for picks that have changed hands.</p>
   </header>
