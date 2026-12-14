@@ -312,7 +312,7 @@
   <header class="page-head rise">
     <div class="eyebrow">All-Time · Team Records</div>
     <h1 class="page-title">Team Records</h1>
-    <p class="page-sub">A look back at the teams that made BFA history, from career records and championships to the biggest wins and closest games.</p>
+    <p class="page-sub">Explore the teams that made BFA history. See career records and championships along with the biggest wins and closest games.</p>
   </header>
 
   {#if loading}
@@ -324,7 +324,7 @@
     <ErrorBoundary {error} onRetry={loadAll} context="team records" />
   {:else}
     <section class="block">
-      <div class="block-head"><h2 class="block-title">Highest Scoring Week - Top 10</h2><span class="block-sub">Highest team scores in a completed week, including regular season and playoffs</span></div>
+      <div class="block-head"><h2 class="block-title">Top 10 Highest Team Scores</h2><span class="block-sub">The highest team scores from completed regular season and playoff weeks.</span></div>
       {#if highestScoringWeeks.length}
         <div class="table-wrap"><table class="bfa-table weekly-record-table">
           <colgroup><col style="width:7%" /><col style="width:37%" /><col style="width:13%" /><col style="width:10%" /><col style="width:15%" /><col style="width:18%" /></colgroup>
@@ -340,7 +340,7 @@
       {:else}<div class="empty-card">No completed regular-season weekly scores yet.</div>{/if}
     </section>
     <section class="block">
-      <div class="block-head"><h2 class="block-title">Lowest Scoring Week - Top 10</h2><span class="block-sub">Lowest team scores in a completed week, including regular season and playoffs</span></div>
+      <div class="block-head"><h2 class="block-title">Top 10 Lowest Team Scores</h2><span class="block-sub">The lowest team scores from completed regular season and playoff weeks.</span></div>
       {#if lowestScoringWeeks.length}
         <div class="table-wrap"><table class="bfa-table weekly-record-table">
           <colgroup><col style="width:7%" /><col style="width:37%" /><col style="width:13%" /><col style="width:10%" /><col style="width:15%" /><col style="width:18%" /></colgroup>
@@ -394,7 +394,7 @@
 
     <section class="block">
       <div class="block-head">
-        <h2 class="block-title">Regular Season - Career Totals</h2>
+        <h2 class="block-title">Regular Season Career Totals</h2>
         <span class="block-sub">Ranked by wins, then points scored</span>
       </div>
       {#if aggregatedRegular.length}
