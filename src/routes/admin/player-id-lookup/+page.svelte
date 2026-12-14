@@ -85,7 +85,7 @@
 
 <div class="page wrap">
   <header class="page-head rise">
-    <div class="eyebrow">Admin · Tooling</div>
+    <div class="eyebrow">Admin Tools</div>
     <h1 class="page-title">Player ID Lookup</h1>
     <p class="page-sub">Enter a player’s name to find the Sleeper <code>player_id</code>. These IDs are stored in the <code>starters</code> arrays in <code>/static/season_matchups/*.json</code>. Use an ID when you need to update a player’s score by hand.</p>
   </header>
