@@ -330,7 +330,7 @@
       <div>
         <div class="eyebrow">Honors · Season {selectedSeason}</div>
         <h1 class="page-title">Honor Hall</h1>
-        <p class="page-sub">See how the season finished, including the championship and final team placements.</p>
+        <p class="page-sub">Review the final results from each season. See the champion and every team’s final placement.</p>
       </div>
       <div>
         <label for="season-select" class="visually-hidden">Season</label>
@@ -481,7 +481,7 @@
           </div>
         {/each}
       </div>
-      <p class="bracket-note">The main bracket follows the race for the title. Placement games are shown separately below.</p>
+      <p class="bracket-note">The main bracket shows the race for the championship. Placement games have their own section below.</p>
     </section>
     <section class="block">
       <div class="block-head"><h2 class="block-title">Final Standings</h2><span class="block-sub">Final playoff results, with the champion shown first</span></div>
