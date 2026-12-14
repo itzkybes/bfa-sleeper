@@ -286,7 +286,7 @@
   {:else}
     <div class="section-heading">
       <div><div class="eyebrow">Scoring trends</div><h2>Weekly Scoring Pulse</h2></div>
-      <p>See how scoring has changed week by week. Hover over a bar to check that week’s highest and lowest team scores.</p>
+      <p>See how team scoring changes each week. Hover over a bar to view the highest and lowest scores for that week.</p>
     </div>
     <section class="pulse-panel block" aria-label="Weekly scoring pulse">
       <div class="pulse-summary">
@@ -346,7 +346,7 @@
 
     <div class="section-heading rankings-heading">
       <div><div class="eyebrow">League snapshot · Weeks {weekWindow[0]}-{weekWindow[weekWindow.length - 1]}</div><h2>Power Rankings</h2></div>
-      <p>These rankings look at the last {weekWindow.length} weeks, with 60% based on scoring and 40% based on wins and losses. Movement is measured against the previous stretch.</p>
+      <p>The rankings use the last {weekWindow.length} weeks. Scoring makes up 60% of each ranking. Wins and losses make up the other 40%. Movement compares each team with its previous ranking period.</p>
     </div>
     <section class="block" aria-label="Power rankings">
       <div class="table-wrap">
