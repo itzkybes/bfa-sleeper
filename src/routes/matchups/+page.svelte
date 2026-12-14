@@ -319,7 +319,7 @@
   <header class="page-head rise">
     <div class="head-row">
       <div>
-        <div class="eyebrow">League · Weekly Recap</div>
+        <div class="eyebrow">Weekly League Recap</div>
         <h1 class="page-title">Weekly Recap</h1>
         <p class="page-sub">See the week’s top performances. Check out the biggest blowout and the closest finish. Browse every matchup.</p>
       </div>
