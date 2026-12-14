@@ -322,7 +322,7 @@
       <div>
         <div class="eyebrow">All-Time · Player Records</div>
         <h1 class="page-title">Player Records</h1>
-        <p class="page-sub">Meet the players who have stood out, from season MVPs to each team’s top scorers.</p>
+        <p class="page-sub">See which players have made their mark in BFA. This page highlights season MVPs and each team’s top scorers.</p>
       </div>
     </div>
   </header>
@@ -333,7 +333,7 @@
     <ErrorBoundary {error} onRetry={loadAll} context="player records" />
   {:else}
     <section class="block" data-testid="season-mvps">
-      <SectionHeader compact title="Season MVPs" description="Starting with the latest season, including regular season, playoffs, and finals" />
+      <SectionHeader compact title="Season MVPs" description="Seasons appear from newest to oldest. Each season includes the regular season MVP, playoffs MVP, and Finals MVP." />
       {#if seasonMvpRows.length}
         <div class="table-wrap">
           <table class="bfa-table season-mvp-table">
@@ -365,7 +365,7 @@
     </section>
 
     <section class="block" data-testid="all-time-mvp-awards">
-      <SectionHeader compact title="All-Time MVP Awards" description="Awards earned across all completed BFA seasons" />
+      <SectionHeader compact title="All-Time MVP Awards" description="MVP awards from every completed BFA season." />
       {#if allTimeMvpAwards.length}
         <div class="table-wrap">
           <table class="bfa-table">
@@ -416,16 +416,16 @@
     </section>
 
     <section class="block" data-testid="all-time-best-by-team">
-      <SectionHeader compact title="All-Time Best Player · By Team" description="Each team’s highest-scoring player in a single season, split between regular season and playoffs" />
+      <SectionHeader compact title="Best Player for Each Team" description="See which player scored the most points for each team in the regular season and in the playoffs." />
       {#if allTimeBestByTeam.length}
         <div class="table-wrap">
           <table class="bfa-table">
             <thead>
               <tr>
                 <th>Team</th>
-                <th>Best · Regular Season</th>
+                <th>Regular Season Leader</th>
                 <th class="col-num" title="Regular-season points scored that year">Reg. Season PTS</th>
-                <th>Best · Playoffs</th>
+                <th>Playoff Leader</th>
                 <th class="col-num" title="Playoff points scored that year">Playoff PTS</th>
               </tr>
             </thead>
@@ -477,7 +477,7 @@
       {:else}<div class="empty-card">No team data yet.</div>{/if}
     </section>
     <section class="block" data-testid="all-time-scoring-by-team">
-      <SectionHeader compact title="All-Time Scoring Leader · By Team" description="Each team’s career scoring leaders, shown separately for the regular season and playoffs" />
+      <SectionHeader compact title="Career Scoring Leaders by Team" description="See each team’s top career scorer in the regular season and in the playoffs." />
       {#if allTimeScoringByTeam.length}
         <div class="table-wrap">
           <table class="bfa-table">
