@@ -320,7 +320,7 @@
   <header class="page-head rise">
     <div class="head-row">
       <div>
-        <div class="eyebrow">All-Time · Player Records</div>
+        <div class="eyebrow">All-Time Player Records</div>
         <h1 class="page-title">Player Records</h1>
         <p class="page-sub">See which players have made their mark in BFA. This page highlights season MVPs and each team’s top scorers.</p>
       </div>
