@@ -185,7 +185,7 @@
   <header class="page-head rise">
     <div class="head-row">
       <div>
-        <div class="eyebrow">League · Standings</div>
+        <div class="eyebrow">League Standings</div>
         <h1 class="page-title">Standings</h1>
         <p class="page-sub">See the current regular season and playoff standings. Choose a past season to revisit the race.</p>
       </div>
