@@ -310,7 +310,7 @@
 
 <div class="page wrap">
   <header class="page-head rise">
-    <div class="eyebrow">All-Time · Team Records</div>
+    <div class="eyebrow">All-Time Team Records</div>
     <h1 class="page-title">Team Records</h1>
     <p class="page-sub">Explore the teams that made BFA history. See career records and championships along with the biggest wins and closest games.</p>
   </header>
