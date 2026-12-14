@@ -26,11 +26,11 @@
   // Populated synchronously on every successful fetch, AND in the background
   // for every other week of the selected season as soon as that season is
   // loaded. Result: switching weeks is a zero-network operation after the
-  // first paint completes — no spinner, no skeleton flash, no API call.
+  // first paint completes - no spinner, no skeleton flash, no API call.
   let weekCache = {};
   // Tracks "I am currently re-fetching THIS key" so we never overwrite a
   // newer fetch's result with an older fetch that finished later. Only ever
-  // checked inside the async loader — never read in markup.
+  // checked inside the async loader - never read in markup.
   let fetchInFlight = null;
   // Used to render a subtle inline "refreshing…" pill while a background
   // re-fetch is happening. Distinct from `loading`, which still blanks the
@@ -40,7 +40,7 @@
 
   function fmt2(n) { return Number(n ?? 0).toFixed(2); }
   function fmt1(n) { return Number(n ?? 0).toFixed(1); }
-  // Reactive helper — recreated whenever `playersMap` changes so any
+  // Reactive helper - recreated whenever `playersMap` changes so any
   // `pname(pid)` call in the markup re-renders once the NBA-players fetch
   // resolves. Svelte's compiler tracks the variable reference, not the
   // function-body dependency, so we re-bind on every playersMap update.
@@ -87,7 +87,7 @@
         }
       }
 
-      // Matchup-level stats — only meaningful for true 1v1 weeks.
+      // Matchup-level stats - only meaningful for true 1v1 weeks.
       if (row.participantsCount === 2 && row.teamA?.points != null && row.teamB?.points != null) {
         const a = Number(row.teamA.points), b = Number(row.teamB.points);
         const margin = Math.abs(a - b);
@@ -116,7 +116,7 @@
       .sort((a, b) => b.points - a.points);
     const top3 = sortedPlayers.slice(0, 3);
 
-    // Bust of the Week — lowest non-zero starter score across the league
+    // Bust of the Week - lowest non-zero starter score across the league
     // (sortedPlayers is already filtered to starters with points > 0).
     const bustOfWeek = sortedPlayers.length ? sortedPlayers[sortedPlayers.length - 1] : null;
 
@@ -159,7 +159,7 @@
 
   /**
    * Apply a `{matchupsRows, playoffStart, playoffEnd}` snapshot from the
-   * cache into the reactive state. Idempotent — safe to call repeatedly.
+   * cache into the reactive state. Idempotent - safe to call repeatedly.
    */
   function applySnapshot(snap) {
     matchupsRows = snap.matchupsRows || [];
@@ -184,7 +184,7 @@
     if (!selectedLeagueId) return;
     const key = cacheKey(selectedLeagueId, selectedWeek);
 
-    // Hot path — cached snapshot exists.
+    // Hot path - cached snapshot exists.
     if (weekCache[key]) {
       applySnapshot(weekCache[key]);
       loading = false;
@@ -196,7 +196,7 @@
       return;
     }
 
-    // Cold path — first time this (league, week) has been requested.
+    // Cold path - first time this (league, week) has been requested.
     // Only show the blocking spinner on the very first mount; otherwise we
     // keep the previous week's data on screen and show an inline pill.
     if (isInitial) loading = true;
@@ -206,7 +206,7 @@
     fetchInFlight = inflightKey;
     try {
       const out = await computeMatchupsForLeagueWeek(selectedLeagueId, selectedWeek);
-      // Discard stale responses — a faster click may have superseded us.
+      // Discard stale responses - a faster click may have superseded us.
       if (fetchInFlight !== inflightKey) return;
       const snap = {
         matchupsRows: out.matchupsRows || [],
@@ -244,7 +244,7 @@
       if (selectedLeagueId === leagueId && selectedWeek === week) {
         applySnapshot(snap);
       }
-    } catch (e) { /* silent — cached snapshot remains visible */ }
+    } catch (e) { /* silent - cached snapshot remains visible */ }
   }
 
   /**
@@ -271,7 +271,7 @@
             playoffEnd: out.playoffEnd,
             completedThroughWeek: out.completedThroughWeek ?? null
           };
-          // Late insert — only set if the user hasn't navigated away.
+          // Late insert - only set if the user hasn't navigated away.
           if (selectedLeagueId === leagueId) {
             weekCache = { ...weekCache, [cacheKey(leagueId, wk)]: snap };
           }
@@ -290,7 +290,7 @@
     completedThroughWeek = null;
     goto(`?season=${encodeURIComponent(val)}&week=${selectedWeek}`, { replaceState: true });
     loadMatchups();
-    // Kick off a background prefetch for the new season — week 1 is in
+    // Kick off a background prefetch for the new season - week 1 is in
     // flight via loadMatchups() above, and the rest will follow with
     // 4-wide concurrency. Subsequent week switches in this season will be
     // instant once the prefetch settles (~2-3s on Sleeper's CDN).
@@ -305,7 +305,7 @@
 
   onMount(async () => {
     await loadSeasons();
-    // Fire the players-map fetch in parallel — recap top-scorer needs names.
+    // Fire the players-map fetch in parallel - recap top-scorer needs names.
     const playersPromise = getPlayersNba().catch(() => ({}));
     await loadMatchups({ isInitial: true });
     playersMap = await playersPromise;
@@ -321,7 +321,7 @@
       <div>
         <div class="eyebrow">League · Weekly Recap</div>
         <h1 class="page-title">Weekly Recap</h1>
-        <p class="page-sub">Top performances, biggest blowout, closest game, and every head-to-head from the selected week.</p>
+        <p class="page-sub">Catch up on the week’s best performances, biggest blowout, closest finish, and every matchup.</p>
       </div>
 
       <div class="filters">
@@ -430,7 +430,7 @@
                 <img class="recap-team-avatar" src={avatarOrPlaceholder(recap.mostExciting.teams[0].avatar, recap.mostExciting.teams[0].name)} alt={recap.mostExciting.teams[0].name} />
                 <div class="recap-card-meta">
                   <div class="recap-player">{recap.mostExciting.teams[0].name} <span class="muted">vs</span> {recap.mostExciting.teams[1].name}</div>
-                  <div class="recap-card-team muted">{fmt1(recap.mostExciting.teams[0].points)} – {fmt1(recap.mostExciting.teams[1].points)}</div>
+                  <div class="recap-card-team muted">{fmt1(recap.mostExciting.teams[0].points)} - {fmt1(recap.mostExciting.teams[1].points)}</div>
                 </div>
               </div>
               <div class="recap-stat">{fmt1(recap.mostExciting.total)}<span class="recap-stat-label"> COMBINED</span></div>
@@ -487,7 +487,7 @@
 
     <div class="matchups-header">
       <h2 class="recap-title">Head-to-Head Matchups</h2>
-      <span class="recap-sub">Final scores · Winner highlighted</span>
+      <span class="recap-sub">Final scores, with the winning team highlighted</span>
     </div>
     <div class="matchups-list" data-testid="matchups-list">
       {#each matchupsRows as row, idx}
@@ -553,10 +553,10 @@
   {:else if completedThroughWeek !== null && selectedWeek > completedThroughWeek}
     <div class="empty-card week-empty" data-testid="matchups-week-in-progress" role="status">
       <strong>Week {selectedWeek} is still in progress.</strong>
-      <p>Current-week matchups and stats stay hidden until the weekly cutoff on Monday at 3:00 a.m. Eastern.</p>
+      <p>This week’s matchups and stats will appear after the weekly cutoff, Monday at 3:00 a.m. Eastern.</p>
     </div>
   {:else}
-    <div class="empty-card" data-testid="matchups-empty">No matchups for the selected season/week.</div>
+    <div class="empty-card" data-testid="matchups-empty">There aren’t any matchups to show for this season and week.</div>
   {/if}
 </div>
 
@@ -600,7 +600,7 @@
   .week-empty p { margin: 0.5rem 0 0; color: var(--text-secondary); }
   .week-status-pill { align-self: center; padding: 0.35rem 0.6rem; border: 1px solid var(--border-subtle); border-radius: 999px; color: var(--text-secondary); font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
 
-  /* Weekly Recap block — 5 stat cards above the matchup grid summarizing
+  /* Weekly Recap block - 5 stat cards above the matchup grid summarizing
      the most narrative moments from the week. Uses CSS grid auto-fit so
      it gracefully reflows from 3-up to 2-up to 1-up depending on width. */
   .recap-block {
