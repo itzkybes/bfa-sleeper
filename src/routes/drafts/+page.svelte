@@ -225,7 +225,7 @@
   <header class="page-head rise">
     <div class="eyebrow">League history · Future planning</div>
     <h1 class="page-title">Drafts</h1>
-    <p class="page-sub">Look through past BFA drafts and get a preview of next season’s draft order, including picks that have changed hands.</p>
+    <p class="page-sub">Browse past BFA drafts and preview next season’s draft order. The preview also accounts for picks that have changed hands.</p>
   </header>
 
   {#if loading}
@@ -242,7 +242,7 @@
       <div class="panel-head">
         <div>
           <h2>Historical drafts</h2>
-          <p>See each season’s draft picks, organized by round.</p>
+          <p>Each season’s draft picks are grouped by round.</p>
         </div>
       </div>
       <div class="filters">
@@ -257,7 +257,7 @@
       </div>
 
       {#if !selectedArchive?.drafts?.length}
-        <div class="empty-state">Sleeper hasn’t provided draft details for this season yet. Past drafts appear here when Sleeper has a draft record available.</div>
+        <div class="empty-state">Sleeper hasn’t provided draft details for this season. A draft will appear here once Sleeper has a record for it.</div>
       {:else if !selectedDraft?.picks?.length}
         <div class="empty-state">Sleeper hasn’t provided the pick details for this draft.</div>
       {:else}
@@ -390,7 +390,7 @@
           <p class="empty-inline">Sleeper hasn’t reported any traded picks for {projectionSeason}.</p>
         {/if}
       </div>
-      <p class="fine-print">This preview follows the BFA draft order: the last-place team picks first and the champion picks last. It uses the format and number of rounds from the most recent completed Sleeper draft, so the actual draft may look different. Snake drafts reverse the order each round. “Original slot” shows where a team started based on the standings. “Pick currently held by” shows who owns that pick now, including any trades.</p>
+      <p class="fine-print">The last-place team picks first in the BFA draft. The champion picks last. This preview uses the format and round count from the most recent completed Sleeper draft. The actual draft may be different. Snake drafts reverse the order each round. “Original slot” shows a team’s place in the standings. “Current holder” shows which team owns the pick after trades.</p>
     </section>
   {/if}
 </div>
