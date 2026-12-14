@@ -175,7 +175,7 @@
   <header class="page-head rise">
     <div class="eyebrow">League · Documentation</div>
     <h1 class="page-title">Rules &amp; Scoring</h1>
-    <p class="page-sub">Everything you need to know about how BFA works, how scoring is set up, and how the league has changed over the years. Choose a season to see its schedule and playoff format.</p>
+    <p class="page-sub">Learn how BFA works and how scoring is calculated. Choose a season to see its schedule and playoff format.</p>
   </header>
 
   {#if loading}
@@ -265,7 +265,7 @@
       </section>
     {/each}
 
-    <p class="rules-note">Season selection updates the regular-season length and the number of playoff and Toilet Bowl teams. Keeper, trade, and waiver rules apply to the league.</p>
+    <p class="rules-note">Choosing a season updates the length of the regular season and the number of playoff and Toilet Bowl teams. Keeper rules apply every season. The same goes for trade and waiver rules.</p>
   {/if}
 </div>
 
