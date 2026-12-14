@@ -277,7 +277,7 @@
       <div>
         <div class="eyebrow">Owner Hub{#if season} · {season}{/if}</div>
         <h1 class="page-title">Owner Hub</h1>
-        <p class="page-sub">Choose a team to see its current roster, career stats, and franchise records.</p>
+        <p class="page-sub">Choose a team to view its roster. You can also see the team’s career stats and franchise records.</p>
       </div>
       {#if rosters.length}
         <div class="picker">
