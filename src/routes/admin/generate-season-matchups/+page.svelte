@@ -198,7 +198,7 @@
   <header class="page-head rise">
     <div class="eyebrow">Admin · Tooling</div>
     <h1 class="page-title">Generate Season Matchups JSON</h1>
-    <p class="page-sub">Regenerate matchup data for a full season, up to that season’s final playoff week. This page won’t save the files for you. Copy the JSON and update the matching files in GitHub. BFA overrides and older scores without override markers are kept, while Sleeper totals can be refreshed. To choose seasons, add <code>?years=2022,2023,2024</code> to the URL.</p>
+    <p class="page-sub">Regenerate matchup data for a full season. The process stops at that season’s final playoff week. This page won’t save the files. Copy the JSON and update the matching files in GitHub. BFA overrides and older scores without override markers are kept. Sleeper totals can still be refreshed. Add <code>?years=2022,2023,2024</code> to the URL to choose specific seasons.</p>
   </header>
 
   {#if loading}
