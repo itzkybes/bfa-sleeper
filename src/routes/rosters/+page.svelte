@@ -275,7 +275,7 @@
   <header class="page-head rise">
     <div class="head-row">
       <div>
-        <div class="eyebrow">Owner Hub{#if season} · {season}{/if}</div>
+        <div class="eyebrow">Owner Hub{#if season} Season {season}{/if}</div>
         <h1 class="page-title">Owner Hub</h1>
         <p class="page-sub">Choose a team to view its roster. You can also see the team’s career stats and franchise records.</p>
       </div>
