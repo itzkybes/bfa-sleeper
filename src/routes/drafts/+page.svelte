@@ -307,7 +307,7 @@
       <div class="panel-head">
         <div>
           <h2>{projectionSeason} projected draft</h2>
-          <p>{projectionRoundCount} rounds · {projectionIsFinal ? 'Finalized' : 'Provisional'}</p>
+          <p>{projectionRoundCount} rounds. {projectionIsFinal ? 'Finalized' : 'Provisional'}</p>
         </div>
         <span class="projection-tag" class:final={projectionIsFinal}>{projectionIsFinal ? 'Final order' : 'Live projection'}</span>
       </div>
