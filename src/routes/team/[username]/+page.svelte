@@ -264,7 +264,7 @@
       <div class="head-team">
         <img class="head-avatar" src={avatarOrPlaceholder(owner.team_avatar || owner.owner_avatar, owner.team_name)} alt={owner.team_name || username} />
         <div>
-          <div class="eyebrow">Team · Matchup History</div>
+          <div class="eyebrow">Team Matchup History</div>
           <h1 class="page-title">{owner.team_name || `@${username}`}</h1>
           <p class="page-sub">
             {#if owner.owner_name}{owner.owner_name} · {/if}<span class="num">{totals.games}</span> games · <span class="num">{totals.wins}</span>-<span class="num">{totals.losses}</span> · <span class="num">{fmt(totals.pf)}</span> PF / <span class="num">{fmt(totals.pa)}</span> PA
