@@ -69,7 +69,7 @@
   <header class="page-head rise">
     <div class="eyebrow">Commissioner tools · Quality checks</div>
     <h1 class="page-title">Data Integrity</h1>
-    <p class="page-sub">Check the season matchup data used for BFA standings, records, player leaders, and weekly recaps. This page only reports issues. It won’t change any data.</p>
+    <p class="page-sub">Check the matchup data behind BFA standings and records. The page also checks player leaders and weekly recaps. It only reports problems and never changes the data.</p>
   </header>
 
   {#if loading}
