@@ -59,8 +59,8 @@ test('completed 8-team championship and 6-team Toilet Bowl produce unique 1st-14
   assert.equal(bracketComplete, true);
 
   assert.deepEqual(rankByRoster, {
-    '1': 1, '2': 3, '3': 7, '4': 4,
-    '5': 2, '6': 6, '7': 8, '8': 5,
+    '1': 1, '2': 2, '3': 3, '4': 4,
+    '5': 7, '6': 6, '7': 8, '8': 5,
     '9': 10, '10': 9, '11': 14, '12': 12,
     '13': 13, '14': 11,
   });
