@@ -33,6 +33,7 @@ import {
   computeParticipantPoints,
   hasAuthoritativeTeamScore,
   hasCompleteTeamScoreCoverage,
+  readAuthoritativeTeamScore,
 } from '../src/lib/compute/scoring.js';
 
 test('computeParticipantPoints prefers Sleeper team points over a starter sum', () => {
@@ -118,4 +119,11 @@ test('complete score coverage requires every expected roster exactly once', () =
     { roster_id: '2', points: 80 },
   ], expected), false);
   assert.equal(hasCompleteTeamScoreCoverage([], expected), false);
+});
+
+
+test('team score parsing skips invalid values and preserves valid zero overrides', () => {
+  assert.equal(readAuthoritativeTeamScore('bad', 98.5, 101), 98.5);
+  assert.equal(readAuthoritativeTeamScore(0, 98.5), 0);
+  assert.equal(readAuthoritativeTeamScore(null, '', undefined), null);
 });
