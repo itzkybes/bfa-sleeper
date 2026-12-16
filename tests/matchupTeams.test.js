@@ -119,14 +119,14 @@ test('every saved year JSON file contains starter-aligned player scoring', async
   }
 });
 
-test('missing snapshot team totals are summed from aligned saved starter points', () => {
+test('missing snapshot team totals remain unavailable even when starter scores exist', () => {
   const team = buildTeamFromStatic({
     rosterId: '1',
     starters: ['player-a', 'player-b', 'player-c'],
     starters_points: [20.5, 11.25, 0],
   }, null, {});
 
-  assert.equal(team.points, 31.75);
+  assert.equal(team.points, null);
 });
 
 test('missing snapshot team totals stay unavailable when starter arrays do not align', () => {
