@@ -16,7 +16,7 @@ test('aggregatePlayerPoints preserves total points and attributes scoring to eac
   assert.deepEqual(result['player-b'].pointsByRoster, { '1': 8 });
 });
 
-test('aggregatePlayerPoints uses starter points aliases without reading raw player points', () => {
+test('aggregatePlayerPoints ignores noncanonical starter aliases and raw player points', () => {
   const result = aggregatePlayerPoints([
     {
       roster_id: '4',
@@ -26,8 +26,7 @@ test('aggregatePlayerPoints uses starter points aliases without reading raw play
     },
   ]);
 
-  assert.equal(result['player-a'].points, 12);
-  assert.deepEqual(result['player-a'].pointsByRoster, { '4': 12 });
+  assert.deepEqual(result, {});
 });
 
 import { computeParticipantPoints } from '../src/lib/compute/scoring.js';
@@ -73,13 +72,13 @@ test('computeParticipantPoints prefers Sleeper totals when starter arrays are mi
   }), 65);
 });
 
-test('computeParticipantPoints uses starter-sum fallback only when no Sleeper total exists', () => {
+test('computeParticipantPoints does not build team totals from starter scores', () => {
   assert.equal(computeParticipantPoints({
     starters: ['starter-a', 'starter-b'],
     starters_points: [24.5, 18],
-  }), 42.5);
+  }), 0);
   assert.equal(computeParticipantPoints({
     starters: ['starter-a'],
-    starters_points: [20, 45],
+    starter_points: [20],
   }), 0);
 });
