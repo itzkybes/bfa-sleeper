@@ -90,4 +90,6 @@ test('authoritative team-score validation accepts zero and rejects missing value
   assert.equal(hasAuthoritativeTeamScore({ starters: ['a'], starters_points: [25] }), false);
   assert.equal(hasAuthoritativeTeamScore({}), false);
   assert.equal(hasAuthoritativeTeamScore({ points: 'unknown' }), false);
+  assert.equal(hasAuthoritativeTeamScore({ __final_score: 'invalid', points: 18 }), true);
+  assert.equal(hasAuthoritativeTeamScore({ custom_points: 'invalid', points: 18 }), true);
 });
