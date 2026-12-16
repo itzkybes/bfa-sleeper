@@ -148,6 +148,7 @@ export function buildWeekRows(raw, {
 export function getLatestFinalizedWeek(season, format) {
   if (!season || !format) return 0;
   if (season.status === 'complete') return format.playoffEnd;
+  if (season.status !== 'in_season') return 0;
 
   const lastScoredLeg = Number(season.last_scored_leg);
   if (!Number.isInteger(lastScoredLeg) || lastScoredLeg < 1) return 0;
