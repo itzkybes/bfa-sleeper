@@ -5,6 +5,17 @@
 
 import { safeNum } from '../api/sleeper.js';
 
+/** Return whether a matchup entry contains an authoritative team total. */
+export function hasAuthoritativeTeamScore(entry) {
+  if (!entry || typeof entry !== 'object') return false;
+  for (const key of ['__final_score', 'custom_points', 'points']) {
+    const value = entry[key];
+    if (value == null || value === '') continue;
+    if (Number.isFinite(Number(value))) return true;
+  }
+  return false;
+}
+
 /**
  * Score a single matchup entry.
  *
@@ -18,17 +29,6 @@ import { safeNum } from '../api/sleeper.js';
  * Player-level stats remain separate and are always read from
  * `starters_points` zipped to `starters`.
  */
-/** Return whether a matchup entry contains an authoritative team total. */
-export function hasAuthoritativeTeamScore(entry) {
-  if (!entry || typeof entry !== 'object') return false;
-  for (const key of ['__final_score', 'custom_points', 'points']) {
-    const value = entry[key];
-    if (value == null || value === '') continue;
-    if (Number.isFinite(Number(value))) return true;
-  }
-  return false;
-}
-
 export function computeParticipantPoints(entry) {
   if (!entry || typeof entry !== 'object') return 0;
 
