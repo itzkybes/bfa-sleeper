@@ -111,8 +111,8 @@ export function buildWeekRows(raw, {
       starters: Array.isArray(b.starters) ? b.starters : [],
       starters_points: Array.isArray(b.starters_points) ? b.starters_points : [],
     };
-    const row = { matchup_id: Number(mid) || mid, week, teamA, teamB };
-    const prior = previousRows.find((candidate) => String(candidate.matchup_id) === String(row.matchup_id));
+    const prior = previousRows.find((candidate) => String(candidate.matchup_id) === String(Number(mid) || mid));
+    const row = { matchup_id: Number(mid) || mid, week, teamA, teamB, validated: prior?.validated === true };
 
     const scoreA = computeParticipantPoints(a);
     const scoreB = computeParticipantPoints(b);
@@ -135,7 +135,9 @@ export function buildWeekRows(raw, {
   const rebuiltMatchups = rows.length;
   const rebuiltMatchupIds = new Set(rows.map((row) => String(row.matchup_id)));
   for (const previousRow of previousRows) {
-    if (!rebuiltMatchupIds.has(String(previousRow.matchup_id))) rows.push(previousRow);
+    if (!rebuiltMatchupIds.has(String(previousRow.matchup_id))) {
+      rows.push({ ...previousRow, validated: previousRow.validated === true });
+    }
   }
 
   return { rows, rebuiltMatchups, teamTotalsFromSleeper, teamTotalsMissing };
@@ -318,7 +320,10 @@ async function generateSeasonJson(season) {
     const previousWeekRows = Array.isArray(previous[String(week)]) ? previous[String(week)] : [];
     if (!Array.isArray(raw) || !raw.length) {
       if (previousWeekRows.length) {
-        weeks[String(week)] = previousWeekRows;
+        weeks[String(week)] = previousWeekRows.map((row) => ({
+          ...row,
+          validated: row.validated === true,
+        }));
         totalMatchups += previousWeekRows.length;
       }
       continue;

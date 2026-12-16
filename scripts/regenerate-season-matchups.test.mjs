@@ -36,6 +36,7 @@ test('full-season and one-week generation share the same Sleeper score precedenc
   assert.equal(rows.length, 1);
   assert.equal(rows[0].teamAScore, 105.25);
   assert.equal(rows[0].teamBScore, 88.75);
+  assert.equal(rows[0].validated, false);
   assert.equal(rows[0].teamA.name, 'Team One');
   assert.deepEqual(rows[0].teamA.starters, ['player-1-1', 'player-1-2']);
   assert.deepEqual(rows[0].teamA.starters_points, [12.5, 7.5]);
@@ -58,6 +59,7 @@ test('existing saved totals are preserved by default, matching full-season mode'
     matchup_id: 1,
     teamAScore: 262.18,
     teamBScore: 77.77,
+    validated: true,
   }];
   const raw = [
     makeEntry('1', { custom_points: 105.25 }),
@@ -67,6 +69,7 @@ test('existing saved totals are preserved by default, matching full-season mode'
   const { rows } = generate(raw, { previousRows });
   assert.equal(rows[0].teamAScore, 262.18);
   assert.equal(rows[0].teamBScore, 77.77);
+  assert.equal(rows[0].validated, true);
 });
 
 test('starter points are never used as a fallback for team totals', () => {
@@ -82,7 +85,8 @@ test('starter points are never used as a fallback for team totals', () => {
 
   assert.equal(Object.hasOwn(rows[0], 'teamAScore'), false);
   assert.equal(Object.hasOwn(rows[0], 'teamBScore'), false);
-  assert.equal(rows[1], unmatchedPrevious);
+  assert.deepEqual(rows[1], { ...unmatchedPrevious, validated: false });
+  assert.equal(rows[1].validated, false);
   assert.equal(teamTotalsFromSleeper, 0);
   assert.equal(teamTotalsMissing, 2);
 });
