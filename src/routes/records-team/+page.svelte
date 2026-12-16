@@ -3,7 +3,10 @@
   import { onMount } from 'svelte';
   import { getSeasonsChain, BASE_LEAGUE_ID } from '$lib/api';
   import { computeStandingsForLeague, computeParticipantPoints } from '$lib/compute';
-  import { hasAuthoritativeTeamScore } from '$lib/compute/scoring';
+  import {
+    hasAuthoritativeTeamScore,
+    hasCompleteTeamScoreCoverage
+  } from '$lib/compute/scoring';
   import SkeletonLoader from '$lib/components/SkeletonLoader.svelte';
   import ErrorBoundary from '$lib/components/ErrorBoundary.svelte';
   import { avatarOrPlaceholder } from '$lib/utils/format';
@@ -240,7 +243,7 @@
           const week = Number(wk);
           if (!Number.isFinite(week) || week < 1 || week >= playoffStart) continue;
           const entries = collected[wk] || [];
-          if (!entries.length || entries.some((entry) => !hasAuthoritativeTeamScore(entry))) continue;
+          if (!hasCompleteTeamScoreCoverage(entries, Object.keys(rmap))) continue;
           const lowest = Math.min(...entries.map(computeParticipantPoints));
           for (const entry of entries) {
             const points = computeParticipantPoints(entry);
@@ -270,8 +273,10 @@
           const week = Number(weekText);
           if (!Number.isInteger(week) || week < 1 || week > playoffEnd) continue;
           const phaseEntries = week >= playoffStart ? (playoffMatchups[weekText] || []) : entries;
-          if (!Array.isArray(phaseEntries) || !phaseEntries.length ||
-              phaseEntries.some((entry) => !hasAuthoritativeTeamScore(entry))) continue;
+          const expectedRosterIds = week >= playoffStart
+            ? (result.playoffStandings || []).map((row) => row.rosterId)
+            : Object.keys(rmap);
+          if (!hasCompleteTeamScoreCoverage(phaseEntries, expectedRosterIds)) continue;
           for (const entry of phaseEntries) {
             const rawPoints = computeParticipantPoints(entry);
             if (!Number.isFinite(rawPoints)) continue;
