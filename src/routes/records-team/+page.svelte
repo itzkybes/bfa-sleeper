@@ -273,10 +273,17 @@
           const week = Number(weekText);
           if (!Number.isInteger(week) || week < 1 || week > playoffEnd) continue;
           const phaseEntries = week >= playoffStart ? (playoffMatchups[weekText] || []) : entries;
-          const expectedRosterIds = week >= playoffStart
-            ? (result.playoffStandings || []).map((row) => row.rosterId)
-            : Object.keys(rmap);
-          if (!hasCompleteTeamScoreCoverage(phaseEntries, expectedRosterIds)) continue;
+          if (!Array.isArray(phaseEntries) || !phaseEntries.length ||
+              phaseEntries.some((entry) => !hasAuthoritativeTeamScore(entry))) continue;
+          if (week < playoffStart &&
+              !hasCompleteTeamScoreCoverage(phaseEntries, Object.keys(rmap))) continue;
+          if (week >= playoffStart) {
+            const playoffRosterIds = phaseEntries.map((entry) =>
+              String(entry.roster_id ?? entry.rosterId ?? '')
+            );
+            if (playoffRosterIds.some((rosterId) => !rosterId) ||
+                new Set(playoffRosterIds).size !== playoffRosterIds.length) continue;
+          }
           for (const entry of phaseEntries) {
             const rawPoints = computeParticipantPoints(entry);
             if (!Number.isFinite(rawPoints)) continue;
