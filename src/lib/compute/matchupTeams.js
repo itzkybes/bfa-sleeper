@@ -14,15 +14,15 @@ export function buildTeamFromLive(rid, rosterMap = {}, _entry = null) {
   };
 }
 
+import { readAuthoritativeTeamScore } from './scoring.js';
+
 export function buildTeamFromStatic(team, score, rosterMap = {}) {
   const rid = String(team.rosterId ?? team.roster_id ?? '');
   const meta = rid && rosterMap[rid] ? rosterMap[rid] : {};
   // A top-level matchup score is the saved BFA override. Otherwise prefer
   // Sleeper's commissioner total, then its league-calculated team total.
   // Player starter scores are never added to reconstruct a team total.
-  const explicitScore = [score, team.custom_points, team.points, team.score]
-    .find((candidate) => candidate != null && candidate !== '' && Number.isFinite(Number(candidate)));
-  const value = explicitScore != null ? Number(explicitScore) : null;
+  const value = readAuthoritativeTeamScore(score, team.custom_points, team.points, team.score);
   return {
     rosterId: rid,
     name: team.name ?? meta.team_name ?? null,
