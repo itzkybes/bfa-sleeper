@@ -252,7 +252,7 @@ export async function computeStandingsForLeague(leagueId) {
       const entries = byMatch[key];
       if (!entries || entries.length === 0) continue;
       // A finalized week can still contain a missing matchup total in a
-      // partial snapshot. Do not turn unavailable scores into a fake 0-0 tie.
+      // partial snapshot. Do not turn unavailable scores into a fake 0-0 result.
       if (entries.some((entry) => !hasAuthoritativeTeamScore(entry))) continue;
       // Do not count Toilet Bowl games (including its consolation rounds) as
       // playoff statistics. Keep only complete matchups inside the seeded
@@ -369,6 +369,7 @@ export async function computeStandingsForLeague(leagueId) {
       firstEntry.rank = priorRank;
     }
   }
+  finalRanking.sort((a, b) => a.rank - b.rank);
 
   const finalStandings = finalRanking.map((entry) => {
     const meta = rosterMap[entry.rosterId] || {};
