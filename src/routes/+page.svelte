@@ -237,9 +237,10 @@
     insightsLoading = true;
     insightsError = null;
     try {
-      const seasonsToLoad = seasonChain.length
-        ? seasonChain
-        : [{ league_id: leagueId, season: seasonLabel }];
+      const seasonsToLoad = [...seasonChain];
+      if (!seasonsToLoad.some((season) => String(season.league_id) === String(leagueId))) {
+        seasonsToLoad.push({ league_id: leagueId, season: seasonLabel });
+      }
       const seasonResults = await Promise.all(
         seasonsToLoad.map((season) =>
           computeStandingsForLeague(season.league_id).catch((err) => {
@@ -249,14 +250,14 @@
         )
       );
       const availableResults = seasonResults.filter(Boolean);
-      const activeStandings =
-        availableResults.find((result) => String(result.leagueId) === String(leagueId)) ||
-        availableResults[availableResults.length - 1] ||
-        null;
+      const activeStandings = availableResults.find(
+        (result) => String(result.leagueId) === String(leagueId)
+      );
 
       if (!activeStandings) {
-        throw new Error('Season standings are not available yet.');
+        throw new Error('The selected season standings are not available yet.');
       }
+      if (activeStandings.season) seasonLabel = String(activeStandings.season);
 
       previousWeek = getLatestFullyScoredWeek(activeStandings);
       previousMatchups = [];
@@ -825,7 +826,7 @@
   <div class="home-panel">
     <div class="home-panel-head">
       <div>
-        <span class="home-eyebrow">BFA Almanac · {new Date().toLocaleDateString(undefined, { month: 'long', day: 'numeric' })}</span>
+        <span class="home-eyebrow">BFA Almanac · Fantasy Week {previousWeek ?? '—'}</span>
         <h2 id="bfa-history-heading">This Week in BFA History</h2>
         <p>How the same fantasy week played out in earlier BFA seasons.</p>
       </div>
