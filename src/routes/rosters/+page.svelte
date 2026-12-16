@@ -3,6 +3,7 @@
   import { onMount } from 'svelte';
   import { getSeasonsChain, getRosterMapWithOwners, getPlayersNba, getMatchupsForWeek, playerHeadshot, BASE_LEAGUE_ID, pickActiveLeague } from '$lib/api';
   import { computeStandingsForLeague, computeParticipantPoints } from '$lib/compute';
+  import { hasAuthoritativeTeamScore } from '$lib/compute/scoring';
   import { buildOwnerHubs } from '$lib/compute/ownerHubs';
   import { expandPositions } from '$lib/utils/positions';
   import SkeletonLoader from '$lib/components/SkeletonLoader.svelte';
@@ -62,11 +63,7 @@
   }
 
   function hasAuthoritativeScore(entry) {
-    return Boolean(entry && (
-      entry.__final_score != null ||
-      (Array.isArray(entry.starters) && entry.starters.length > 0 &&
-       Array.isArray(entry.starters_points) && entry.starters_points.length === entry.starters.length)
-    ));
+    return hasAuthoritativeTeamScore(entry);
   }
 
   async function buildCurrentSeasonSchedule(leagueId, standings, rosterMap) {
