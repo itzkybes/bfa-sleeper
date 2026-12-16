@@ -24,7 +24,7 @@ export function hasAuthoritativeTeamScore(entry) {
   for (const key of ['__final_score', 'custom_points', 'points']) {
     const value = entry[key];
     if (value == null || value === '') continue;
-    return Number.isFinite(Number(value));
+    if (Number.isFinite(Number(value))) return true;
   }
   return false;
 }
