@@ -21,7 +21,7 @@ import {
   safeNum,
 } from '$lib/api/sleeper';
 import { fetchStaticJson, loadSeasonMatchups } from '$lib/api/staticSeasons';
-import { computeParticipantPoints } from './scoring';
+import { computeParticipantPoints, hasAuthoritativeTeamScore } from './scoring';
 import { computeStreaks } from './streaks';
 import { compareStandings } from './standingsSort';
 import { getStandingsMovementFromSnapshots } from './standingsMovement';
@@ -250,6 +250,9 @@ export async function computeStandingsForLeague(leagueId) {
     for (const key of Object.keys(byMatch)) {
       const entries = byMatch[key];
       if (!entries || entries.length === 0) continue;
+      // A finalized week can still contain a missing matchup total in a
+      // partial snapshot. Do not turn unavailable scores into a fake 0-0 tie.
+      if (entries.some((entry) => !hasAuthoritativeTeamScore(entry))) continue;
       // Do not count Toilet Bowl games (including its consolation rounds) as
       // playoff statistics. Keep only complete matchups inside the seeded
       // championship playoff field, including its own consolation matches.
