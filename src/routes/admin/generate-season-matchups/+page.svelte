@@ -4,6 +4,7 @@
   import { page } from '$app/stores';
   import { getSeasonsChain, getRosterMapWithOwners, BASE_LEAGUE_ID } from '$lib/api';
   import { getSeasonFormat } from '$lib/compute/seasonFormat';
+  import { withUnvalidatedMatchup } from '$lib/compute/matchupValidation';
   import SkeletonLoader from '$lib/components/SkeletonLoader.svelte';
   import ErrorBoundary from '$lib/components/ErrorBoundary.svelte';
 
@@ -117,10 +118,7 @@
           const previousWeekRows = Array.isArray(previous[String(week)]) ? previous[String(week)] : [];
           if (!Array.isArray(raw) || !raw.length) {
             if (previousWeekRows.length) {
-              weeks[String(week)] = previousWeekRows.map((row) => ({
-                ...row,
-                validated: row.validated === true,
-              }));
+              weeks[String(week)] = previousWeekRows.map(withUnvalidatedMatchup);
             }
             continue;
           }
@@ -149,7 +147,7 @@
             const previousRow = (previous[String(week)] || []).find(
               (candidate) => String(candidate.matchup_id) === String(Number(mid) || mid)
             );
-            const row = { matchup_id: Number(mid) || mid, week, teamA, teamB, validated: previousRow?.validated === true };
+            const row = withUnvalidatedMatchup({ matchup_id: Number(mid) || mid, week, teamA, teamB });
             applySavedScore(row, previousRow, 'A', teamScore(a), week <= completedThroughWeek);
             applySavedScore(row, previousRow, 'B', teamScore(b), week <= completedThroughWeek);
             return row;
@@ -157,7 +155,7 @@
           const rebuiltMatchupIds = new Set(weekRows.map((row) => String(row.matchup_id)));
           for (const previousRow of previousWeekRows) {
             if (!rebuiltMatchupIds.has(String(previousRow.matchup_id))) {
-              weekRows.push({ ...previousRow, validated: previousRow.validated === true });
+              weekRows.push(withUnvalidatedMatchup(previousRow));
             }
           }
           if (weekRows.length) weeks[String(week)] = weekRows;

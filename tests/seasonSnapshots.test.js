@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 
 test('2023 early-season BFA score corrections live in the 2023 year snapshot', async () => {
   const url = new URL('../static/season_matchups/2023.json', import.meta.url);
@@ -80,3 +80,28 @@ test('season snapshots do not store score-source metadata', async () => {
   }
 });
 
+
+test('every season snapshot includes a boolean validation flag on every matchup', async () => {
+  const directory = new URL('../static/season_matchups/', import.meta.url);
+  const files = (await readdir(directory))
+    .filter((file) => /^\d{4}\.json$/.test(file))
+    .sort();
+
+  assert.ok(files.length > 0, 'season matchup snapshots are present');
+
+  for (const file of files) {
+    const year = file.slice(0, 4);
+    const snapshot = JSON.parse(await readFile(new URL(file, directory), 'utf8'));
+
+    for (const [week, rows] of Object.entries(snapshot)) {
+      if (!Array.isArray(rows)) continue;
+      for (const row of rows) {
+        assert.equal(
+          typeof row.validated,
+          'boolean',
+          `${year} week ${week} matchup ${row.matchup_id} must have a boolean validated field`
+        );
+      }
+    }
+  }
+});

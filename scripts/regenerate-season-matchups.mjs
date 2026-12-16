@@ -29,6 +29,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { getSeasonFormat } from '../src/lib/compute/seasonFormat.js';
+import { withUnvalidatedMatchup } from '../src/lib/compute/matchupValidation.js';
 import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -112,7 +113,7 @@ export function buildWeekRows(raw, {
       starters_points: Array.isArray(b.starters_points) ? b.starters_points : [],
     };
     const prior = previousRows.find((candidate) => String(candidate.matchup_id) === String(Number(mid) || mid));
-    const row = { matchup_id: Number(mid) || mid, week, teamA, teamB, validated: prior?.validated === true };
+    const row = withUnvalidatedMatchup({ matchup_id: Number(mid) || mid, week, teamA, teamB });
 
     const scoreA = computeParticipantPoints(a);
     const scoreB = computeParticipantPoints(b);
@@ -136,7 +137,7 @@ export function buildWeekRows(raw, {
   const rebuiltMatchupIds = new Set(rows.map((row) => String(row.matchup_id)));
   for (const previousRow of previousRows) {
     if (!rebuiltMatchupIds.has(String(previousRow.matchup_id))) {
-      rows.push({ ...previousRow, validated: previousRow.validated === true });
+      rows.push(withUnvalidatedMatchup(previousRow));
     }
   }
 
@@ -320,10 +321,7 @@ async function generateSeasonJson(season) {
     const previousWeekRows = Array.isArray(previous[String(week)]) ? previous[String(week)] : [];
     if (!Array.isArray(raw) || !raw.length) {
       if (previousWeekRows.length) {
-        weeks[String(week)] = previousWeekRows.map((row) => ({
-          ...row,
-          validated: row.validated === true,
-        }));
+        weeks[String(week)] = previousWeekRows.map(withUnvalidatedMatchup);
         totalMatchups += previousWeekRows.length;
       }
       continue;

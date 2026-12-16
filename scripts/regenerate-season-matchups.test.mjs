@@ -54,7 +54,7 @@ test('custom_points takes precedence over points and points is the fallback', ()
   assert.equal(rows[0].teamBScore, 88.75);
 });
 
-test('existing saved totals are preserved by default, matching full-season mode', () => {
+test('saved scores are preserved but regenerated matchups always need manual validation', () => {
   const previousRows = [{
     matchup_id: 1,
     teamAScore: 262.18,
@@ -69,11 +69,11 @@ test('existing saved totals are preserved by default, matching full-season mode'
   const { rows } = generate(raw, { previousRows });
   assert.equal(rows[0].teamAScore, 262.18);
   assert.equal(rows[0].teamBScore, 77.77);
-  assert.equal(rows[0].validated, true);
+  assert.equal(rows[0].validated, false);
 });
 
 test('starter points are never used as a fallback for team totals', () => {
-  const unmatchedPrevious = { matchup_id: 2, week: 5, teamAScore: 10, teamBScore: 11 };
+  const unmatchedPrevious = { matchup_id: 2, week: 5, teamAScore: 10, teamBScore: 11, validated: true };
   const raw = [
     makeEntry('1'),
     makeEntry('2', { starters_points: [4.25, 3.5] }),
