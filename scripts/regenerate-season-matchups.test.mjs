@@ -54,7 +54,7 @@ test('custom_points takes precedence over points and points is the fallback', ()
   assert.equal(rows[0].teamBScore, 88.75);
 });
 
-test('legacy prior rows without roster identities do not transfer scores to new teams', () => {
+test('legacy saved scores without roster identities are ignored while current totals are used', () => {
   const previousRows = [{
     matchup_id: 1,
     teamAScore: 262.18,
@@ -67,8 +67,8 @@ test('legacy prior rows without roster identities do not transfer scores to new 
   ];
 
   const { rows } = generate(raw, { previousRows });
-  assert.equal(rows[0].teamAScore, undefined);
-  assert.equal(rows[0].teamBScore, undefined);
+  assert.equal(rows[0].teamAScore, 105.25);
+  assert.equal(rows[0].teamBScore, 88.75);
   assert.equal(rows[0].validated, false);
 });
 
