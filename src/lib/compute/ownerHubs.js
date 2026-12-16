@@ -1,6 +1,11 @@
 import { getSeasonFormat } from './seasonFormat.js';
 import { addAdvancedOwnerStats } from './ownerHubAdvancedStats.js';
-import { starterPointsByPid, hasAuthoritativeTeamScore, computeParticipantPoints } from './scoring.js';
+import {
+  starterPointsByPid,
+  hasAuthoritativeTeamScore,
+  hasCompleteTeamScoreCoverage,
+  computeParticipantPoints,
+} from './scoring.js';
 
   /**
    * Roll up every season's standings into a per-owner career snapshot:
@@ -132,7 +137,7 @@ export function buildOwnerHubs(allSeasonResults, chain, playersMap = {}) {
           .map(computeParticipantPoints);
         // A partial week cannot establish the league low because a missing
         // team score could be lower than every score currently available.
-        const lowestLeagueScore = validScores.length === entries.length && entries.length
+        const lowestLeagueScore = hasCompleteTeamScoreCoverage(entries, Object.keys(rmap))
           ? Math.min(...validScores)
           : null;
         const byMatch = {};
