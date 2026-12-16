@@ -98,7 +98,7 @@ test('incomplete API matchups do not count as rebuilt matchups', () => {
   );
 
   assert.equal(rebuiltMatchups, 0);
-  assert.deepEqual(rows, [{ matchup_id: 2, week: 5 }]);
+  assert.deepEqual(rows, [{ matchup_id: 2, week: 5, validated: false }]);
 });
 
 test('only weeks Sleeper marks as scored are eligible for refresh', () => {
