@@ -366,3 +366,27 @@ test('regular-season seed mapping supports historical season standings rows', ()
     });
   }
 });
+
+
+test('six-team playoff template creates two semifinals and a 5th/6th game', () => {
+  const matches = createEmptyBracketTemplate('winners', 6, 8, 3);
+  assert.deepEqual([1, 2, 3].map((round) => roundMatches(matches, round).length), [2, 3, 2]);
+  assert.deepEqual(
+    [1, 2, 3].map((round) => roundMatches(matches, round).filter((match) =>
+      isBracketPlacementMatch(match, 'winners', matches, 2022)
+    ).length),
+    [0, 1, 0]
+  );
+});
+
+test('eight-team Toilet Bowl scaffold follows the configured Toilet Bowl size', () => {
+  const matches = createEmptyBracketTemplate('losers', 6, 8, 3);
+  assert.equal(matches.filter((match) => match.r === 1).length, 4);
+  assert.equal(matches.filter((match) => match.r === 3).length, 4);
+  assert.deepEqual(
+    matches.filter((match) => match.r === 3).map((match) =>
+      isBracketPlacementMatch(match, 'losers', matches, 2022)
+    ),
+    [false, true, true, true]
+  );
+});

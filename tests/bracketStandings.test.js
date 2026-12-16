@@ -44,7 +44,7 @@ function makeCompletedSixTeamToiletBowl() {
 }
 
 test('completed 8-team championship and 6-team Toilet Bowl produce unique 1st-14th places', () => {
-  const { finalRanking, champion, bracketComplete } = resolveFinalStandingsFromBrackets(
+  const { finalRanking, champion, championDecided, placementsComplete, bracketComplete } = resolveFinalStandingsFromBrackets(
     makeCompletedWinnersBracket(),
     makeCompletedSixTeamToiletBowl(),
     makeRegularStandings(),
@@ -56,6 +56,8 @@ test('completed 8-team championship and 6-team Toilet Bowl produce unique 1st-14
   assert.deepEqual(finalRanking.map((row) => row.rank), Array.from({ length: 14 }, (_, index) => index + 1));
   assert.equal(new Set(finalRanking.map((row) => row.rosterId)).size, 14);
   assert.equal(champion, '1');
+  assert.equal(championDecided, true);
+  assert.equal(placementsComplete, true);
   assert.equal(bracketComplete, true);
 
   assert.deepEqual(rankByRoster, {
@@ -103,7 +105,9 @@ test('completed championship game can coexist with unfinished placement games wi
     8
   );
 
-  assert.equal(result.bracketComplete, true);
+  assert.equal(result.championDecided, true);
+  assert.equal(result.placementsComplete, false);
+  assert.equal(result.bracketComplete, false);
   assert.equal(result.champion, '1');
   assert.equal(result.finalRanking.length, 14);
   assert.deepEqual(result.finalRanking.map((row) => row.rank), Array.from({ length: 14 }, (_, index) => index + 1));
@@ -170,4 +174,45 @@ test('invalid or duplicated bracket results fall back without producing duplicat
   );
   assert.equal(finalRanking.length, 14);
   assert.deepEqual(finalRanking.map((row) => row.rank), Array.from({ length: 14 }, (_, index) => index + 1));
+});
+
+
+test('six-team playoffs with eight-team Toilet Bowl resolve against separate field sizes', () => {
+  const sixTeamWinners = [
+    { r: 1, m: 1, t1: '3', t2: '6', w: '3', l: '6' },
+    { r: 1, m: 2, t1: '4', t2: '5', w: '4', l: '5' },
+    { r: 2, m: 3, p: 1, t1: '1', t2: '3', w: '1', l: '3' },
+    { r: 2, m: 4, p: 1, t1: '2', t2: '4', w: '2', l: '4' },
+    { r: 2, m: 5, p: 5, t1: '6', t2: '5', w: '5', l: '6' },
+    { r: 3, m: 6, p: 1, t1: '1', t2: '2', w: '1', l: '2' },
+    { r: 3, m: 7, p: 3, t1: '3', t2: '4', w: '3', l: '4' },
+  ];
+  const eightTeamToilet = [
+    { r: 1, m: 1, t1: '7', t2: '14', w: '7', l: '14' },
+    { r: 1, m: 2, t1: '8', t2: '13', w: '8', l: '13' },
+    { r: 1, m: 3, t1: '9', t2: '12', w: '9', l: '12' },
+    { r: 1, m: 4, t1: '10', t2: '11', w: '10', l: '11' },
+    { r: 3, m: 5, p: 1, t1: '13', t2: '14', w: '13', l: '14' },
+    { r: 3, m: 6, p: 3, t1: '11', t2: '12', w: '11', l: '12' },
+    { r: 3, m: 7, p: 5, t1: '9', t2: '10', w: '9', l: '10' },
+    { r: 3, m: 8, p: 7, t1: '7', t2: '8', w: '8', l: '7' },
+  ];
+  const result = resolveFinalStandingsFromBrackets(
+    sixTeamWinners,
+    eightTeamToilet,
+    makeRegularStandings(),
+    6,
+    { toiletBowlTeams: 8, playoffWeeks: 3 }
+  );
+  const ranks = Object.fromEntries(result.finalRanking.map(({ rosterId, rank }) => [rosterId, rank]));
+  assert.equal(result.champion, '1');
+  assert.deepEqual(
+    [ranks['1'], ranks['2'], ranks['3'], ranks['4'], ranks['5'], ranks['6']],
+    [1, 2, 3, 4, 5, 6]
+  );
+  assert.deepEqual(
+    [ranks['13'], ranks['14'], ranks['11'], ranks['12'], ranks['9'], ranks['10'], ranks['8'], ranks['7']],
+    [13, 14, 11, 12, 9, 10, 8, 7]
+  );
+  assert.equal(result.bracketComplete, true);
 });

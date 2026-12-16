@@ -20,7 +20,7 @@
   let playoffsMvp = null;
   let regularMvp = null;
   let playersMap = {};
-  let bracketData = { season: null, winners: [], losers: [], rosterMap: {}, regularSeasonSeeds: {}, finalPlacements: {}, playoffStart: 0, playoffTeams: 0, toiletBowlTeams: 6, scoresByWeek: {} };
+  let bracketData = { season: null, winners: [], losers: [], rosterMap: {}, regularSeasonSeeds: {}, finalPlacements: {}, playoffStart: 0, playoffTeams: 0, toiletBowlTeams: 6, playoffWeeks: 3, scoresByWeek: {} };
   let bracketTrackRefs = {};
   let bracketPlacementTrackRefs = {};
   let bracketMatchRefs = {};

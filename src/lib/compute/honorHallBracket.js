@@ -143,7 +143,7 @@ export function getBracketDisplaySections(matches = [], bracketType = 'winners',
     (match) => !isBracketPlacementMatch(match, bracketType, allMatches, season, format)
   );
   let placementMatches = allMatches.filter(
-    (match) => isBracketPlacementMatch(match, bracketType, allMatches, season)
+    (match) => isBracketPlacementMatch(match, bracketType, allMatches, season, format)
   );
 
   if (format.fillMissingBracketSlots) {
@@ -154,7 +154,7 @@ export function getBracketDisplaySections(matches = [], bracketType = 'winners',
       (match) => !isBracketPlacementMatch(match, bracketType, template, season, format)
     );
     const expectedPlacement = template.filter(
-      (match) => isBracketPlacementMatch(match, bracketType, template, season)
+      (match) => isBracketPlacementMatch(match, bracketType, template, season, format)
     );
 
     const countRounds = (list) => {
@@ -193,7 +193,7 @@ export function getBracketDisplaySections(matches = [], bracketType = 'winners',
       // Sleeper can publish empty round-two / round-three matchup shells
       // without p or feeder metadata. In that case the simple classifier
       // cannot distinguish them, so more than the expected number of games
-      // can land in the main bracket. Cap each section to the shared 2025
+      // can land in the main bracket. Cap each section to the configured
       // structure and move overflow into the corresponding placement slots.
       const overflowMain = roundMain.splice(mainLimit);
       const overflowPlacement = roundPlacement.splice(placementLimit);
