@@ -362,4 +362,6 @@ test('Owner Hub does not assign a league low from a partially scored week', () =
 
   assert.equal(result['owner-one'].leagueLowestWeeks, 0);
   assert.equal(result['owner-two'].leagueLowestWeeks, 0);
+  assert.equal(result['owner-one'].biggestBlowoutWin, null);
+  assert.equal(result['owner-one'].biggestBlowoutLoss, null);
 });
