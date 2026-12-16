@@ -5,15 +5,20 @@
 
 import { safeNum } from '../api/sleeper.js';
 
+/** Read the first valid team-level total from highest to lowest priority. */
+export function readAuthoritativeTeamScore(...values) {
+  for (const value of values) {
+    if (value == null || value === '') continue;
+    const number = Number(value);
+    if (Number.isFinite(number)) return Math.round(number * 100) / 100;
+  }
+  return null;
+}
+
 /** Return whether a matchup entry contains an authoritative team total. */
 export function hasAuthoritativeTeamScore(entry) {
   if (!entry || typeof entry !== 'object') return false;
-  for (const key of ['__final_score', 'custom_points', 'points']) {
-    const value = entry[key];
-    if (value == null || value === '') continue;
-    if (Number.isFinite(Number(value))) return true;
-  }
-  return false;
+  return readAuthoritativeTeamScore(entry.__final_score, entry.custom_points, entry.points) != null;
 }
 
 /**
@@ -49,26 +54,9 @@ export function hasCompleteTeamScoreCoverage(entries, expectedRosterIds) {
 
 export function computeParticipantPoints(entry) {
   if (!entry || typeof entry !== 'object') return 0;
-
-  const readScore = (value) => {
-    if (value == null || value === '') return null;
-    const number = Number(value);
-    return Number.isFinite(number) ? Math.round(number * 100) / 100 : null;
-  };
-
-  // 1. Saved BFA override remains authoritative.
-  const savedOverride = readScore(entry.__final_score);
-  if (savedOverride != null) return savedOverride;
-
-  // 2–3. Prefer Sleeper's own team-level total over re-adding player scores.
-  for (const key of ['custom_points', 'points']) {
-    const teamTotal = readScore(entry[key]);
-    if (teamTotal != null) return teamTotal;
-  }
-
   // Missing team-level score data is unknown. Do not reconstruct team totals
   // by adding selected-starter player scores.
-  return 0;
+  return readAuthoritativeTeamScore(entry.__final_score, entry.custom_points, entry.points) ?? 0;
 }
 
 /**
