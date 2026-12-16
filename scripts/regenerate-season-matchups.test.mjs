@@ -97,14 +97,14 @@ test('incomplete API matchups do not count as rebuilt matchups', () => {
   assert.deepEqual(rows, [{ matchup_id: 2, week: 5 }]);
 });
 
-test('the latest completed week is held for one additional fantasy week', () => {
+test('the latest completed week is available as soon as Sleeper advances to the next week', () => {
   const format = { playoffEnd: 21 };
 
-  // If Sleeper has moved to week 6, week 5 just ended and is still held back.
-  assert.equal(getLatestFinalizedWeek({ status: 'in_season', current_leg: 6 }, format), 4);
+  // As soon as Sleeper advances to week 6, week 5 is eligible.
+  assert.equal(getLatestFinalizedWeek({ status: 'in_season', current_leg: 6 }, format), 5);
 
-  // Once Sleeper has moved to week 7, week 5 has had a full extra week to settle.
-  assert.equal(getLatestFinalizedWeek({ status: 'in_season', current_leg: 7 }, format), 5);
+  // The latest completed week continues to track one leg behind Sleeper.
+  assert.equal(getLatestFinalizedWeek({ status: 'in_season', current_leg: 7 }, format), 6);
 });
 
 test('completed seasons expose the final configured week for explicit manual refreshes', () => {
@@ -114,7 +114,8 @@ test('completed seasons expose the final configured week for explicit manual ref
 
 test('unknown or too-early Sleeper legs do not make a week eligible', () => {
   const format = { playoffEnd: 21 };
-  assert.equal(getLatestFinalizedWeek({ status: 'in_season', current_leg: 2 }, format), 0);
+  assert.equal(getLatestFinalizedWeek({ status: 'in_season', current_leg: 1 }, format), 0);
+  assert.equal(getLatestFinalizedWeek({ status: 'in_season', current_leg: 2 }, format), 1);
   assert.equal(getLatestFinalizedWeek({ status: 'in_season', current_leg: null }, format), 0);
 });
 
