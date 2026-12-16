@@ -15,7 +15,7 @@ test('rules use the selected season schedule and actual Sleeper team count', () 
     league: { settings: { num_teams: 14 } },
   });
   assert.ok(section(sections, 'League Format').bullets.includes('14-team head-to-head NBA fantasy league.'));
-  assert.ok(section(sections, 'League Format').bullets.includes('The selected season has a 18-week regular season.'));
+  assert.ok(section(sections, 'League Format').bullets.includes('The selected season has 18 regular-season weeks.'));
   assert.ok(section(sections, 'Playoffs & Toilet Bowl').bullets.includes(
     'The playoffs run for 3 weeks, with one week per round and the championship in the final round.'
   ));

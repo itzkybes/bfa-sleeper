@@ -70,7 +70,7 @@ export function getLeagueRuleSections({ season, format, league } = {}) {
   }
   leagueBullets.push(matchup.selectedLineupRule, matchup.gameSelectionRule);
   if (regularWeeks != null) {
-    leagueBullets.push(`The selected season has a ${regularWeeks}-week regular season.`);
+    leagueBullets.push(`The selected season has ${regularWeeks} regular-season weeks.`);
   }
 
   const sections = [
