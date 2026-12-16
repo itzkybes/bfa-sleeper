@@ -21,19 +21,6 @@ export function hasAuthoritativeTeamScore(entry) {
   return readAuthoritativeTeamScore(entry.__final_score, entry.custom_points, entry.points) != null;
 }
 
-/**
- * Score a single matchup entry.
- *
- * Team-total precedence:
- *   1. `__final_score` — a saved BFA historical/manual override.
- *   2. `custom_points` — Sleeper's commissioner-overridden team total.
- *   3. `points` — Sleeper's team total calculated using the league settings.
- *   If neither team-level field is available, the score is unknown and
- *   returns 0. Starter-level player scores are never added into a team total.
- *
- * Player-level stats remain separate and are always read from
- * `starters_points` zipped to `starters`.
- */
 /** Confirm every expected roster has one authoritative score in a week. */
 export function hasCompleteTeamScoreCoverage(entries, expectedRosterIds) {
   if (!Array.isArray(entries) || !Array.isArray(expectedRosterIds) || expectedRosterIds.length === 0) {
@@ -52,6 +39,19 @@ export function hasCompleteTeamScoreCoverage(entries, expectedRosterIds) {
   return scored.size === expected.size && [...expected].every((rosterId) => scored.has(rosterId));
 }
 
+/**
+ * Score a single matchup entry.
+ *
+ * Team-total precedence:
+ *   1. `__final_score` — a saved BFA historical/manual override.
+ *   2. `custom_points` — Sleeper's commissioner-overridden team total.
+ *   3. `points` — Sleeper's team total calculated using the league settings.
+ *   If neither team-level field is available, the score is unknown and
+ *   returns 0. Starter-level player scores are never added into a team total.
+ *
+ * Player-level stats remain separate and are always read from
+ * `starters_points` zipped to `starters`.
+ */
 export function computeParticipantPoints(entry) {
   if (!entry || typeof entry !== 'object') return 0;
   // Missing team-level score data is unknown. Do not reconstruct team totals
