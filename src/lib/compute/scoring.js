@@ -29,6 +29,21 @@ export function hasAuthoritativeTeamScore(entry) {
  * Player-level stats remain separate and are always read from
  * `starters_points` zipped to `starters`.
  */
+/** Confirm every expected roster has one authoritative score in a week. */
+export function hasCompleteTeamScoreCoverage(entries, expectedRosterIds) {
+  if (!Array.isArray(entries) || !Array.isArray(expectedRosterIds) || expectedRosterIds.length === 0) {
+    return false;
+  }
+  const expected = new Set(expectedRosterIds.map(String));
+  const scored = new Set();
+  for (const entry of entries) {
+    if (!hasAuthoritativeTeamScore(entry)) continue;
+    const rosterId = entry?.roster_id ?? entry?.rosterId;
+    if (rosterId != null) scored.add(String(rosterId));
+  }
+  return scored.size === expected.size && [...expected].every((rosterId) => scored.has(rosterId));
+}
+
 export function computeParticipantPoints(entry) {
   if (!entry || typeof entry !== 'object') return 0;
 
