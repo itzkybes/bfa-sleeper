@@ -127,8 +127,14 @@ export function buildOwnerHubs(allSeasonResults, chain, playersMap = {}) {
         // Postseason player records use only games from the seeded playoff
         // field. Toilet Bowl matchups remain in collectedMatchups for display.
         const entries = isPlayoff ? (playoffMatchups[wkStr] || []) : (collected[wkStr] || []);
-        const validScores = entries.map((entry) => Number(entry.__final_score ?? entry.points)).filter(Number.isFinite);
-        const lowestLeagueScore = validScores.length ? Math.min(...validScores) : null;
+        const validScores = entries
+          .map((entry) => Number(entry.__final_score ?? entry.points))
+          .filter(Number.isFinite);
+        // A partial week cannot establish the league low because a missing
+        // team score could be lower than every score currently available.
+        const lowestLeagueScore = validScores.length === entries.length && entries.length
+          ? Math.min(...validScores)
+          : null;
         const byMatch = {};
         for (const e of entries) {
           const m = String(e.matchup_id ?? '_unk');
