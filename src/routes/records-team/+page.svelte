@@ -3,6 +3,10 @@
   import { onMount } from 'svelte';
   import { getSeasonsChain, BASE_LEAGUE_ID } from '$lib/api';
   import { computeStandingsForLeague, computeParticipantPoints } from '$lib/compute';
+  import {
+    hasAuthoritativeTeamScore,
+    hasCompleteTeamScoreCoverage
+  } from '$lib/compute/scoring';
   import SkeletonLoader from '$lib/components/SkeletonLoader.svelte';
   import ErrorBoundary from '$lib/components/ErrorBoundary.svelte';
   import { avatarOrPlaceholder } from '$lib/utils/format';
@@ -45,7 +49,7 @@
       singleSeasonRecords = standingsResults.flatMap((result) => {
         if (!result?.bracketComplete) return [];
         return (result.regularStandings || []).map((row) => {
-          const games = (row.wins || 0) + (row.losses || 0) + (row.ties || 0);
+          const games = (row.wins || 0) + (row.losses || 0);
           return {
             season: result.season,
             rosterId: row.rosterId,
@@ -54,7 +58,7 @@
             avatar: row.avatar || result.rosterMap?.[row.rosterId]?.team_avatar || result.rosterMap?.[row.rosterId]?.owner_avatar || null,
             wins: row.wins || 0,
             losses: row.losses || 0,
-            winPct: games ? (((row.wins || 0) + (row.ties || 0) * 0.5) / games) * 100 : 0,
+            winPct: games ? ((row.wins || 0) / games) * 100 : 0,
             pf: row.pf || 0,
             pa: row.pa || 0,
             diff: (row.pf || 0) - (row.pa || 0)
@@ -75,7 +79,7 @@
             owner_name: row.owner_name,
             owner_username: meta?.owner_username || null,
             avatar: row.avatar || null,
-            wins: 0, losses: 0, ties: 0,
+            wins: 0, losses: 0,
             pf: 0, pa: 0,
             maxWinStreak: 0, maxLoseStreak: 0,
             championships: 0,
@@ -90,7 +94,6 @@
         if (row.owner_name) agg[key].owner_name = row.owner_name;
         agg[key].wins += row.wins || 0;
         agg[key].losses += row.losses || 0;
-        agg[key].ties += row.ties || 0;
         agg[key].pf = Math.round((agg[key].pf + (row.pf || 0)) * 100) / 100;
         agg[key].pa = Math.round((agg[key].pa + (row.pa || 0)) * 100) / 100;
         if ((row.maxWinStreak || 0) > agg[key].maxWinStreak) agg[key].maxWinStreak = row.maxWinStreak;
@@ -102,7 +105,7 @@
         if (!result) continue;
         const rmap = result.rosterMap || {};
         // record championship → owner mapping (only for completed brackets)
-        if (result.bracketComplete && result.bracketChampionId) {
+        if (result.bracketChampionId) {
           const cmeta = rmap[result.bracketChampionId];
           const ck = stableKey(cmeta);
           if (ck) championCounts[ck] = (championCounts[ck] || 0) + 1;
@@ -121,7 +124,7 @@
               owner_name: row.owner_name || meta.owner_name || '',
               owner_username: meta.owner_username || null,
               avatar: row.avatar || meta.team_avatar || meta.owner_avatar || null,
-              wins: 0, losses: 0, ties: 0,
+              wins: 0, losses: 0,
               pf: 0, pa: 0,
               maxWinStreak: 0, maxLoseStreak: 0,
               championships: 0,
@@ -142,15 +145,15 @@
 
       aggregatedRegular = Object.values(regAgg).map((row) => {
         row.seasons = [...new Set(row.seasons)];
-        row.games = row.wins + row.losses + row.ties;
-        row.winPct = row.games ? ((row.wins + row.ties * 0.5) / row.games) * 100 : 0;
+        row.games = row.wins + row.losses;
+        row.winPct = row.games ? (row.wins / row.games) * 100 : 0;
         row.avgPF = row.games ? row.pf / row.games : 0;
         return row;
       }).sort((a, b) => (b.wins - a.wins) || (b.pf - a.pf));
       aggregatedPlayoff = Object.values(poAgg).map((row) => {
         row.seasons = [...new Set(row.seasons)];
-        row.games = row.wins + row.losses + row.ties;
-        row.winPct = row.games ? ((row.wins + row.ties * 0.5) / row.games) * 100 : 0;
+        row.games = row.wins + row.losses;
+        row.winPct = row.games ? (row.wins / row.games) * 100 : 0;
         return row;
       }).sort((a, b) => {
         if ((b.championships || 0) !== (a.championships || 0)) return (b.championships || 0) - (a.championships || 0);
@@ -182,6 +185,7 @@
           for (const entries of Object.values(byM)) {
             if (entries.length !== 2) continue;
             const [a, b] = entries;
+            if (!hasAuthoritativeTeamScore(a) || !hasAuthoritativeTeamScore(b)) continue;
             const aPts = computeParticipantPoints(a);
             const bPts = computeParticipantPoints(b);
             if (aPts === bPts) continue;
@@ -229,7 +233,7 @@
       }
 
       // Lowest team total in each regular-season week across the entire league.
-      // Tied lowest scores all count as a league low.
+      // Every team sharing the lowest score is counted.
       for (const result of standingsResults) {
         if (!result) continue;
         const rmap = result.rosterMap || {}, collected = result.collectedMatchups || {};
@@ -237,11 +241,11 @@
         for (const wk of Object.keys(collected)) {
           const week = Number(wk);
           if (!Number.isFinite(week) || week < 1 || week >= playoffStart) continue;
-          const entries = (collected[wk] || []).filter((entry) => Number.isFinite(Number(entry.__final_score ?? entry.points)));
-          if (!entries.length) continue;
-          const lowest = Math.min(...entries.map((entry) => Number(entry.__final_score ?? entry.points)));
+          const entries = collected[wk] || [];
+          if (!hasCompleteTeamScoreCoverage(entries, Object.keys(rmap))) continue;
+          const lowest = Math.min(...entries.map(computeParticipantPoints));
           for (const entry of entries) {
-            const points = Number(entry.__final_score ?? entry.points);
+            const points = computeParticipantPoints(entry);
             if (Math.abs(points - lowest) > 1e-9) continue;
             const rid = String(entry.roster_id ?? entry.rosterId ?? ''), meta = rmap[rid] || {};
             const key = stableKey(meta) || String(meta.team_name || rid).toLowerCase();
@@ -268,8 +272,19 @@
           const week = Number(weekText);
           if (!Number.isInteger(week) || week < 1 || week > playoffEnd) continue;
           const phaseEntries = week >= playoffStart ? (playoffMatchups[weekText] || []) : entries;
-          for (const entry of phaseEntries || []) {
-            const rawPoints = Number(entry.__final_score ?? entry.points);
+          if (!Array.isArray(phaseEntries) || !phaseEntries.length ||
+              phaseEntries.some((entry) => !hasAuthoritativeTeamScore(entry))) continue;
+          if (week < playoffStart &&
+              !hasCompleteTeamScoreCoverage(phaseEntries, Object.keys(rmap))) continue;
+          if (week >= playoffStart) {
+            const expectedPlayoffRosterIds = Array.isArray(result.playoffRosterIds)
+              ? result.playoffRosterIds.map(String)
+              : [];
+            if (!expectedPlayoffRosterIds.length ||
+                !hasCompleteTeamScoreCoverage(phaseEntries, expectedPlayoffRosterIds)) continue;
+          }
+          for (const entry of phaseEntries) {
+            const rawPoints = computeParticipantPoints(entry);
             if (!Number.isFinite(rawPoints)) continue;
             const rid = String(entry.roster_id ?? entry.rosterId ?? '');
             const meta = rmap[rid] || {};
@@ -401,7 +416,7 @@
         <div class="table-wrap">
           <table class="bfa-table career-totals-table">
             <colgroup><col style="width:27%" /><col style="width:7%" /><col style="width:7%" /><col style="width:8%" /><col style="width:8%" /><col style="width:8%" /><col style="width:10%" /><col style="width:10%" /><col style="width:8%" /><col style="width:7%" /></colgroup>
-            <thead><tr><th>Team</th><th class="col-num" title="All-time regular-season wins">W</th><th class="col-num" title="All-time regular-season losses">L</th><th class="col-num" title="Win percentage, with ties counting as half a win">Win %</th><th class="col-num" title="Best win streak ever, in any season">Best Streak</th><th class="col-num" title="Worst losing streak ever, in any season">Worst Streak</th><th class="col-num" title="All-time points scored">Points For</th><th class="col-num" title="All-time points allowed">Points Against</th><th class="col-num" title="Average points scored per game">PF / Game</th><th class="col-num" title="Number of seasons played">Seasons</th></tr></thead>
+            <thead><tr><th>Team</th><th class="col-num" title="All-time regular-season wins">W</th><th class="col-num" title="All-time regular-season losses">L</th><th class="col-num" title="Win percentage">Win %</th><th class="col-num" title="Best win streak ever, in any season">Best Streak</th><th class="col-num" title="Worst losing streak ever, in any season">Worst Streak</th><th class="col-num" title="All-time points scored">Points For</th><th class="col-num" title="All-time points allowed">Points Against</th><th class="col-num" title="Average points scored per game">PF / Game</th><th class="col-num" title="Number of seasons played">Seasons</th></tr></thead>
             <tbody>
               {#each aggregatedRegular as row, idx (row.key)}
                 <tr>
@@ -485,7 +500,7 @@
     </section>
 
     <section class="block">
-      <div class="block-head"><h2 class="block-title">Most Weekly League Lows</h2><span class="block-sub">How often each team finished with the lowest score in a regular-season week. Ties count.</span></div>
+      <div class="block-head"><h2 class="block-title">Most Weekly League Lows</h2><span class="block-sub">How often each team finished with the lowest score in a regular-season week.</span></div>
       {#if lowestWeeklyTotals.length}
         <div class="table-wrap low-weeks-wrap"><table class="bfa-table low-weeks-table">
           <colgroup><col class="lw-rank-col" /><col class="lw-team-col" /><col class="lw-count-col" /><col class="lw-weeks-col" /></colgroup>

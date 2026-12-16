@@ -499,7 +499,7 @@
                 <div class="m-name">{row.teamA?.name}</div>
                 {#if row.teamA?.ownerName}<div class="m-owner">{row.teamA.ownerName}</div>{/if}
               </div>
-              <div class="m-score" class:win={row.teamA?.points > row.teamB?.points} class:tie={row.teamA?.points === row.teamB?.points}>
+              <div class="m-score" class:win={row.teamA?.points > row.teamB?.points}>
                 <span class="num">{fmt2(row.teamA?.points)}</span>
               </div>
             </div>
@@ -507,7 +507,7 @@
             <div class="m-divider"><span class="vs">VS</span></div>
 
             <div class="m-team right" class:winner={row.teamB?.points > row.teamA?.points}>
-              <div class="m-score" class:win={row.teamB?.points > row.teamA?.points} class:tie={row.teamA?.points === row.teamB?.points}>
+              <div class="m-score" class:win={row.teamB?.points > row.teamA?.points}>
                 <span class="num">{fmt2(row.teamB?.points)}</span>
               </div>
               <div class="m-meta right">
@@ -583,7 +583,6 @@
   .m-score .num { font-family: var(--font-display); font-size: 1.4rem; color: var(--text-secondary); }
   .m-score.win { background: rgba(16, 185, 129, 0.12); border-color: var(--win); }
   .m-score.win .num { color: var(--win); }
-  .m-score.tie { border-color: var(--accent); }
   .m-divider { display: grid; place-items: center; }
   .vs { font-family: var(--font-display); color: var(--accent); letter-spacing: 0.15em; font-size: 0.85rem; }
   .match-row.bye { grid-template-columns: 1fr auto; }

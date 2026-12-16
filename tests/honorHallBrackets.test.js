@@ -47,6 +47,23 @@ test('empty six-team Toilet Bowl uses the shared three-round structure', () => {
   assert.ok(matches.every((match) => match.t1 == null && match.t2 == null));
 });
 
+test('six-team Toilet Bowl sends opening-game losers to semifinals and winners to 9th/10th', () => {
+  const matches = createEmptyBracketTemplate('losers', 8, 6);
+  const byId = new Map(matches.map((match) => [String(match.m), match]));
+
+  assert.deepEqual(byId.get('3').t2_from, { l: 1 });
+  assert.deepEqual(byId.get('4').t2_from, { l: 2 });
+  assert.deepEqual(byId.get('5').t1_from, { w: 1 });
+  assert.deepEqual(byId.get('5').t2_from, { w: 2 });
+  assert.deepEqual(byId.get('6').t1_from, { w: 3 });
+  assert.deepEqual(byId.get('6').t2_from, { w: 4 });
+  assert.equal(isBracketPlacementMatch(byId.get('5'), 'losers', matches, 2026), true);
+  assert.equal(isBracketPlacementMatch(byId.get('6'), 'losers', matches, 2026), true);
+  assert.equal(isBracketPlacementMatch(byId.get('7'), 'losers', matches, 2026), false);
+  assert.deepEqual(byId.get('7').t1_from, { l: 3 });
+  assert.deepEqual(byId.get('7').t2_from, { l: 4 });
+});
+
 test('completed championship brackets use the same placement classification', () => {
   const completed = [
     { r: 1, m: 1, t1: 1, t2: 2, w: 1, l: 2 },

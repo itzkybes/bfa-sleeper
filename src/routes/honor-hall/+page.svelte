@@ -5,6 +5,7 @@
   import { goto } from '$app/navigation';
   import { getSeasonsChain, BASE_LEAGUE_ID, getPlayersNba, playerHeadshot, pickActiveLeague } from '$lib/api';
   import { computeStandingsForLeague, aggregatePlayerPoints, aggregateFinalsMvpPoints } from '$lib/compute';
+  import { computeParticipantPoints, hasAuthoritativeTeamScore } from '$lib/compute/scoring';
   import { getBracketMatchesForDisplay, getBracketDisplaySections, buildBracketSeedMaps } from '$lib/compute/honorHallBracket.js';
   import SkeletonLoader from '$lib/components/SkeletonLoader.svelte';
   import ErrorBoundary from '$lib/components/ErrorBoundary.svelte';
@@ -116,12 +117,9 @@
       for (const entry of entries || []) {
         const rosterId = String(entry.roster_id ?? entry.rosterId ?? '');
         if (!rosterId) continue;
-        const score = entry.__final_score != null
-          ? Number(entry.__final_score)
-          : Array.isArray(entry.starters_points)
-            ? entry.starters_points.reduce((sum, value) => sum + (Number(value) || 0), 0)
-            : null;
-        if (score != null && Number.isFinite(score)) scoresByWeek[week][rosterId] = score;
+        if (hasAuthoritativeTeamScore(entry)) {
+          scoresByWeek[week][rosterId] = computeParticipantPoints(entry);
+        }
       }
     }
     const { regularSeasonSeeds, finalPlacements } = buildBracketSeedMaps(

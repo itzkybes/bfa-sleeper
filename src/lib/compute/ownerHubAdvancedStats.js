@@ -1,4 +1,5 @@
 import { getSeasonFormat } from './seasonFormat.js';
+import { computeParticipantPoints, hasAuthoritativeTeamScore } from './scoring.js';
 
 function ownerKey(rosterMap, rosterId) {
   const meta = rosterMap[String(rosterId)] || {};
@@ -7,13 +8,12 @@ function ownerKey(rosterMap, rosterId) {
 }
 
 function scoreOf(entry) {
-  const score = Number(entry?.__final_score ?? entry?.points ?? 0);
-  return Number.isFinite(score) ? score : 0;
+  return hasAuthoritativeTeamScore(entry) ? computeParticipantPoints(entry) : null;
 }
 
 function ensureOpponent(hub, key, name) {
   hub.headToHead ||= {};
-  if (!hub.headToHead[key]) hub.headToHead[key] = { owner: name || key, wins: 0, losses: 0, ties: 0, pf: 0, pa: 0 };
+  if (!hub.headToHead[key]) hub.headToHead[key] = { owner: name || key, wins: 0, losses: 0, pf: 0, pa: 0 };
   return hub.headToHead[key];
 }
 
@@ -33,7 +33,7 @@ export function addAdvancedOwnerStats(hubs, allSeasonResults, chain) {
       if (!row) continue;
       row.pf += Number(standing.pf || 0);
       row.wins += Number(standing.wins || 0);
-      row.games += Number(standing.wins || 0) + Number(standing.losses || 0) + Number(standing.ties || 0);
+      row.games += Number(standing.wins || 0) + Number(standing.losses || 0);
     }
 
     const pfLeader = Math.max(-Infinity, ...rows.map((row) => row.pf));
@@ -53,6 +53,8 @@ export function addAdvancedOwnerStats(hubs, allSeasonResults, chain) {
         const key = ownerKey(rosterMap, entry.roster_id ?? entry.rosterId);
         if (!key || !hubs[key]) continue;
         const points = scoreOf(entry);
+        // Missing team totals are unavailable data, not zero-point games.
+        if (points == null) continue;
         if (week < playoffStart) {
           weeklyByOwner[key] ||= [];
           weeklyByOwner[key].push(points);
@@ -77,7 +79,7 @@ export function addAdvancedOwnerStats(hubs, allSeasonResults, chain) {
               record.pa += pa;
               if (pf > pa) record.wins++;
               else if (pf < pa) record.losses++;
-              else record.ties++;
+              // Equal-score matchups are not counted as a win or loss.
             }
           }
         }
@@ -123,7 +125,6 @@ export function addAdvancedOwnerStats(hubs, allSeasonResults, chain) {
       for (const entry of (result.playoffStandings || []).filter((item) => ownerKey(rosterMap, item.rosterId) === row.key)) {
         row.hub.playoffWins = (row.hub.playoffWins || 0) + Number(entry.wins || 0);
         row.hub.playoffLosses = (row.hub.playoffLosses || 0) + Number(entry.losses || 0);
-        row.hub.playoffTies = (row.hub.playoffTies || 0) + Number(entry.ties || 0);
       }
     }
   }
@@ -138,13 +139,13 @@ export function addAdvancedOwnerStats(hubs, allSeasonResults, chain) {
       delete scoring._sum;
     }
     const opponents = Object.entries(hub.headToHead || {}).map(([opponentKey, record]) => ({
-      key: opponentKey, ...record, games: record.wins + record.losses + record.ties,
-      winPct: (record.wins + record.ties * 0.5) / Math.max(1, record.wins + record.losses + record.ties),
+      key: opponentKey, ...record, games: record.wins + record.losses,
+      winPct: record.wins / Math.max(1, record.wins + record.losses),
     })).filter((record) => record.games > 0);
     hub.headToHeadRecords = [...opponents].sort((a, b) => b.games - a.games);
     hub.toughestOpponent = [...opponents].sort((a, b) => a.winPct - b.winPct || b.games - a.games)[0] || null;
     hub.favorableOpponent = [...opponents].sort((a, b) => b.winPct - a.winPct || b.games - a.games)[0] || null;
-    hub.playoffRecord = { wins: hub.playoffWins || 0, losses: hub.playoffLosses || 0, ties: hub.playoffTies || 0 };
+    hub.playoffRecord = { wins: hub.playoffWins || 0, losses: hub.playoffLosses || 0 };
     hub.topFourFinishes = stats.topFourFinishes || 0;
     hub.averageFinalFinish = stats.completedFinishes?.length
       ? stats.completedFinishes.reduce((sum, finish) => sum + finish, 0) / stats.completedFinishes.length

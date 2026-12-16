@@ -71,7 +71,7 @@
   }
 </script>
 
-<header class="site-header" role="banner">
+<header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="/" data-testid="brand-home-link" aria-label="Badger Fantasy Association home">
       <img
@@ -373,19 +373,6 @@
 
   .hamburger:hover { border-color: var(--accent); }
 
-  .bar {
-    display: block;
-    height: 2px;
-    width: 22px;
-    background: var(--text-primary);
-    margin: 0 auto;
-    transition: transform var(--t-base), opacity var(--t-base);
-  }
-
-  .bar.open:nth-of-type(1) { transform: translateY(7px) rotate(45deg); }
-  .bar.open:nth-of-type(2) { opacity: 0; }
-  .bar.open:nth-of-type(3) { transform: translateY(-7px) rotate(-45deg); }
-
   /* Mobile menu */
   .mobile-menu {
     background: var(--surface-1);
@@ -477,10 +464,6 @@
   }
   .site-header { border-bottom-width: 3px; }
   .hamburger { align-items: center; flex-direction: column; justify-content: center; gap: 5px; padding: 0; width: 42px; height: 42px; }
-  .hamburger .bar { width: 22px; height: 2px; border-radius: 2px; }
-  .hamburger .bar.open:nth-of-type(1) { transform: translateY(7px) rotate(45deg); }
-  .hamburger .bar.open:nth-of-type(2) { opacity: 0; }
-  .hamburger .bar.open:nth-of-type(3) { transform: translateY(-7px) rotate(-45deg); }
   @media (max-width: 1100px) {
     .nav-desktop { display: none; }
     .hamburger { display: inline-flex; }

@@ -270,8 +270,9 @@ function createMatch(round, matchId, placement, t1From = null, t2From = null, pl
  * Build blank bracket games with the same 2025 structure:
  * - Championship: 4 first-round games, 2 semifinals + 2 placement games,
  *   then championship/third-place + 5th/6th and 7th/8th placement games.
- * - Six-team Toilet Bowl: 2 opening games (two byes), 2 semifinals + a
- *   5th/6th game, then Toilet Bowl championship + 3rd/4th placement game.
+ * - Six-team Toilet Bowl: 2 opening games (seeds 9-12), 2 semifinals
+ *   (against seeds 13 and 14) + a 9th/10th game, then 11th/12th and
+ *   Toilet Bowl championship games. The championship loser finishes last.
  *
  * Feed references preserve the bracket paths and connector lines even when
  * team IDs, winners, and scores have not been published by Sleeper yet.
@@ -301,16 +302,18 @@ export function createEmptyBracketTemplate(bracketType, playoffTeams = 8, toilet
 
   if (bracketType === 'losers') {
     return [
-      // Four lowest seeds open the Toilet Bowl; two higher seeds receive byes.
+      // Seeds 9-12 open the Toilet Bowl. Seeds 13 and 14 receive byes.
       createMatch(1, 1, false),
       createMatch(1, 2, false),
-      // Two Toilet Bowl semifinals and the Round 1 losers' placement game.
-      createMatch(2, 3, false, null, { w: 1 }, 1),
-      createMatch(2, 4, false, null, { w: 2 }, 1),
-      createMatch(2, 5, true, { l: 1 }, { l: 2 }, 3),
-      // Toilet Bowl championship and the semifinal-losers placement game.
-      createMatch(3, 6, false, { w: 3 }, { w: 4 }, 1),
-      createMatch(3, 7, true, { l: 3 }, { l: 4 }, 3),
+      // Opening-game losers face seeds 13 and 14 in the semifinals.
+      createMatch(2, 3, false, null, { l: 1 }, 1),
+      createMatch(2, 4, false, null, { l: 2 }, 1),
+      // Opening-game winners play for 9th/10th.
+      createMatch(2, 5, true, { w: 1 }, { w: 2 }, 3),
+      // Semifinal winners play for 11th/12th.
+      createMatch(3, 6, true, { w: 3 }, { w: 4 }, 3),
+      // Semifinal losers play the Toilet Bowl championship. Its loser is last.
+      createMatch(3, 7, false, { l: 3 }, { l: 4 }, 1),
     ];
   }
 

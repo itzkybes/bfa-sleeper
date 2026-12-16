@@ -16,7 +16,7 @@ test('aggregatePlayerPoints preserves total points and attributes scoring to eac
   assert.deepEqual(result['player-b'].pointsByRoster, { '1': 8 });
 });
 
-test('aggregatePlayerPoints uses starter points aliases without reading raw player points', () => {
+test('aggregatePlayerPoints ignores noncanonical starter aliases and raw player points', () => {
   const result = aggregatePlayerPoints([
     {
       roster_id: '4',
@@ -26,11 +26,15 @@ test('aggregatePlayerPoints uses starter points aliases without reading raw play
     },
   ]);
 
-  assert.equal(result['player-a'].points, 12);
-  assert.deepEqual(result['player-a'].pointsByRoster, { '4': 12 });
+  assert.deepEqual(result, {});
 });
 
-import { computeParticipantPoints } from '../src/lib/compute/scoring.js';
+import {
+  computeParticipantPoints,
+  hasAuthoritativeTeamScore,
+  hasCompleteTeamScoreCoverage,
+  readAuthoritativeTeamScore,
+} from '../src/lib/compute/scoring.js';
 
 test('computeParticipantPoints prefers Sleeper team points over a starter sum', () => {
   const result = computeParticipantPoints({
@@ -73,13 +77,64 @@ test('computeParticipantPoints prefers Sleeper totals when starter arrays are mi
   }), 65);
 });
 
-test('computeParticipantPoints uses starter-sum fallback only when no Sleeper total exists', () => {
+test('computeParticipantPoints does not build team totals from starter scores', () => {
   assert.equal(computeParticipantPoints({
     starters: ['starter-a', 'starter-b'],
     starters_points: [24.5, 18],
-  }), 42.5);
+  }), 0);
   assert.equal(computeParticipantPoints({
     starters: ['starter-a'],
-    starters_points: [20, 45],
+    starter_points: [20],
   }), 0);
+});
+
+
+test('authoritative team-score validation accepts zero and rejects missing values', () => {
+  assert.equal(hasAuthoritativeTeamScore({ points: 0 }), true);
+  assert.equal(hasAuthoritativeTeamScore({ custom_points: 0, points: 12 }), true);
+  assert.equal(hasAuthoritativeTeamScore({ starters: ['a'], starters_points: [25] }), false);
+  assert.equal(hasAuthoritativeTeamScore({}), false);
+  assert.equal(hasAuthoritativeTeamScore({ points: 'unknown' }), false);
+  assert.equal(hasAuthoritativeTeamScore({ __final_score: 'invalid', points: 18 }), true);
+  assert.equal(hasAuthoritativeTeamScore({ custom_points: 'invalid', points: 18 }), true);
+});
+
+
+test('complete score coverage requires every expected roster exactly once', () => {
+  const expected = ['1', '2'];
+  assert.equal(hasCompleteTeamScoreCoverage([
+    { roster_id: '1', points: 100 },
+    { roster_id: '2', points: 90 },
+  ], expected), true);
+  assert.equal(hasCompleteTeamScoreCoverage([
+    { roster_id: '1', points: 100 },
+    { roster_id: '2' },
+  ], expected), false);
+  assert.equal(hasCompleteTeamScoreCoverage([
+    { roster_id: '1', points: 100 },
+  ], expected), false);
+  assert.equal(hasCompleteTeamScoreCoverage([
+    { roster_id: '1', points: 100 },
+    { roster_id: '1', points: 90 },
+    { roster_id: '2', points: 80 },
+  ], expected), false);
+  assert.equal(hasCompleteTeamScoreCoverage([
+    { roster_id: '1', points: 100 },
+    { roster_id: '1' },
+    { roster_id: '2', points: 80 },
+  ], expected), false);
+  assert.equal(hasCompleteTeamScoreCoverage([
+    { roster_id: '1', points: 100 },
+    { roster_id: '2', points: 90 },
+    { roster_id: '3', points: 80 },
+  ], expected), false);
+  assert.equal(hasCompleteTeamScoreCoverage([], expected), false);
+});
+
+
+test('team score parsing skips invalid values and preserves valid zero overrides', () => {
+  assert.equal(readAuthoritativeTeamScore('bad', 98.5, 101), 98.5);
+  assert.equal(readAuthoritativeTeamScore(0, 98.5), 0);
+  assert.equal(readAuthoritativeTeamScore(null, '', undefined), null);
+  assert.equal(readAuthoritativeTeamScore('   ', true, 'bad'), null);
 });

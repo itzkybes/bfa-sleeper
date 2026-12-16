@@ -1,33 +1,199 @@
 // src/lib/compute/brackets.js
 //
-// Final-standings computation from Sleeper's bracket payloads + the
-// championship-game lookup used for Finals MVP.
+// Resolve final BFA standings from the completed placement games in Sleeper's
+// championship and Toilet Bowl brackets. Earlier rounds determine who reaches
+// each placement game, but they never determine a team's final league rank.
 
-// Last-resort champion fallback for historical seasons where the Sleeper
-// brackets endpoint comes back incomplete. Keys are season year, values are
-// the Sleeper username of the actual champion.
 export const HARDCODED_CHAMPIONS = {
   2022: 'riguy506',
   2023: 'armyjunior',
   2024: 'riguy506',
 };
 
+const FINAL_PLAYOFF_ROUND = 3;
+
+function asRosterId(value) {
+  return value == null ? null : String(value);
+}
+
+function validCompletedMatch(match) {
+  if (!match || match.w == null || match.l == null) return false;
+  const winner = asRosterId(match.w);
+  const loser = asRosterId(match.l);
+  if (!winner || !loser || winner === loser) return false;
+
+  const participants = [asRosterId(match.t1), asRosterId(match.t2)].filter(Boolean);
+  return participants.length === 2 && participants.includes(winner) && participants.includes(loser);
+}
+
+function getFinalRound(matches) {
+  const rounds = (Array.isArray(matches) ? matches : [])
+    .map((match) => Number(match?.r))
+    .filter((round) => Number.isInteger(round) && round > 0);
+  return rounds.length ? Math.max(...rounds) : 0;
+}
+
+function getChampionshipMatch(winnersBracket) {
+  const matches = Array.isArray(winnersBracket) ? winnersBracket : [];
+  const finalRound = getFinalRound(matches);
+
+  // BFA playoffs always run three rounds. A p=1 game in round one or two is
+  // a quarterfinal or semifinal, not the championship.
+  if (finalRound !== FINAL_PLAYOFF_ROUND) return null;
+
+  return matches.find((match) =>
+    Number(match?.r) === finalRound &&
+    Number(match?.p) === 1 &&
+    validCompletedMatch(match)
+  ) ?? null;
+}
+
 /**
- * Resolve the full 1st → last final standings using Sleeper's bracket data.
+ * Sleeper normally labels placement games with their first finishing place
+ * (1, 3, 5, 7). Some historical payloads use ordinal game labels (1, 2, 3, 4).
+ * An even p value in the final round identifies the ordinal format.
+ */
+function getWinnersPlacementStart(match, finalRoundMatches) {
+  const place = Number(match?.p);
+  if (!Number.isInteger(place) || place < 1) return null;
+  const usesOrdinalLabels = finalRoundMatches.some((item) => {
+    const value = Number(item?.p);
+    return Number.isInteger(value) && value > 0 && value % 2 === 0;
+  });
+  return usesOrdinalLabels ? (place * 2) - 1 : place;
+}
+
+function assignPlacementPair(assignments, usedRanks, usedRosters, match, winnerRank, totalRosters, knownRosters) {
+  if (!validCompletedMatch(match)) return false;
+  const winner = asRosterId(match.w);
+  const loser = asRosterId(match.l);
+  const loserRank = winnerRank + 1;
+
+  if (
+    !Number.isInteger(winnerRank) ||
+    winnerRank < 1 ||
+    loserRank > totalRosters ||
+    !knownRosters.has(winner) ||
+    !knownRosters.has(loser) ||
+    usedRanks.has(winnerRank) ||
+    usedRanks.has(loserRank) ||
+    usedRosters.has(winner) ||
+    usedRosters.has(loser)
+  ) {
+    return false;
+  }
+
+  // Keep a game atomic. If either position or team is already assigned, leave
+  // both slots to the regular-season fallback instead of creating duplicates.
+  assignments.set(winner, winnerRank);
+  assignments.set(loser, loserRank);
+  usedRanks.add(winnerRank);
+  usedRanks.add(loserRank);
+  usedRosters.add(winner);
+  usedRosters.add(loser);
+  return true;
+}
+
+function assignWinnersBracketPlacements(winnersBracket, context) {
+  const matches = Array.isArray(winnersBracket) ? winnersBracket : [];
+  const finalRound = getFinalRound(matches);
+  if (finalRound !== FINAL_PLAYOFF_ROUND) return;
+
+  const finalMatches = matches.filter((match) => Number(match?.r) === finalRound);
+  for (const match of finalMatches) {
+    const winnerRank = getWinnersPlacementStart(match, finalMatches);
+    if (winnerRank == null || winnerRank > context.playoffTeamCount) continue;
+    assignPlacementPair(
+      context.assignments,
+      context.usedRanks,
+      context.usedRosters,
+      match,
+      winnerRank,
+      context.totalRosters,
+      context.knownRosters
+    );
+  }
+}
+
+function assignSixTeamToiletBowlPlacements(losersBracket, context) {
+  const matches = Array.isArray(losersBracket) ? losersBracket : [];
+  const finalRound = getFinalRound(matches);
+  if (finalRound !== FINAL_PLAYOFF_ROUND) return;
+  const finalRoundMatches = matches.filter((match) => Number(match?.r) === finalRound);
+  const usesOrdinalFinalLabels = finalRoundMatches.some((match) => {
+    const value = Number(match?.p);
+    return Number.isInteger(value) && value > 0 && value % 2 === 0;
+  });
+
+  for (const match of matches) {
+    const round = Number(match?.r);
+    const place = Number(match?.p);
+    let winnerRank = null;
+
+    // Round two's p>1 game is the 9th/10th placement game. The p=1 games
+    // in that round are the Toilet Bowl semifinals.
+    if (round === finalRound - 1 && place > 1) {
+      winnerRank = 9;
+    } else if (round === finalRound && (place === 3 || (usesOrdinalFinalLabels && place === 2))) {
+      // The semifinal winners play for 11th/12th.
+      winnerRank = 11;
+    } else if (round === finalRound && place === 1) {
+      // The Toilet Bowl championship loser finishes last. Its winner is 13th.
+      winnerRank = 13;
+    }
+
+    if (winnerRank != null) {
+      assignPlacementPair(
+        context.assignments,
+        context.usedRanks,
+        context.usedRosters,
+        match,
+        winnerRank,
+        context.totalRosters,
+        context.knownRosters
+      );
+    }
+  }
+}
+
+function assignEightTeamToiletBowlPlacements(losersBracket, context) {
+  const matches = Array.isArray(losersBracket) ? losersBracket : [];
+  const finalRound = getFinalRound(matches);
+  if (finalRound !== FINAL_PLAYOFF_ROUND) return;
+
+  const finalMatches = matches.filter((match) => Number(match?.r) === finalRound);
+  const usesOrdinalLabels = finalMatches.some((match) => {
+    const value = Number(match?.p);
+    return Number.isInteger(value) && value > 0 && value % 2 === 0;
+  });
+
+  for (const match of finalMatches) {
+    const place = Number(match?.p);
+    if (!Number.isInteger(place) || place < 1) continue;
+    const relativePlacement = usesOrdinalLabels ? (place * 2) - 1 : place;
+    const winnerRank = context.totalRosters - relativePlacement;
+    assignPlacementPair(
+      context.assignments,
+      context.usedRanks,
+      context.usedRosters,
+      match,
+      winnerRank,
+      context.totalRosters,
+      context.knownRosters
+    );
+  }
+}
+
+/**
+ * Resolve every roster to one unique final position.
  *
- * Two brackets are consulted:
- *   - winners bracket: standard logic. `w` (winner) takes placement `p`,
- *     `l` (loser) takes `p + 1`.
- *   - losers bracket (the Toilet Bowl): INVERTED — the team that keeps WINNING
- *     in this bracket is the "Toilet Bowl Champion" = absolute LAST place.
- *     So `w` takes the WORSE rank and `l` takes the BETTER rank.
+ * Final championship placements come only from round-three deciding games.
+ * For the six-team Toilet Bowl, round two decides 9th/10th and round three
+ * decides 11th/12th and 13th/14th. The 2022 eight-team Toilet Bowl decides
+ * 7th through 14th in its final round.
  *
- * Anything the brackets don't cover (typical for in-progress seasons) falls
- * back to regular-season order so the table is never empty.
- *
- * Returns `{ finalRanking, champion, bracketComplete, championshipMatch }`.
- * `bracketComplete` is true only when a real `p === 1` match has a winner —
- * we never crown a champion mid-season.
+ * Any uncompleted or unavailable placement falls back to regular-season
+ * order, while preserving completed placements and guaranteeing unique ranks.
  */
 export function resolveFinalStandingsFromBrackets(
   winnersBracket,
@@ -35,124 +201,90 @@ export function resolveFinalStandingsFromBrackets(
   regularStandings,
   playoffTeamCount
 ) {
-  const ranking = new Map(); // rosterId -> rank
-  const wbBrackets = Array.isArray(winnersBracket) ? winnersBracket : [];
-  const lbBrackets = Array.isArray(losersBracket) ? losersBracket : [];
-
-  // A season is "complete" if the championship match (p === 1) exists AND has a winner.
-  let championshipMatch = null;
-  for (const m of wbBrackets) {
-    if (m && Number(m.p) === 1 && m.w != null) {
-      championshipMatch = m;
-      break;
-    }
-  }
-  const bracketComplete = championshipMatch != null;
-
-  function placeFromMatch(match) {
-    if (!match || match.p == null) return;
-    const p = Number(match.p);
-    if (!isFinite(p) || p < 1) return;
-    if (match.w != null && !ranking.has(String(match.w))) ranking.set(String(match.w), p);
-    if (match.l != null && !ranking.has(String(match.l))) ranking.set(String(match.l), p + 1);
+  const regularRows = Array.isArray(regularStandings) ? regularStandings : [];
+  const uniqueRows = [];
+  const knownRosters = new Set();
+  for (const row of regularRows) {
+    const rosterId = asRosterId(row?.rosterId ?? row?.roster_id);
+    if (rosterId == null || knownRosters.has(rosterId)) continue;
+    knownRosters.add(rosterId);
+    uniqueRows.push({ ...row, rosterId });
   }
 
-  for (const m of wbBrackets) placeFromMatch(m);
+  const totalRosters = uniqueRows.length;
+  const assignments = new Map();
+  const usedRanks = new Set();
+  const usedRosters = new Set();
+  const playoffCount = Number.isInteger(Number(playoffTeamCount))
+    ? Number(playoffTeamCount)
+    : 8;
+  const context = {
+    assignments,
+    usedRanks,
+    usedRosters,
+    knownRosters,
+    totalRosters,
+    playoffTeamCount: playoffCount,
+  };
 
-  // Losers bracket = Toilet Bowl.
-  // In a Toilet Bowl, the team that WINS the bracket is the "Toilet Bowl Champion"
-  // — i.e., the absolute LAST place team in the league. Whichever team keeps
-  // advancing through the losers bracket (game-winner each round) ends up at the
-  // bottom; the team eliminated FIRST (the game-loser) gets the BEST losers-bracket
-  // placement. So we INVERT placement assignment compared to the winners bracket.
-  //
-  // Sleeper's `p` for the losers bracket: relative (1 = championship of toilet bowl
-  // = absolute last place; higher `p` = consolation games closer to playoff cutoff).
-  const totalRosters = Array.isArray(regularStandings)
-    ? regularStandings.length
-    : playoffTeamCount + lbBrackets.length;
-  const lbPs = lbBrackets.map((x) => Number(x.p)).filter((n) => isFinite(n) && n >= 1);
-  const lbIsRelative = lbPs.length === 0 || Math.min(...lbPs) <= 2;
-  for (const m of lbBrackets) {
-    if (!m || m.p == null) continue;
-    const pRaw = Number(m.p);
-    if (!isFinite(pRaw)) continue;
-    let worsePlace, betterPlace;
-    if (lbIsRelative) {
-      // pRaw=1 → covers (last, 2nd-to-last); pRaw=3 → covers (3rd-to-last, 4th-to-last); etc.
-      worsePlace = totalRosters - pRaw + 1;
-      betterPlace = totalRosters - pRaw;
-    } else {
-      // Absolute placement label. The match still flips winner ↔ loser under
-      // toilet-bowl rules: game-loser gets the better label (pRaw), game-winner
-      // gets the worse label (pRaw + 1).
-      betterPlace = pRaw;
-      worsePlace = pRaw + 1;
-    }
-    // Game-winner (`w`) gets the WORSE placement (continues advancing through
-    // the toilet bowl). Game-loser (`l`) gets the BETTER placement (escapes).
-    if (m.w != null && !ranking.has(String(m.w))) ranking.set(String(m.w), worsePlace);
-    if (m.l != null && !ranking.has(String(m.l))) ranking.set(String(m.l), betterPlace);
+  assignWinnersBracketPlacements(winnersBracket, context);
+
+  // BFA used six championship playoff teams and an eight-team Toilet Bowl in
+  // 2022. From 2023 onward, the format is eight playoff teams and six in the
+  // Toilet Bowl, so their placement rounds are different.
+  if (playoffCount === 6) {
+    assignEightTeamToiletBowlPlacements(losersBracket, context);
+  } else {
+    assignSixTeamToiletBowlPlacements(losersBracket, context);
   }
 
-  // Fallback for any roster the brackets didn't cover — use regular-season order.
+  // Fill every undecided position in regular-season standings order. Because
+  // completed bracket games are applied first, this can never duplicate a
+  // rank or overwrite a team's final placement.
   const remainingRanks = [];
-  for (let i = 1; i <= regularStandings.length; i++) {
-    if (![...ranking.values()].includes(i)) remainingRanks.push(i);
+  for (let rank = 1; rank <= totalRosters; rank += 1) {
+    if (!usedRanks.has(rank)) remainingRanks.push(rank);
   }
-  let fallbackIdx = 0;
-  for (const row of regularStandings) {
-    if (!ranking.has(String(row.rosterId))) {
-      const rank = remainingRanks[fallbackIdx++] ?? regularStandings.length + 1;
-      ranking.set(String(row.rosterId), rank);
-    }
+  const remainingRows = uniqueRows.filter((row) => !usedRosters.has(row.rosterId));
+  for (let index = 0; index < remainingRows.length; index += 1) {
+    const row = remainingRows[index];
+    const rank = remainingRanks[index];
+    if (rank == null) break;
+    assignments.set(row.rosterId, rank);
+    usedRosters.add(row.rosterId);
+    usedRanks.add(rank);
   }
 
-  const finalRanking = [...ranking.entries()]
+  const finalRanking = [...assignments.entries()]
     .map(([rosterId, rank]) => ({ rosterId, rank }))
     .sort((a, b) => a.rank - b.rank);
 
-  // Champion is only valid if the bracket actually crowned one (championshipMatch.w),
-  // not just whoever is currently leading the regular season.
-  const champion = bracketComplete ? String(championshipMatch.w) : null;
+  const championshipMatch = getChampionshipMatch(winnersBracket);
+  const bracketComplete = championshipMatch != null;
+  const champion = bracketComplete ? asRosterId(championshipMatch.w) : null;
   return { finalRanking, champion, bracketComplete, championshipMatch };
 }
 
 /**
- * Locate the championship game in a winners bracket — that's the single match
- * tagged with `p === 1`. We use this for the "Finals MVP" calculation, which is
- * just the top scorer in this one game (across BOTH finalists), not the
- * champion's top scorer across the entire playoff window.
- *
- * Returns `null` if the bracket hasn't reached a championship match yet.
+ * Return the actual round-three championship matchup for Finals MVP.
+ * A completed semifinal is never treated as the championship game.
  */
 export function getChampionshipGame(winnersBracket, playoffStart) {
-  const wb = Array.isArray(winnersBracket) ? winnersBracket : [];
-  const champMatch = wb.find((m) => m && Number(m.p) === 1 && m.w != null);
+  const champMatch = getChampionshipMatch(winnersBracket);
   if (!champMatch) return null;
 
-  // Sleeper rounds: round 1 = first playoff week, so week = playoffStart + (r - 1).
   const round = Number(champMatch.r);
-  const week = isFinite(round) && round >= 1 ? playoffStart + (round - 1) : null;
-
-  const t1 =
-    champMatch.t1 != null
-      ? String(champMatch.t1)
-      : champMatch.w != null
-        ? String(champMatch.w)
-        : null;
-  const t2 =
-    champMatch.t2 != null
-      ? String(champMatch.t2)
-      : champMatch.l != null
-        ? String(champMatch.l)
-        : null;
+  const week = Number.isInteger(round) ? Number(playoffStart) + (round - 1) : null;
+  const winner = asRosterId(champMatch.w);
+  const loser = asRosterId(champMatch.l);
+  const t1 = asRosterId(champMatch.t1) ?? winner;
+  const t2 = asRosterId(champMatch.t2) ?? loser;
 
   return {
     week,
     rosterIds: [t1, t2].filter(Boolean),
-    winnerRosterId: champMatch.w != null ? String(champMatch.w) : null,
-    loserRosterId: champMatch.l != null ? String(champMatch.l) : null,
+    winnerRosterId: winner,
+    loserRosterId: loser,
     match: champMatch,
   };
 }

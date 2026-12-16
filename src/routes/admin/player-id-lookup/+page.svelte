@@ -103,7 +103,6 @@
           placeholder="Type a player name (e.g. luka, jokic, gilgeous)…"
           bind:value={query}
           data-testid="player-search-input"
-          autofocus
         />
         <div class="search-meta">{results.length} {results.length === 1 ? 'match' : 'matches'}{query.trim() ? '' : ' · top 50'}</div>
       </div>

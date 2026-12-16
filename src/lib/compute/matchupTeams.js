@@ -1,6 +1,8 @@
 // Pure matchup adapters. Saved year JSON supplies all scores and
 // per-player starter data; live Sleeper fallback is display context only.
 
+import { readAuthoritativeTeamScore } from './scoring.js';
+
 export function buildTeamFromLive(rid, rosterMap = {}, _entry = null) {
   const meta = rosterMap[String(rid)] || {};
   return {
@@ -19,17 +21,8 @@ export function buildTeamFromStatic(team, score, rosterMap = {}) {
   const meta = rid && rosterMap[rid] ? rosterMap[rid] : {};
   // A top-level matchup score is the saved BFA override. Otherwise prefer
   // Sleeper's commissioner total, then its league-calculated team total.
-  // Starter points are only a fallback when no team-level total was saved.
-  const explicitScore = score ?? team.custom_points ?? team.points ?? team.score;
-  const starters = Array.isArray(team.starters) ? team.starters : [];
-  const starterPoints = Array.isArray(team.starters_points) ? team.starters_points : null;
-  const hasAlignedStarterPoints =
-    starters.length > 0 && starterPoints && starterPoints.length === starters.length;
-  const value = explicitScore != null
-    ? Number(explicitScore)
-    : hasAlignedStarterPoints
-      ? starterPoints.reduce((sum, points) => sum + (Number(points) || 0), 0)
-      : null;
+  // Player starter scores are never added to reconstruct a team total.
+  const value = readAuthoritativeTeamScore(score, team.custom_points, team.points, team.score);
   return {
     rosterId: rid,
     name: team.name ?? meta.team_name ?? null,

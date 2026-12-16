@@ -3,7 +3,6 @@
   import { onMount } from 'svelte';
   import { page } from '$app/stores';
   import { getSeasonsChain, getRosterMapWithOwners, BASE_LEAGUE_ID } from '$lib/api';
-  import { computeParticipantPoints } from '$lib/compute';
   import { getSeasonFormat } from '$lib/compute/seasonFormat';
   import SkeletonLoader from '$lib/components/SkeletonLoader.svelte';
   import ErrorBoundary from '$lib/components/ErrorBoundary.svelte';
@@ -13,44 +12,29 @@
   let messages = [];
   let outputs = [];
 
-  const AUTO_SCORE_SOURCES = new Set([
-    'sleeper_custom_points',
-    'sleeper_points',
-    'starter_fallback'
-  ]);
-
-  function teamScoreSource(entry) {
-    for (const [field, source] of [
-      ['custom_points', 'sleeper_custom_points'],
-      ['points', 'sleeper_points']
-    ]) {
+  function teamScore(entry) {
+    for (const field of ['custom_points', 'points']) {
       const value = entry?.[field];
       if (value == null || value === '') continue;
-      if (Number.isFinite(Number(value))) return source;
+      const score = Number(value);
+      if (Number.isFinite(score)) return Math.round(score * 100) / 100;
     }
-    const starters = Array.isArray(entry?.starters) ? entry.starters : [];
-    const points = Array.isArray(entry?.starters_points) ? entry.starters_points : [];
-    return starters.length > 0 && points.length === starters.length ? 'starter_fallback' : null;
+    return null;
   }
 
-  function applySavedScore(row, previousRow, side, score, source, completed) {
+  function applySavedScore(row, previousRow, side, score, completed) {
     const scoreKey = side === 'A' ? 'teamAScore' : 'teamBScore';
-    const sourceKey = side === 'A' ? 'teamAScoreSource' : 'teamBScoreSource';
     const hasPrevious = previousRow && Object.prototype.hasOwnProperty.call(previousRow, scoreKey);
-    // BFA-marked overrides and older unmarked scores are manual and are always preserved.
-    if (hasPrevious && !AUTO_SCORE_SOURCES.has(previousRow[sourceKey])) {
-      row[scoreKey] = previousRow[scoreKey];
-      if (previousRow[sourceKey]) row[sourceKey] = previousRow[sourceKey];
-      return;
-    }
-    if (completed && source && Number.isFinite(Number(score))) {
-      row[scoreKey] = Number(score);
-      row[sourceKey] = source;
-      return;
-    }
+
+    // Existing scores may be BFA corrections, so preserve them without source markers.
     if (hasPrevious) {
       row[scoreKey] = previousRow[scoreKey];
-      if (previousRow[sourceKey]) row[sourceKey] = previousRow[sourceKey];
+      return;
+    }
+
+    // New totals are added only from Sleeper's team-level fields after finalization.
+    if (completed && score != null && Number.isFinite(Number(score))) {
+      row[scoreKey] = Number(score);
     }
   }
 
@@ -121,10 +105,12 @@
         const { playoffStart, playoffEnd, playoffTeams, toiletBowlTeams } = seasonFormat;
         const rosterMap = await getRosterMapWithOwners(target.league_id);
         const previous = await loadExistingSnapshot(yr);
-        const currentLeg = Number(league?.settings?.leg);
+        const lastScoredWeek = Number(league?.settings?.last_scored_leg);
         const completedThroughWeek = league?.status === 'complete'
           ? playoffEnd
-          : Number.isInteger(currentLeg) && currentLeg > 1 ? Math.min(currentLeg - 1, playoffEnd) : 0;
+          : league?.status === 'in_season' && Number.isInteger(lastScoredWeek) && lastScoredWeek > 0
+            ? Math.min(lastScoredWeek, playoffEnd)
+            : 0;
         const weeks = {};
         for (let week = 1; week <= playoffEnd; week++) {
           const raw = await fetchMatchupsFresh(target.league_id, week);
@@ -159,10 +145,8 @@
             const previousRow = (previous[String(week)] || []).find(
               (candidate) => String(candidate.matchup_id) === String(row.matchup_id)
             );
-            const sourceA = teamScoreSource(a);
-            const sourceB = teamScoreSource(b);
-            applySavedScore(row, previousRow, 'A', sourceA ? computeParticipantPoints(a) : null, sourceA, week <= completedThroughWeek);
-            applySavedScore(row, previousRow, 'B', sourceB ? computeParticipantPoints(b) : null, sourceB, week <= completedThroughWeek);
+            applySavedScore(row, previousRow, 'A', teamScore(a), week <= completedThroughWeek);
+            applySavedScore(row, previousRow, 'B', teamScore(b), week <= completedThroughWeek);
             return row;
           }).filter(Boolean);
           const rebuiltMatchupIds = new Set(weekRows.map((row) => String(row.matchup_id)));
@@ -198,7 +182,7 @@
   <header class="page-head rise">
     <div class="eyebrow">Admin Tools</div>
     <h1 class="page-title">Generate Season Matchups JSON</h1>
-    <p class="page-sub">Regenerate matchup data for a full season. The process stops at that season’s final playoff week. This page won’t save the files. Copy the JSON and update the matching files in GitHub. BFA overrides and older scores without override markers are kept. Sleeper totals can still be refreshed. Add <code>?years=2022,2023,2024</code> to the URL to choose specific seasons.</p>
+    <p class="page-sub">Regenerate matchup data for a full season. The process stops at that season’s final playoff week. This page won’t save the files. Copy the JSON and update the matching files in GitHub. Saved scores are preserved. New scores are added only from Sleeper’s team totals after the week is finalized. Add <code>?years=2022,2023,2024</code> to the URL to choose specific seasons.</p>
   </header>
 
   {#if loading}

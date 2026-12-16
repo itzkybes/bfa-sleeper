@@ -22,9 +22,8 @@
  *
  * Full-season mode is a manual operation. The scheduled workflow uses
  * --current-week; --week <year> <week> refreshes one completed week on demand.
- * The scheduled generator deliberately refreshes a completed week only after
- * one additional full fantasy week has passed. Manual --week runs use the same
- * finalization buffer.
+ * The scheduled generator refreshes the most recently completed week after
+ * the BFA week rolls over. Manual --week runs use the same completion check.
  */
 
 import fs from 'node:fs/promises';
@@ -143,17 +142,17 @@ export function buildWeekRows(raw, {
 }
 
 /**
- * Return the newest week that has had a full additional week to settle.
- * If Sleeper is currently on week N, week N-1 just ended and is intentionally
- * held back; the weekly job refreshes through N-2 instead.
+ * Return the newest week Sleeper explicitly marks as scored.
+ * current_leg identifies the active week, not whether the prior week is final.
  */
 export function getLatestFinalizedWeek(season, format) {
   if (!season || !format) return 0;
   if (season.status === 'complete') return format.playoffEnd;
+  if (season.status !== 'in_season') return 0;
 
-  const currentLeg = Number(season.current_leg);
-  if (!Number.isInteger(currentLeg) || currentLeg < 3) return 0;
-  return Math.max(0, Math.min(currentLeg - 2, format.playoffEnd));
+  const lastScoredLeg = Number(season.last_scored_leg);
+  if (!Number.isInteger(lastScoredLeg) || lastScoredLeg < 1) return 0;
+  return Math.min(lastScoredLeg, format.playoffEnd);
 }
 
 async function get(url) {
@@ -232,6 +231,7 @@ async function walkSeasons(anchorLeagueId, maxSteps = 50) {
       name: lg.name || null,
       status: lg.status || null,
       current_leg: Number(lg.settings?.leg) || null,
+      last_scored_leg: Number(lg.settings?.last_scored_leg) || null,
       playoff_week_start:
         lg.settings && lg.settings.playoff_week_start
           ? Number(lg.settings.playoff_week_start)
@@ -271,6 +271,7 @@ async function walkSeasons(anchorLeagueId, maxSteps = 50) {
         name: discovered.name || null,
         status: discovered.status || null,
         current_leg: Number(discovered.settings?.leg) || null,
+        last_scored_leg: Number(discovered.settings?.last_scored_leg) || null,
         playoff_week_start: Number(discovered.settings?.playoff_week_start) || null,
         playoff_teams: Number(discovered.settings?.playoff_teams) || null,
       });
@@ -298,10 +299,7 @@ async function generateSeasonJson(season) {
   const rosterMap = buildRosterMap(rosters, users);
   const format = getSeasonFormat(year, { playoff_week_start: season.playoff_week_start, playoff_teams: season.playoff_teams });
   if (!format) throw new Error(`No BFA season format or valid Sleeper playoff settings found for ${year}`);
-  const currentLeg = Number(season.current_leg);
-  const completedThroughWeek = season.status === 'complete'
-    ? format.playoffEnd
-    : Number.isInteger(currentLeg) && currentLeg > 1 ? Math.min(currentLeg - 1, format.playoffEnd) : 0;
+  const completedThroughWeek = getLatestFinalizedWeek(season, format);
   const weeks = {};
   let totalMatchups = 0;
   // Fetch only weeks within the season format, concurrently, so stray
@@ -360,7 +358,7 @@ async function syncCompletedWeek(season, week) {
   if (week > finalizedThroughWeek) {
     throw new Error(
       `Week ${week} is not ready for refresh in season ${season.season}; ` +
-      `Sleeper's one-week finalization buffer currently allows through week ${finalizedThroughWeek}.`
+      `Sleeper's last_scored_leg setting currently reports completed weeks through week ${finalizedThroughWeek}.`
     );
   }
 
@@ -421,10 +419,10 @@ async function syncCurrentCompletedWeek(season) {
 
   const week = getLatestFinalizedWeek(season, format);
   if (week < 1) {
-    console.log(`No weekly refresh yet; the one-week finalization buffer has not elapsed (Sleeper current leg: ${season.current_leg ?? 'unknown'}).`);
+    console.log(`No finalized week is available yet (Sleeper last scored leg: ${season.last_scored_leg ?? 'unknown'}).`);
     return;
   }
-  console.log(`  Finalization buffer: waiting one full fantasy week; refreshing week ${week}.`);
+  console.log(`  Refreshing the latest completed week: ${week}.`);
   return syncCompletedWeek(season, week);
 }
 

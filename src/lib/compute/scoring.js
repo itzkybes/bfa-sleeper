@@ -5,6 +5,44 @@
 
 import { safeNum } from '../api/sleeper.js';
 
+/** Read the first valid team-level total from highest to lowest priority. */
+export function readAuthoritativeTeamScore(...values) {
+  for (const value of values) {
+    if (value == null || typeof value === 'boolean') continue;
+    const normalized = typeof value === 'string' ? value.trim() : value;
+    if (normalized === '') continue;
+    const number = Number(normalized);
+    if (Number.isFinite(number)) return Math.round(number * 100) / 100;
+  }
+  return null;
+}
+
+/** Return whether a matchup entry contains an authoritative team total. */
+export function hasAuthoritativeTeamScore(entry) {
+  if (!entry || typeof entry !== 'object') return false;
+  return readAuthoritativeTeamScore(entry.__final_score, entry.custom_points, entry.points) != null;
+}
+
+/** Confirm every expected roster has one authoritative score in a week. */
+export function hasCompleteTeamScoreCoverage(entries, expectedRosterIds) {
+  if (!Array.isArray(entries) || !Array.isArray(expectedRosterIds) || expectedRosterIds.length === 0) {
+    return false;
+  }
+  const expected = new Set(expectedRosterIds.map(String));
+  if (expected.size !== expectedRosterIds.length) return false;
+  const seen = new Set();
+  const scored = new Set();
+  for (const entry of entries) {
+    const rosterId = entry?.roster_id ?? entry?.rosterId;
+    if (rosterId == null) continue;
+    const key = String(rosterId);
+    if (!expected.has(key) || seen.has(key)) return false;
+    seen.add(key);
+    if (hasAuthoritativeTeamScore(entry)) scored.add(key);
+  }
+  return scored.size === expected.size && [...expected].every((rosterId) => scored.has(rosterId));
+}
+
 /**
  * Score a single matchup entry.
  *
@@ -12,51 +50,23 @@ import { safeNum } from '../api/sleeper.js';
  *   1. `__final_score` — a saved BFA historical/manual override.
  *   2. `custom_points` — Sleeper's commissioner-overridden team total.
  *   3. `points` — Sleeper's team total calculated using the league settings.
- *   4. Aligned `starters_points` sum — fallback only when Sleeper did not
- *      provide a team-level total.
+ *   If neither team-level field is available, the score is unknown and
+ *   returns 0. Starter-level player scores are never added into a team total.
  *
  * Player-level stats remain separate and are always read from
  * `starters_points` zipped to `starters`.
  */
 export function computeParticipantPoints(entry) {
   if (!entry || typeof entry !== 'object') return 0;
-
-  const readScore = (value) => {
-    if (value == null || value === '') return null;
-    const number = Number(value);
-    return Number.isFinite(number) ? Math.round(number * 100) / 100 : null;
-  };
-
-  // 1. Saved BFA override remains authoritative.
-  const savedOverride = readScore(entry.__final_score);
-  if (savedOverride != null) return savedOverride;
-
-  // 2–3. Prefer Sleeper's own team-level total over re-adding player scores.
-  for (const key of ['custom_points', 'points']) {
-    const teamTotal = readScore(entry[key]);
-    if (teamTotal != null) return teamTotal;
-  }
-
-  // 4. Only reconstruct the total if Sleeper did not provide one.
-  const starters = Array.isArray(entry.starters) ? entry.starters : [];
-  const arrayKeys = ['starters_points', 'starter_points', 'startersPoints', 'starterPoints'];
-  for (const key of arrayKeys) {
-    if (starters.length && Array.isArray(entry[key]) && entry[key].length === starters.length) {
-      const total = entry[key].reduce((sum, value) => sum + safeNum(value), 0);
-      return Math.round(total * 100) / 100;
-    }
-  }
-
-  // Missing score data is unknown, not permission to count bench players.
-  return 0;
+  // Missing team-level score data is unknown. Do not reconstruct team totals
+  // by adding selected-starter player scores.
+  return readAuthoritativeTeamScore(entry.__final_score, entry.custom_points, entry.points) ?? 0;
 }
 
 /**
  * Build a `{ pid: points }` map of STARTER scoring from a raw Sleeper
- * matchup entry. Sleeper has shipped several representations of starter
- * points over the years (`starters_points` as array, `starter_points`,
- * `startersPoints`, `starterPoints`) — this helper checks them in order
- * and zips with `entry.starters` to produce a stable map.
+ * matchup entry. The canonical `starters_points` array is zipped
+ * with `entry.starters` to produce a stable player-to-score map.
  *
  * Returns `null` if the entry doesn't have BOTH a `starters` array AND
  * a matching starters_points array. The caller MUST treat null as
@@ -68,14 +78,9 @@ export function starterPointsByPid(entry) {
   if (!entry) return null;
   const starters = Array.isArray(entry.starters) ? entry.starters : [];
   if (!starters.length) return null;
-  const arrayKeys = ['starters_points', 'starter_points', 'startersPoints', 'starterPoints'];
-  let arr = null;
-  for (const k of arrayKeys) {
-    if (Array.isArray(entry[k]) && entry[k].length === starters.length) {
-      arr = entry[k];
-      break;
-    }
-  }
+  const arr = Array.isArray(entry.starters_points) && entry.starters_points.length === starters.length
+    ? entry.starters_points
+    : null;
   if (!arr) return null; // refuse to silently emit zeros — caller will skip the entry
   const out = {};
   for (let i = 0; i < starters.length; i++) {

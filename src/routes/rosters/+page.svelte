@@ -3,6 +3,7 @@
   import { onMount } from 'svelte';
   import { getSeasonsChain, getRosterMapWithOwners, getPlayersNba, getMatchupsForWeek, playerHeadshot, BASE_LEAGUE_ID, pickActiveLeague } from '$lib/api';
   import { computeStandingsForLeague, computeParticipantPoints } from '$lib/compute';
+  import { hasAuthoritativeTeamScore } from '$lib/compute/scoring';
   import { buildOwnerHubs } from '$lib/compute/ownerHubs';
   import { expandPositions } from '$lib/utils/positions';
   import SkeletonLoader from '$lib/components/SkeletonLoader.svelte';
@@ -62,11 +63,7 @@
   }
 
   function hasAuthoritativeScore(entry) {
-    return Boolean(entry && (
-      entry.__final_score != null ||
-      (Array.isArray(entry.starters) && entry.starters.length > 0 &&
-       Array.isArray(entry.starters_points) && entry.starters_points.length === entry.starters.length)
-    ));
+    return hasAuthoritativeTeamScore(entry);
   }
 
   async function buildCurrentSeasonSchedule(leagueId, standings, rosterMap) {
@@ -198,17 +195,17 @@
       }
       for (const [ownerKey, hub] of Object.entries(ownerHubs)) {
         const activeOpponents = Object.entries(hub.headToHead || {})
-          .filter(([key, record]) => key !== ownerKey && activeTeamsByOwner.has(key) && (record.wins + record.losses + record.ties) > 0)
+          .filter(([key, record]) => key !== ownerKey && activeTeamsByOwner.has(key) && (record.wins + record.losses) > 0)
           .map(([key, record]) => {
             const meta = activeTeamsByOwner.get(key);
-            const games = record.wins + record.losses + record.ties;
+            const games = record.wins + record.losses;
             return {
               key,
               ...record,
               owner: meta.team_name || record.owner || key,
               avatar: meta.team_avatar || meta.owner_avatar || null,
               games,
-              winPct: (record.wins + record.ties * 0.5) / Math.max(1, games)
+              winPct: record.wins / Math.max(1, games)
             };
           });
         hub.activeToughestOpponent = [...activeOpponents].sort((a, b) => a.winPct - b.winPct || b.games - a.games)[0] || null;
@@ -537,7 +534,7 @@
             </div>
             <div class="owner-hub-grid">
               <div class="hub-stat" title="Career playoff record">
-                <div class="hub-stat-num">{roster.owner_hub.playoffRecord.wins}–{roster.owner_hub.playoffRecord.losses}{#if roster.owner_hub.playoffRecord.ties}–{roster.owner_hub.playoffRecord.ties}{/if}</div>
+                <div class="hub-stat-num">{roster.owner_hub.playoffRecord.wins}–{roster.owner_hub.playoffRecord.losses}</div>
                 <div class="hub-stat-label">Playoff Record</div>
               </div>
               <div class="hub-stat" title="Average final placement in seasons with completed brackets">
@@ -579,14 +576,14 @@
                   <div>
                     <span>Toughest matchup</span>
                     <div class="rivalry-team"><img src={roster.owner_hub.activeToughestOpponent.avatar || ''} alt="" on:error={(e) => (e.currentTarget.style.visibility = 'hidden')} /><strong>{roster.owner_hub.activeToughestOpponent.owner}</strong></div>
-                    <small>{roster.owner_hub.activeToughestOpponent.wins}–{roster.owner_hub.activeToughestOpponent.losses}{#if roster.owner_hub.activeToughestOpponent.ties}–{roster.owner_hub.activeToughestOpponent.ties}{/if} · {(roster.owner_hub.activeToughestOpponent.winPct * 100).toFixed(2)}% win rate</small>
+                    <small>{roster.owner_hub.activeToughestOpponent.wins}–{roster.owner_hub.activeToughestOpponent.losses} · {(roster.owner_hub.activeToughestOpponent.winPct * 100).toFixed(2)}% win rate</small>
                   </div>
                 {/if}
                 {#if roster.owner_hub.activeFavorableOpponent}
                   <div>
                     <span>Best matchup</span>
                     <div class="rivalry-team"><img src={roster.owner_hub.activeFavorableOpponent.avatar || ''} alt="" on:error={(e) => (e.currentTarget.style.visibility = 'hidden')} /><strong>{roster.owner_hub.activeFavorableOpponent.owner}</strong></div>
-                    <small>{roster.owner_hub.activeFavorableOpponent.wins}–{roster.owner_hub.activeFavorableOpponent.losses}{#if roster.owner_hub.activeFavorableOpponent.ties}–{roster.owner_hub.activeFavorableOpponent.ties}{/if} · {(roster.owner_hub.activeFavorableOpponent.winPct * 100).toFixed(2)}% win rate</small>
+                    <small>{roster.owner_hub.activeFavorableOpponent.wins}–{roster.owner_hub.activeFavorableOpponent.losses} · {(roster.owner_hub.activeFavorableOpponent.winPct * 100).toFixed(2)}% win rate</small>
                   </div>
                 {/if}
               </div>
@@ -603,7 +600,7 @@
                     {#each roster.owner_hub.headToHeadRecords as opponent (opponent.key)}
                       <tr>
                         <td>{opponent.owner}</td>
-                        <td>{opponent.wins}–{opponent.losses}{#if opponent.ties}–{opponent.ties}{/if}</td>
+                        <td>{opponent.wins}–{opponent.losses}</td>
                         <td>{(opponent.winPct * 100).toFixed(2)}%</td>
                         <td>{formatPoints(opponent.pf)}</td>
                         <td>{formatPoints(opponent.pa)}</td>
@@ -629,7 +626,7 @@
                     {#each roster.owner_hub.seasonHistory as seasonRow (seasonRow.season)}
                       <tr>
                         <td>{seasonRow.season}</td>
-                        <td>{seasonRow.wins}–{seasonRow.losses}{#if seasonRow.ties}–{seasonRow.ties}{/if}</td>
+                        <td>{seasonRow.wins}–{seasonRow.losses}</td>
                         <td>{seasonRow.finish ? `#${seasonRow.finish}` : '-'}</td>
                         <td>{formatPoints(seasonRow.pf)}</td>
                         <td>{formatPoints(seasonRow.pa)}</td>
@@ -657,7 +654,7 @@
                       {#if game.opponentAvatar}<img src={game.opponentAvatar} alt="" on:error={(e) => (e.currentTarget.style.visibility = 'hidden')} />{/if}
                       <span>{game.opponentName}</span>
                     </div>
-                    <div class="schedule-outcome" class:win={game.result === 'W'} class:loss={game.result === 'L'} class:tie={game.result === 'T'}>
+                    <div class="schedule-outcome" class:win={game.result === 'W'} class:loss={game.result === 'L'} >
                       {game.score || game.status}
                     </div>
                   </div>
@@ -974,7 +971,6 @@
   .schedule-outcome { color: var(--text-tertiary); font-size: .68rem; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .schedule-outcome.win { color: var(--win); }
   .schedule-outcome.loss { color: var(--loss); }
-  .schedule-outcome.tie { color: var(--accent); }
   .h2h-head { margin-top: 1rem; }
   .season-history {
     margin: 0.25rem 0 1.1rem;

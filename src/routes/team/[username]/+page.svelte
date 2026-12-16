@@ -15,7 +15,7 @@
   import { page } from '$app/stores';
   import { getSeasonsChain, BASE_LEAGUE_ID, getRosterMapWithOwners } from '$lib/api';
   import { computeStandingsForLeague } from '$lib/compute';
-  import { computeParticipantPoints } from '$lib/compute/scoring';
+  import { computeParticipantPoints, hasAuthoritativeTeamScore } from '$lib/compute/scoring';
   import SkeletonLoader from '$lib/components/SkeletonLoader.svelte';
   import ErrorBoundary from '$lib/components/ErrorBoundary.svelte';
   import { formatNumber, avatarOrPlaceholder } from '$lib/utils/format';
@@ -43,7 +43,7 @@
    *   rosterId: string|null,
    *   regSummary: { wins:number, losses:number, pf:number, pa:number },
    *   playoffSummary: { wins:number, losses:number, pf:number, pa:number },
-   *   matchups: Array<{ week:number, isPlayoff:boolean, my:number, opp:number, oppMeta:any, result:'W'|'L'|'T' }>
+   *   matchups: Array<{ week:number, isPlayoff:boolean, my:number, opp:number, oppMeta:any, result:'W'|'L'|null }>
    * }>}
    */
   let bySeason = [];
@@ -78,13 +78,13 @@
         if (!key) continue;
         if (!byOpp[key]) byOpp[key] = {
           ownerKey: key, meta: m.oppMeta,
-          gp: 0, w: 0, l: 0, t: 0, pf: 0, pa: 0, results: []
+          gp: 0, w: 0, l: 0, pf: 0, pa: 0, results: []
         };
         const o = byOpp[key];
         o.gp += 1;
         if (m.result === 'W') o.w += 1;
         else if (m.result === 'L') o.l += 1;
-        else o.t += 1;
+        // Equal-score games remain games played but do not add a W or L.
         o.pf += m.my;
         o.pa += m.opp;
         o.results.push(m.result);
@@ -156,11 +156,12 @@
         const mine = pair.find((e) => String(e.roster_id ?? e.rosterId ?? '') === String(myRosterId));
         if (!mine) continue;
         const opp = pair.find((e) => e !== mine);
+        if (!opp || !hasAuthoritativeTeamScore(mine) || !hasAuthoritativeTeamScore(opp)) continue;
         const myPts = computeParticipantPoints(mine);
-        const oppPts = opp ? computeParticipantPoints(opp) : 0;
+        const oppPts = computeParticipantPoints(opp);
         const oppRid = opp ? String(opp.roster_id ?? opp.rosterId ?? '') : null;
         const oppMeta = oppRid && rosterMap[oppRid] ? rosterMap[oppRid] : null;
-        let result = 'T';
+        let result = null;
         if (myPts > oppPts + 1e-9) result = 'W';
         else if (myPts < oppPts - 1e-9) result = 'L';
         out.push({ week, isPlayoff, my: myPts, opp: oppPts, oppMeta, result });
@@ -308,7 +309,7 @@
                 {/if}
               </div>
               <div class="h2h-stat" class:positive={h2h.biggestRival.w > h2h.biggestRival.l} class:negative={h2h.biggestRival.w < h2h.biggestRival.l}>
-                {h2h.biggestRival.w}-{h2h.biggestRival.l}{#if h2h.biggestRival.t}-{h2h.biggestRival.t}{/if}
+                {h2h.biggestRival.w}-{h2h.biggestRival.l}
                 <span class="h2h-stat-label"> RECORD</span>
               </div>
             </div>
@@ -323,7 +324,7 @@
                     <img class="h2h-avatar" src={avatarOrPlaceholder(h2h.longestStreak.meta.team_avatar, h2h.longestStreak.meta.team_name)} alt={h2h.longestStreak.meta.team_name} on:error={(e) => (e.currentTarget.style.visibility = 'hidden')} />
                     <div class="h2h-meta">
                       <div class="h2h-name">vs {h2h.longestStreak.meta.team_name ?? '-'}</div>
-                      <div class="h2h-context">{h2h.longestStreak.gp} games · {h2h.longestStreak.w}-{h2h.longestStreak.l}{#if h2h.longestStreak.t}-{h2h.longestStreak.t}{/if}</div>
+                      <div class="h2h-context">{h2h.longestStreak.gp} games · {h2h.longestStreak.w}-{h2h.longestStreak.l}</div>
                     </div>
                   </a>
                 {:else}
@@ -347,7 +348,7 @@
               <tr>
                 <th>Opponent</th>
                 <th class="col-num" title="Games played all-time">GP</th>
-                <th class="col-num" title="Wins-Losses(-Ties) head-to-head">Record</th>
+                <th class="col-num" title="Wins-Losses head-to-head">Record</th>
                 <th class="col-num" title="Win percentage vs this opponent">Win %</th>
                 <th class="col-num" title="Total points scored against this opponent">PF</th>
                 <th class="col-num" title="Total points allowed to this opponent">PA</th>
@@ -373,7 +374,7 @@
                   <td class="col-num"><span class="num">{o.gp}</span></td>
                   <td class="col-num">
                     <span class="num" class:positive={o.w > o.l} class:negative={o.w < o.l}>
-                      {o.w}-{o.l}{#if o.t}-{o.t}{/if}
+                      {o.w}-{o.l}
                     </span>
                   </td>
                   <td class="col-num"><span class="num">{(o.winPct * 100).toFixed(1)}%</span></td>
@@ -382,7 +383,7 @@
                   <td class="col-num">
                     <div class="last3">
                       {#each o.last3 as r}
-                        <span class={`pellet ${r === 'W' ? 'w' : r === 'L' ? 'l' : 't'}`}>{r}</span>
+                        {#if r === 'W' || r === 'L'}<span class={`pellet ${r === 'W' ? 'w' : 'l'}`}>{r}</span>{/if}
                       {/each}
                     </div>
                   </td>
@@ -417,7 +418,7 @@
                   <th class="col-num" title="This team's points scored that week">My Score</th>
                   <th class="col-num" title="Opponent's points scored that week">Opp Score</th>
                   <th class="col-num" title="My Score minus Opp Score">Margin</th>
-                  <th class="col-num" title="Win / Loss / Tie">Result</th>
+                  <th class="col-num" title="Win / Loss">Result</th>
                 </tr>
               </thead>
               <tbody>
@@ -443,7 +444,13 @@
                     <td class="col-num"><span class="num pf">{fmt(m.my)}</span></td>
                     <td class="col-num"><span class="num muted">{fmt(m.opp)}</span></td>
                     <td class="col-num"><span class="num" class:positive={m.my > m.opp} class:negative={m.my < m.opp}>{m.my > m.opp ? '+' : ''}{fmt(m.my - m.opp)}</span></td>
-                    <td class="col-num"><span class={`result-pill ${m.result === 'W' ? 'w' : m.result === 'L' ? 'l' : 't'}`}>{m.result}</span></td>
+                    <td class="col-num">
+                      {#if m.result === 'W' || m.result === 'L'}
+                        <span class={`result-pill ${m.result === 'W' ? 'w' : 'l'}`}>{m.result}</span>
+                      {:else}
+                        <span class="result-pill">-</span>
+                      {/if}
+                    </td>
                   </tr>
                 {/each}
               </tbody>
@@ -490,7 +497,6 @@
   .result-pill { display: inline-block; min-width: 26px; padding: 0.15rem 0.4rem; border-radius: var(--r-sm); font-weight: 800; font-size: 0.78rem; text-align: center; }
   .result-pill.w { background: rgba(52, 50, 200, 0.18); color: var(--brand); }
   .result-pill.l { background: rgba(200, 114, 50, 0.16); color: var(--accent); }
-  .result-pill.t { background: var(--surface-2); color: var(--text-tertiary); }
 
   .playoff-row td { background: linear-gradient(90deg, rgba(52, 50, 200, 0.06), transparent 60%); }
 
@@ -581,7 +587,6 @@
   }
   .pellet.w { background: rgba(52, 50, 200, 0.22); color: var(--brand); }
   .pellet.l { background: rgba(200, 114, 50, 0.18); color: var(--accent); }
-  .pellet.t { background: var(--surface-2); color: var(--text-tertiary); }
 
   .empty-card { padding: 1.5rem; text-align: center; color: var(--text-secondary); }
 

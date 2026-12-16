@@ -1,6 +1,12 @@
 name: Sync season matchup files
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/sync-season-matchups.yml"
+      - "scripts/regenerate-season-matchups.mjs"
   workflow_dispatch:
     inputs:
       operation:
@@ -24,14 +30,17 @@ on:
         description: "Comma-separated seasons for full-season mode; leave blank to regenerate every discovered season"
         required: false
         type: string
-  push:
-    branches:
-      - main
-    paths:
-      - scripts/regenerate-season-matchups.mjs
-      - .github/workflows/sync-season-matchups.yml
+  # GitHub cron uses UTC. Run hourly across the Eastern morning window so
+  # a delayed GitHub Actions start does not cause the weekly refresh to be missed.
+  # The timezone check below accepts 4:00 a.m. through 9:00 a.m. Eastern.
   schedule:
-    - cron: "20 9 * * 1"
+    - cron: "0 8 * * 1"
+    - cron: "0 9 * * 1"
+    - cron: "0 10 * * 1"
+    - cron: "0 11 * * 1"
+    - cron: "0 12 * * 1"
+    - cron: "0 13 * * 1"
+    - cron: "0 14 * * 1"
 
 permissions:
   contents: write
@@ -63,9 +72,17 @@ jobs:
           INPUT_WEEK: ${{ inputs.week }}
           INPUT_YEARS: ${{ inputs.years }}
         run: |
+          if [[ "$EVENT_NAME" == "schedule" ]]; then
+            LOCAL_DAY="$(TZ=America/New_York date +%u)"
+            LOCAL_HOUR="$(TZ=America/New_York date +%H)"
+            if [[ "$LOCAL_DAY" != "1" ]] || (( 10#$LOCAL_HOUR < 4 || 10#$LOCAL_HOUR > 9 )); then
+              echo "Skipping this retry because it is outside Monday 4:00 a.m. through 9:00 a.m. Eastern."
+              exit 0
+            fi
+          fi
           if [[ "$EVENT_NAME" == "schedule" || "$EVENT_NAME" == "push" || "$OPERATION" == "current-week" ]]; then
             node scripts/regenerate-season-matchups.mjs --current-week
-            echo "description=latest finalized week" >> "$GITHUB_OUTPUT"
+            echo "description=latest completed week" >> "$GITHUB_OUTPUT"
           elif [[ "$OPERATION" == "week" ]]; then
             if [[ ! "$INPUT_YEAR" =~ ^[0-9]{4}$ ]]; then
               echo "Enter a four-digit season year." >&2

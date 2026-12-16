@@ -18,10 +18,13 @@ import {
   getRosterMapWithOwners,
   getWinnersBracket,
   getLosersBracket,
-  safeNum,
 } from '$lib/api/sleeper';
 import { fetchStaticJson, loadSeasonMatchups } from '$lib/api/staticSeasons';
-import { computeParticipantPoints } from './scoring';
+import {
+  computeParticipantPoints,
+  hasAuthoritativeTeamScore,
+  readAuthoritativeTeamScore,
+} from './scoring';
 import { computeStreaks } from './streaks';
 import { compareStandings } from './standingsSort';
 import { getStandingsMovementFromSnapshots } from './standingsMovement';
@@ -62,8 +65,8 @@ function synthesizeWeekFromStatic(week, weekRows) {
           matchup_id: m.matchup_id ?? null,
           // `__final_score` is the authoritative team total. Editing `teamAScore`
           // / `teamBScore` in the JSON flows through everywhere.
-          ...(m.teamAScore != null || m.teamA?.custom_points != null || m.teamA?.points != null || m.teamA?.score != null
-            ? { __final_score: safeNum(m.teamAScore ?? m.teamA?.custom_points ?? m.teamA?.points ?? m.teamA?.score) }
+          ...(readAuthoritativeTeamScore(m.teamAScore, m.teamA?.custom_points, m.teamA?.points, m.teamA?.score) != null
+            ? { __final_score: readAuthoritativeTeamScore(m.teamAScore, m.teamA?.custom_points, m.teamA?.points, m.teamA?.score) }
             : {}),
           // Per-player figures from `starters_points` (the only authoritative
           // source for per-player scoring — `player_points` is intentionally
@@ -81,8 +84,8 @@ function synthesizeWeekFromStatic(week, weekRows) {
           week,
           roster_id: ridB,
           matchup_id: m.matchup_id ?? null,
-          ...(m.teamBScore != null || m.teamB?.custom_points != null || m.teamB?.points != null || m.teamB?.score != null
-            ? { __final_score: safeNum(m.teamBScore ?? m.teamB?.custom_points ?? m.teamB?.points ?? m.teamB?.score) }
+          ...(readAuthoritativeTeamScore(m.teamBScore, m.teamB?.custom_points, m.teamB?.points, m.teamB?.score) != null
+            ? { __final_score: readAuthoritativeTeamScore(m.teamBScore, m.teamB?.custom_points, m.teamB?.points, m.teamB?.score) }
             : {}),
           starters: Array.isArray(m.teamB.starters) ? m.teamB.starters : null,
           starters_points: Array.isArray(m.teamB.starters_points) ? m.teamB.starters_points : null,
@@ -107,7 +110,7 @@ function synthesizeWeekFromStatic(week, weekRows) {
  *     regularStandings: [...],   // sorted by wins then PF
  *     playoffStandings: [...],   // same but only counting playoff weeks
  *     finalStandings: [...],     // 1st → last derived from the brackets
- *     bracketChampionId,         // roster_id of the champion (or null)
+ *     bracketChampionId: resolvedChampionId,         // roster_id of the champion (or null)
  *     bracketComplete,           // true if a real championship game has a winner
  *     championshipGame,          // { week, rosterIds, ... } for Finals MVP
  *     rosterMap,                 // { rosterId: {team_name, owner_name, avatars} }
@@ -154,7 +157,6 @@ export async function computeStandingsForLeague(leagueId) {
     statsByRosterRegular[rk] = {
       wins: 0,
       losses: 0,
-      ties: 0,
       pf: 0,
       pa: 0,
       roster: rosterMap[rk].roster_raw || null,
@@ -164,7 +166,6 @@ export async function computeStandingsForLeague(leagueId) {
     statsByRosterPlayoff[rk] = {
       wins: 0,
       losses: 0,
-      ties: 0,
       pf: 0,
       pa: 0,
       roster: rosterMap[rk].roster_raw || null,
@@ -250,6 +251,9 @@ export async function computeStandingsForLeague(leagueId) {
     for (const key of Object.keys(byMatch)) {
       const entries = byMatch[key];
       if (!entries || entries.length === 0) continue;
+      // A finalized week can still contain a missing matchup total in a
+      // partial snapshot. Do not turn unavailable scores into a fake 0-0 result.
+      if (entries.some((entry) => !hasAuthoritativeTeamScore(entry))) continue;
       // Do not count Toilet Bowl games (including its consolation rounds) as
       // playoff statistics. Keep only complete matchups inside the seeded
       // championship playoff field, including its own consolation matches.
@@ -292,14 +296,14 @@ export async function computeStandingsForLeague(leagueId) {
         const oppAvg = others.length ? others.reduce((s, o) => s + o.points, 0) / others.length : 0;
         paByRoster[part.rosterId] += oppAvg;
         if (part.points > oppAvg + 1e-9) {
-          resultsByRoster[part.rosterId].push('W');
+          resultsByRoster[part.rosterId].push({ week, result: 'W' });
           statsByRoster[part.rosterId].wins += 1;
         } else if (part.points < oppAvg - 1e-9) {
-          resultsByRoster[part.rosterId].push('L');
+          resultsByRoster[part.rosterId].push({ week, result: 'L' });
           statsByRoster[part.rosterId].losses += 1;
         } else {
-          resultsByRoster[part.rosterId].push('T');
-          statsByRoster[part.rosterId].ties += 1;
+          // Equal scores do not add a win or loss, but they reset streaks.
+          resultsByRoster[part.rosterId].push({ week, result: null });
         }
       }
 
@@ -337,7 +341,7 @@ export async function computeStandingsForLeague(leagueId) {
 
   // 8. Bracket-derived final standings + champion stamp.
   const {
-    finalRanking,
+    finalRanking: bracketFinalRanking,
     champion: bracketChampionId,
     bracketComplete,
   } = resolveFinalStandingsFromBrackets(
@@ -346,6 +350,26 @@ export async function computeStandingsForLeague(leagueId) {
     regularStandings,
     playoffTeams
   );
+  let resolvedChampionId = bracketChampionId;
+  if (!resolvedChampionId && leagueSeason && HARDCODED_CHAMPIONS[leagueSeason]) {
+    const historicalOwner = String(HARDCODED_CHAMPIONS[leagueSeason]).toLowerCase();
+    const historicalChampion = Object.entries(rosterMap).find(([, meta]) =>
+      String(meta?.owner_username || '').toLowerCase() === historicalOwner ||
+      String(meta?.owner_name || '').toLowerCase() === historicalOwner
+    );
+    resolvedChampionId = historicalChampion?.[0] ?? null;
+  }
+  const finalRanking = bracketFinalRanking.map((entry) => ({ ...entry }));
+  if (resolvedChampionId && !bracketChampionId) {
+    const championEntry = finalRanking.find((entry) => String(entry.rosterId) === String(resolvedChampionId));
+    const firstEntry = finalRanking.find((entry) => entry.rank === 1);
+    if (championEntry && firstEntry && championEntry !== firstEntry) {
+      const priorRank = championEntry.rank;
+      championEntry.rank = 1;
+      firstEntry.rank = priorRank;
+    }
+  }
+  finalRanking.sort((a, b) => a.rank - b.rank);
 
   const finalStandings = finalRanking.map((entry) => {
     const meta = rosterMap[entry.rosterId] || {};
@@ -359,7 +383,7 @@ export async function computeStandingsForLeague(leagueId) {
       owner_name: meta.owner_name || null,
       owner_username: meta.owner_username || null,
       avatar: meta.team_avatar || meta.owner_avatar || null,
-      isChampion: entry.rank === 1,
+      isChampion: resolvedChampionId != null && String(entry.rosterId) === String(resolvedChampionId),
       isPlayoff: entry.rank <= playoffTeams,
       wins: reg.wins ?? 0,
       losses: reg.losses ?? 0,
@@ -367,7 +391,7 @@ export async function computeStandingsForLeague(leagueId) {
     };
   });
 
-  stampChampion(playoffStandings, bracketComplete, bracketChampionId, leagueSeason, rosterMap);
+  stampChampion(playoffStandings, resolvedChampionId);
 
   // Keep the complete matchup collection available for bracket and schedule
   // display, but expose a postseason-only collection for statistics. This
@@ -394,7 +418,7 @@ export async function computeStandingsForLeague(leagueId) {
     regularStandings,
     playoffStandings,
     finalStandings,
-    bracketChampionId,
+    bracketChampionId: resolvedChampionId,
     bracketComplete,
     championshipGame: getChampionshipGame(winnersBracket, playoffStart),
     rosterMap,
@@ -423,7 +447,6 @@ function ensureRoster(statsByRoster, resultsByRoster, paByRoster, rid) {
   statsByRoster[rid] = statsByRoster[rid] || {
     wins: 0,
     losses: 0,
-    ties: 0,
     pf: 0,
     pa: 0,
     roster: null,
@@ -440,7 +463,7 @@ function buildStandingsTable(stats, results, pa, rosterMap) {
   const out = [];
   const keys = Object.keys(results).length ? Object.keys(results) : Object.keys(rosterMap);
   for (const rid of keys) {
-    stats[rid] = stats[rid] || { wins: 0, losses: 0, ties: 0, pf: 0, pa: 0, roster: null };
+    stats[rid] = stats[rid] || { wins: 0, losses: 0, pf: 0, pa: 0, roster: null };
     const meta = rosterMap[rid] || {};
     const streaks = computeStreaks(results[rid] || []);
     out.push({
@@ -451,7 +474,6 @@ function buildStandingsTable(stats, results, pa, rosterMap) {
       avatar: meta.team_avatar || meta.owner_avatar || null,
       wins: stats[rid].wins || 0,
       losses: stats[rid].losses || 0,
-      ties: stats[rid].ties || 0,
       pf: Math.round((stats[rid].pf || 0) * 100) / 100,
       pa: Math.round((pa[rid] || 0) * 100) / 100,
       champion: false,
@@ -468,32 +490,14 @@ function buildStandingsTable(stats, results, pa, rosterMap) {
  * bracket champion first; falls back to the hardcoded list for seasons
  * whose brackets endpoint comes back empty.
  */
-function stampChampion(
-  playoffStandings,
-  bracketComplete,
-  bracketChampionId,
-  leagueSeason,
-  rosterMap
-) {
-  if (bracketComplete && bracketChampionId) {
+function stampChampion(playoffStandings, championId) {
+  if (championId) {
     for (const r of playoffStandings) {
-      if (String(r.rosterId) === String(bracketChampionId)) {
+      if (String(r.rosterId) === String(championId)) {
         r.champion = true;
         break;
       }
     }
     return;
-  }
-  if (!leagueSeason || !HARDCODED_CHAMPIONS[leagueSeason]) return;
-  const championOwner = String(HARDCODED_CHAMPIONS[leagueSeason]).toLowerCase();
-  for (const r of playoffStandings) {
-    const meta = rosterMap[r.rosterId] || {};
-    if (
-      String(meta.owner_username || '').toLowerCase() === championOwner ||
-      String(meta.owner_name || '').toLowerCase() === championOwner
-    ) {
-      r.champion = true;
-      break;
-    }
   }
 }
