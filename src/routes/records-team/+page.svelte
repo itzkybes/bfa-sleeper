@@ -105,7 +105,7 @@
         if (!result) continue;
         const rmap = result.rosterMap || {};
         // record championship → owner mapping (only for completed brackets)
-        if (result.bracketComplete && result.bracketChampionId) {
+        if (result.bracketChampionId) {
           const cmeta = rmap[result.bracketChampionId];
           const ck = stableKey(cmeta);
           if (ck) championCounts[ck] = (championCounts[ck] || 0) + 1;

@@ -507,7 +507,7 @@
             <div class="m-divider"><span class="vs">VS</span></div>
 
             <div class="m-team right" class:winner={row.teamB?.points > row.teamA?.points}>
-              <div class="m-score" class:win={row.teamB?.points > row.teamA?.points} class:tie={row.teamA?.points === row.teamB?.points}>
+              <div class="m-score" class:win={row.teamB?.points > row.teamA?.points}>
                 <span class="num">{fmt2(row.teamB?.points)}</span>
               </div>
               <div class="m-meta right">
