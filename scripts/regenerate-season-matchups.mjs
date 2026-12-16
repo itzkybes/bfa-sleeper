@@ -142,16 +142,16 @@ export function buildWeekRows(raw, {
 }
 
 /**
- * Return the newest completed week.
- * If Sleeper is currently on week N, week N-1 has finished and can be refreshed.
+ * Return the newest week Sleeper explicitly marks as scored.
+ * current_leg identifies the active week, not whether the prior week is final.
  */
 export function getLatestFinalizedWeek(season, format) {
   if (!season || !format) return 0;
   if (season.status === 'complete') return format.playoffEnd;
 
-  const currentLeg = Number(season.current_leg);
-  if (!Number.isInteger(currentLeg) || currentLeg < 2) return 0;
-  return Math.max(0, Math.min(currentLeg - 1, format.playoffEnd));
+  const lastScoredLeg = Number(season.last_scored_leg);
+  if (!Number.isInteger(lastScoredLeg) || lastScoredLeg < 1) return 0;
+  return Math.min(lastScoredLeg, format.playoffEnd);
 }
 
 async function get(url) {
@@ -230,6 +230,7 @@ async function walkSeasons(anchorLeagueId, maxSteps = 50) {
       name: lg.name || null,
       status: lg.status || null,
       current_leg: Number(lg.settings?.leg) || null,
+      last_scored_leg: Number(lg.settings?.last_scored_leg) || null,
       playoff_week_start:
         lg.settings && lg.settings.playoff_week_start
           ? Number(lg.settings.playoff_week_start)
@@ -269,6 +270,7 @@ async function walkSeasons(anchorLeagueId, maxSteps = 50) {
         name: discovered.name || null,
         status: discovered.status || null,
         current_leg: Number(discovered.settings?.leg) || null,
+        last_scored_leg: Number(discovered.settings?.last_scored_leg) || null,
         playoff_week_start: Number(discovered.settings?.playoff_week_start) || null,
         playoff_teams: Number(discovered.settings?.playoff_teams) || null,
       });
@@ -358,7 +360,7 @@ async function syncCompletedWeek(season, week) {
   if (week > finalizedThroughWeek) {
     throw new Error(
       `Week ${week} is not ready for refresh in season ${season.season}; ` +
-      `Sleeper currently reports completed weeks through week ${finalizedThroughWeek}.`
+      `Sleeper's last_scored_leg setting currently reports completed weeks through week ${finalizedThroughWeek}.`
     );
   }
 
@@ -419,7 +421,7 @@ async function syncCurrentCompletedWeek(season) {
 
   const week = getLatestFinalizedWeek(season, format);
   if (week < 1) {
-    console.log(`No completed week is available yet (Sleeper current leg: ${season.current_leg ?? 'unknown'}).`);
+    console.log(`No finalized week is available yet (Sleeper last scored leg: ${season.last_scored_leg ?? 'unknown'}).`);
     return;
   }
   console.log(`  Refreshing the latest completed week: ${week}.`);
