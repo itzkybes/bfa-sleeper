@@ -1,6 +1,8 @@
 // Pure matchup adapters. Saved year JSON supplies all scores and
 // per-player starter data; live Sleeper fallback is display context only.
 
+import { readAuthoritativeTeamScore } from './scoring.js';
+
 export function buildTeamFromLive(rid, rosterMap = {}, _entry = null) {
   const meta = rosterMap[String(rid)] || {};
   return {
@@ -13,8 +15,6 @@ export function buildTeamFromLive(rid, rosterMap = {}, _entry = null) {
     starters_points: null,
   };
 }
-
-import { readAuthoritativeTeamScore } from './scoring.js';
 
 export function buildTeamFromStatic(team, score, rosterMap = {}) {
   const rid = String(team.rosterId ?? team.roster_id ?? '');
