@@ -23,7 +23,7 @@ function validCompletedMatch(match) {
   if (!winner || !loser || winner === loser) return false;
 
   const participants = [asRosterId(match.t1), asRosterId(match.t2)].filter(Boolean);
-  return participants.length !== 2 || (participants.includes(winner) && participants.includes(loser));
+  return participants.length === 2 && participants.includes(winner) && participants.includes(loser);
 }
 
 function getFinalRound(matches) {
@@ -39,7 +39,7 @@ function getChampionshipMatch(winnersBracket) {
 
   // BFA playoffs always run three rounds. A p=1 game in round one or two is
   // a quarterfinal or semifinal, not the championship.
-  if (finalRound < FINAL_PLAYOFF_ROUND) return null;
+  if (finalRound !== FINAL_PLAYOFF_ROUND) return null;
 
   return matches.find((match) =>
     Number(match?.r) === finalRound &&
@@ -97,7 +97,7 @@ function assignPlacementPair(assignments, usedRanks, usedRosters, match, winnerR
 function assignWinnersBracketPlacements(winnersBracket, context) {
   const matches = Array.isArray(winnersBracket) ? winnersBracket : [];
   const finalRound = getFinalRound(matches);
-  if (finalRound < FINAL_PLAYOFF_ROUND) return;
+  if (finalRound !== FINAL_PLAYOFF_ROUND) return;
 
   const finalMatches = matches.filter((match) => Number(match?.r) === finalRound);
   for (const match of finalMatches) {
@@ -118,7 +118,12 @@ function assignWinnersBracketPlacements(winnersBracket, context) {
 function assignSixTeamToiletBowlPlacements(losersBracket, context) {
   const matches = Array.isArray(losersBracket) ? losersBracket : [];
   const finalRound = getFinalRound(matches);
-  if (!finalRound) return;
+  if (finalRound !== FINAL_PLAYOFF_ROUND) return;
+  const finalRoundMatches = matches.filter((match) => Number(match?.r) === finalRound);
+  const usesOrdinalFinalLabels = finalRoundMatches.some((match) => {
+    const value = Number(match?.p);
+    return Number.isInteger(value) && value > 0 && value % 2 === 0;
+  });
 
   for (const match of matches) {
     const round = Number(match?.r);
@@ -129,7 +134,7 @@ function assignSixTeamToiletBowlPlacements(losersBracket, context) {
     // in that round are the Toilet Bowl semifinals.
     if (round === finalRound - 1 && place > 1) {
       winnerRank = 9;
-    } else if (round === finalRound && place === 3) {
+    } else if (round === finalRound && (place === 3 || (usesOrdinalFinalLabels && place === 2))) {
       // The semifinal winners play for 11th/12th.
       winnerRank = 11;
     } else if (round === finalRound && place === 1) {
@@ -154,7 +159,7 @@ function assignSixTeamToiletBowlPlacements(losersBracket, context) {
 function assignEightTeamToiletBowlPlacements(losersBracket, context) {
   const matches = Array.isArray(losersBracket) ? losersBracket : [];
   const finalRound = getFinalRound(matches);
-  if (finalRound < FINAL_PLAYOFF_ROUND) return;
+  if (finalRound !== FINAL_PLAYOFF_ROUND) return;
 
   const finalMatches = matches.filter((match) => Number(match?.r) === finalRound);
   const usesOrdinalLabels = finalMatches.some((match) => {
