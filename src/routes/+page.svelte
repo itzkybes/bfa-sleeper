@@ -1,4 +1,4 @@
-<!-- src/routes/+page.svelte - Home: hero + Rando Player spotlight + Recent Transactions -->
+<!-- src/routes/+page.svelte - Home: weekly recap, playoff picture, league activity, and BFA history -->
 <script>
   import { onMount } from 'svelte';
   import {
@@ -7,6 +7,14 @@
     pickActiveLeague, getRecentTransactions,
     getPlayersNba, getRosterMapWithOwners, playerHeadshot
   } from '$lib/api';
+  import { computeStandingsForLeague, computeMatchupsForLeagueWeek } from '$lib/compute';
+  import {
+    getLatestFullyScoredWeek,
+    buildWeeklySpotlight,
+    buildTeamWeekScores,
+    buildRecordWatch,
+    buildSameWeekHistory
+  } from '$lib/compute/homepageInsights';
   import SkeletonLoader from '$lib/components/SkeletonLoader.svelte';
   import SectionHeader from '$lib/components/SectionHeader.svelte';
   import ErrorBoundary from '$lib/components/ErrorBoundary.svelte';
@@ -24,6 +32,25 @@
   let playersMap = {};
   let rosterMap = {};
   let rawRecentTransactions = [];
+  let seasonChain = [];
+  let insightsLoading = true;
+  let insightsError = null;
+  let previousWeek = null;
+  let previousMatchups = [];
+  let playoffPicture = null;
+  let weeklySpotlight = null;
+  let recordWatch = null;
+  let historyRows = [];
+
+  $: playoffField = playoffPicture
+    ? playoffPicture.rows.slice(0, playoffPicture.playoffTeams)
+    : [];
+  $: toiletBowlField = playoffPicture
+    ? playoffPicture.rows.slice(
+        playoffPicture.playoffTeams,
+        playoffPicture.playoffTeams + playoffPicture.toiletBowlTeams
+      )
+    : [];
   $: activityCounts = {
     all: Math.min(recentTransactions.length, ALL_ACTIVITY_LIMIT),
     trade: recentTransactions.filter((transaction) => transaction.type === 'trade').length,
@@ -135,15 +162,23 @@
     loading = true;
     error = null;
     try {
-      // Resolve which league_id is "live" - newest in_season league preferred,
-      // else newest complete league, else newest overall.
-      if (!leagueOverride) {
-        try {
-          const { seasons } = await getSeasonsChain(BASE_LEAGUE_ID);
-          const active = pickActiveLeague(seasons);
+      // Keep the full season chain for the historical sections. An explicit
+      // URL or environment override still wins over automatic season selection.
+      try {
+        const { seasons } = await getSeasonsChain(BASE_LEAGUE_ID);
+        seasonChain = Array.isArray(seasons) ? seasons : [];
+        if (!leagueOverride) {
+          const active = pickActiveLeague(seasonChain);
           if (active?.league_id) leagueId = String(active.league_id);
           if (active?.season) seasonLabel = String(active.season);
-        } catch (_) { /* keep fallback leagueId */ }
+        } else {
+          const selected = seasonChain.find(
+            (season) => String(season.league_id) === String(leagueId)
+          );
+          if (selected?.season) seasonLabel = String(selected.season);
+        }
+      } catch (_) {
+        // Keep the configured league ID and use whatever data it can provide.
       }
 
       const [_rosters, _users] = await Promise.all([
@@ -158,6 +193,7 @@
       // It is shared with transaction enrichment and persisted by the cache.
       loadPlayersMap().catch((e) => console.warn('[Home] player directory failed', e));
       loadRecentTransactions().catch((e) => console.warn('[Home] transactions failed', e));
+      loadHomepageInsights().catch((e) => console.warn('[Home] homepage insights failed', e));
     } catch (err) {
       error = err;
       console.error('[Home] load error:', err);
@@ -195,6 +231,82 @@
     } finally {
       transactionsLoading = false;
     }
+  }
+
+  async function loadHomepageInsights() {
+    insightsLoading = true;
+    insightsError = null;
+    try {
+      const seasonsToLoad = seasonChain.length
+        ? seasonChain
+        : [{ league_id: leagueId, season: seasonLabel }];
+      const seasonResults = await Promise.all(
+        seasonsToLoad.map((season) =>
+          computeStandingsForLeague(season.league_id).catch((err) => {
+            console.warn('[Home] season insight unavailable:', season.season, err);
+            return null;
+          })
+        )
+      );
+      const availableResults = seasonResults.filter(Boolean);
+      const activeStandings =
+        availableResults.find((result) => String(result.leagueId) === String(leagueId)) ||
+        availableResults[availableResults.length - 1] ||
+        null;
+
+      if (!activeStandings) {
+        throw new Error('Season standings are not available yet.');
+      }
+
+      previousWeek = getLatestFullyScoredWeek(activeStandings);
+      previousMatchups = [];
+      weeklySpotlight = null;
+      if (previousWeek != null) {
+        const recap = await computeMatchupsForLeagueWeek(
+          leagueId,
+          previousWeek,
+          activeStandings.rosterMap || {}
+        );
+        previousMatchups = recap.matchupsRows || [];
+        weeklySpotlight = buildWeeklySpotlight(previousMatchups);
+      }
+
+      const completedThroughWeek = Number(activeStandings.completedThroughWeek) || 0;
+      const regularSeasonWeeks = Number(activeStandings.regularSeasonWeeks) || 0;
+      playoffPicture = {
+        rows: activeStandings.regularStandings || [],
+        playoffTeams: Number(activeStandings.playoffTeams) || 8,
+        toiletBowlTeams: Number(activeStandings.toiletBowlTeams) || 6,
+        completedThroughWeek,
+        regularSeasonWeeks,
+        season: activeStandings.season,
+        locked: regularSeasonWeeks > 0 && completedThroughWeek >= regularSeasonWeeks
+      };
+
+      const teamWeekScores = buildTeamWeekScores(availableResults);
+      recordWatch = buildRecordWatch(teamWeekScores, activeStandings.season);
+      historyRows = buildSameWeekHistory(
+        teamWeekScores,
+        previousWeek,
+        activeStandings.season
+      );
+    } catch (err) {
+      insightsError = err;
+      console.error('[Home] insight load error:', err);
+    } finally {
+      insightsLoading = false;
+    }
+  }
+
+  function formatScore(value) {
+    if (value == null || value === '') return '—';
+    const number = Number(value);
+    return Number.isFinite(number) ? number.toFixed(2) : '—';
+  }
+
+  function teamInitials(name) {
+    const parts = String(name || 'BFA').trim().split(/\\s+/).filter(Boolean);
+    return parts.slice(0, 2).map((part) => part[0]).join('').toUpperCase() || 'BFA';
   }
 
   function enrichTransaction(transaction, rmap, pmap) {
@@ -362,12 +474,140 @@
   </div>
 </section>
 
+<section class="wrap home-overview-grid" aria-label="Weekly league overview" data-testid="home-weekly-overview">
+  <section class="home-panel previous-matchups-panel" aria-labelledby="previous-matchups-heading" data-testid="previous-week-matchups">
+    <div class="home-panel-head">
+      <div>
+        <span class="home-eyebrow">Previous Week</span>
+        <h2 id="previous-matchups-heading">{previousWeek != null ? `Week ${previousWeek} Matchups` : 'Previous Week Matchups'}</h2>
+        <p>Final scores from the most recently completed week.</p>
+      </div>
+      {#if previousWeek != null}
+        <a class="home-panel-link" href={`/matchups?season=${encodeURIComponent(seasonLabel)}&week=${previousWeek}`}>Full recap <span aria-hidden="true">→</span></a>
+      {/if}
+    </div>
+
+    {#if insightsLoading}
+      <SkeletonLoader variant="row" count={4} />
+    {:else if insightsError}
+      <div class="home-empty">Weekly results are unavailable right now.</div>
+    {:else if previousMatchups.length}
+      <div class="previous-matchup-grid">
+        {#each previousMatchups as matchup, index (matchup.matchup_id ?? index)}
+          <article class="previous-matchup-card">
+            <div class="previous-matchup-card-head">
+              <span>Matchup {index + 1}</span>
+              <span class="final-tag">Final</span>
+            </div>
+            <div class="previous-matchup-team" class:winner={Number(matchup.teamA?.points) > Number(matchup.teamB?.points)}>
+              {#if matchup.teamA?.avatar}
+                <img src={matchup.teamA.avatar} alt="" loading="lazy" />
+              {:else}
+                <span class="home-team-mark">{teamInitials(matchup.teamA?.name)}</span>
+              {/if}
+              <span class="previous-team-name">{matchup.teamA?.name || 'Team A'}</span>
+              <strong class="previous-team-score">{formatScore(matchup.teamA?.points)}</strong>
+            </div>
+            {#if matchup.teamB?.name === 'BYE'}
+              <div class="previous-matchup-team bye-team">
+                <span class="home-team-mark">BYE</span>
+                <span class="previous-team-name">Bye week</span>
+                <strong class="previous-team-score">—</strong>
+              </div>
+            {:else}
+              <div class="previous-matchup-team" class:winner={Number(matchup.teamB?.points) > Number(matchup.teamA?.points)}>
+                {#if matchup.teamB?.avatar}
+                  <img src={matchup.teamB.avatar} alt="" loading="lazy" />
+                {:else}
+                  <span class="home-team-mark">{teamInitials(matchup.teamB?.name)}</span>
+                {/if}
+                <span class="previous-team-name">{matchup.teamB?.name || 'Team B'}</span>
+                <strong class="previous-team-score">{formatScore(matchup.teamB?.points)}</strong>
+              </div>
+            {/if}
+          </article>
+        {/each}
+      </div>
+    {:else}
+      <div class="home-empty">The most recent completed week does not have a full set of saved scores yet.</div>
+    {/if}
+  </section>
+
+  <section class="home-panel playoff-picture-panel" aria-labelledby="playoff-picture-heading" data-testid="home-playoff-picture">
+    <div class="home-panel-head">
+      <div>
+        <span class="home-eyebrow">Season Race</span>
+        <h2 id="playoff-picture-heading">Playoff Picture</h2>
+        <p>
+          {#if playoffPicture?.locked}
+            Final regular-season seeds
+          {:else if playoffPicture}
+            Projected seeds · Through Week {playoffPicture.completedThroughWeek}
+          {:else}
+            Current playoff race
+          {/if}
+        </p>
+      </div>
+      <a class="home-panel-link" href="/standings">Standings <span aria-hidden="true">→</span></a>
+    </div>
+
+    {#if insightsLoading}
+      <SkeletonLoader variant="row" count={5} />
+    {:else if insightsError || !playoffPicture}
+      <div class="home-empty">The playoff picture is unavailable right now.</div>
+    {:else}
+      <div class="picture-group">
+        <div class="picture-group-head">
+          <strong>Playoff Field</strong>
+          <span>Top {playoffPicture.playoffTeams}</span>
+        </div>
+        {#each playoffField as team, index (team.rosterId)}
+          <div class="seed-row">
+            <span class="seed-number">{index + 1}</span>
+            {#if team.avatar}
+              <img src={team.avatar} alt="" loading="lazy" />
+            {:else}
+              <span class="home-team-mark compact">{teamInitials(team.team_name)}</span>
+            {/if}
+            <div class="seed-team">
+              <strong>{team.team_name}</strong>
+              <small>{team.wins}-{team.losses}</small>
+            </div>
+            <span class="seed-points">{formatScore(team.pf)} PF</span>
+          </div>
+        {/each}
+      </div>
+      <div class="picture-group toilet-group">
+        <div class="picture-group-head">
+          <strong>Toilet Bowl</strong>
+          <span>Next {playoffPicture.toiletBowlTeams}</span>
+        </div>
+        {#each toiletBowlField as team, index (team.rosterId)}
+          <div class="seed-row toilet-seed-row">
+            <span class="seed-number">{playoffPicture.playoffTeams + index + 1}</span>
+            {#if team.avatar}
+              <img src={team.avatar} alt="" loading="lazy" />
+            {:else}
+              <span class="home-team-mark compact">{teamInitials(team.team_name)}</span>
+            {/if}
+            <div class="seed-team">
+              <strong>{team.team_name}</strong>
+              <small>{team.wins}-{team.losses}</small>
+            </div>
+            <span class="seed-points">{formatScore(team.pf)} PF</span>
+          </div>
+        {/each}
+      </div>
+    {/if}
+  </section>
+</section>
+
 <!-- Recent completed league activity across trades, waivers, and free-agent moves. -->
 <section class="wrap activity-section" aria-labelledby="activity-h" data-testid="recent-transactions">
   <SectionHeader
     eyebrow="League Activity"
-    title="Recent Transactions"
-    description="Here are the latest moves around the league."
+    title="League Activity"
+    description="Trades, waiver claims, and free-agent moves from around the league."
     titleId="activity-h"
     meta={!transactionsLoading && visibleTransactions.length ? `${visibleTransactions.length} latest moves` : ''}
   />
@@ -459,7 +699,434 @@
     </div>
   {/if}
 </section>
+
+<section class="wrap home-insights-grid" aria-label="Weekly spotlight and record watch" data-testid="home-insights">
+  <section class="home-panel weekly-spotlight-panel" aria-labelledby="weekly-spotlight-heading" data-testid="previous-week-spotlight">
+    <div class="home-panel-head">
+      <div>
+        <span class="home-eyebrow">Week {previousWeek ?? '—'} Recap</span>
+        <h2 id="weekly-spotlight-heading">Previous Weekly Spotlight</h2>
+        <p>The standout player, team, and matchup from last week.</p>
+      </div>
+    </div>
+
+    {#if insightsLoading}
+      <SkeletonLoader variant="row" count={3} />
+    {:else if weeklySpotlight?.topPlayer || weeklySpotlight?.topTeam}
+      {#if weeklySpotlight.topPlayer}
+        <div class="spotlight-player">
+          <img
+            src={getHeadshot(weeklySpotlight.topPlayer.playerId)}
+            alt={getPlayerName(playersMap[weeklySpotlight.topPlayer.playerId], weeklySpotlight.topPlayer.playerId)}
+            on:error={(e) => (e.currentTarget.style.visibility = 'hidden')}
+            loading="lazy"
+          />
+          <div class="spotlight-player-info">
+            <span class="spotlight-kicker">Player of the Week</span>
+            <strong>{getPlayerName(playersMap[weeklySpotlight.topPlayer.playerId], weeklySpotlight.topPlayer.playerId)}</strong>
+            <small>{weeklySpotlight.topPlayer.teamName}{weeklySpotlight.topPlayer.ownerName ? ` · ${weeklySpotlight.topPlayer.ownerName}` : ''}</small>
+          </div>
+          <div class="spotlight-player-points">
+            <strong>{formatScore(weeklySpotlight.topPlayer.points)}</strong>
+            <small>PTS</small>
+          </div>
+        </div>
+      {:else}
+        <div class="home-empty">Selected starter scores are not available for this week.</div>
+      {/if}
+
+      {#if weeklySpotlight.topTeam}
+        <div class="spotlight-feature-row">
+          <span class="spotlight-kicker">Top Team Score</span>
+          <strong>{weeklySpotlight.topTeam.name}</strong>
+          <span>{formatScore(weeklySpotlight.topTeam.points)} points</span>
+        </div>
+      {/if}
+      <div class="spotlight-stats">
+        {#if weeklySpotlight.biggestWin}
+          <div class="spotlight-stat">
+            <span>Biggest Win</span>
+            <strong>{formatScore(weeklySpotlight.biggestWin.margin)} pts</strong>
+            <small>{weeklySpotlight.biggestWin.winner.name}</small>
+          </div>
+        {/if}
+        {#if weeklySpotlight.closestMatchup}
+          <div class="spotlight-stat">
+            <span>Closest Matchup</span>
+            <strong>{formatScore(weeklySpotlight.closestMatchup.margin)} pts</strong>
+            <small>{weeklySpotlight.closestMatchup.winner.name} over {weeklySpotlight.closestMatchup.loser.name}</small>
+          </div>
+        {/if}
+      </div>
+    {:else if insightsError}
+      <div class="home-empty">The weekly spotlight is unavailable right now.</div>
+    {:else}
+      <div class="home-empty">No completed-week spotlight is available yet.</div>
+    {/if}
+  </section>
+
+  <section class="home-panel record-watch-panel" aria-labelledby="record-watch-heading" data-testid="home-record-watch">
+    <div class="home-panel-head">
+      <div>
+        <span class="home-eyebrow">BFA Records</span>
+        <h2 id="record-watch-heading">Record Watch</h2>
+        <p>How this season's best team score compares with the all-time mark.</p>
+      </div>
+      <a class="home-panel-link" href="/records-team">Team Records <span aria-hidden="true">→</span></a>
+    </div>
+
+    {#if insightsLoading}
+      <SkeletonLoader variant="row" count={3} />
+    {:else if recordWatch?.allTimeBest}
+      <div class="record-watch-highlight">
+        <span class="spotlight-kicker">All-Time Team Score Record</span>
+        <strong class="record-watch-points">{formatScore(recordWatch.allTimeBest.points)}</strong>
+        <div class="record-watch-record">
+          {#if recordWatch.allTimeBest.avatar}
+            <img src={recordWatch.allTimeBest.avatar} alt="" loading="lazy" />
+          {:else}
+            <span class="home-team-mark">{teamInitials(recordWatch.allTimeBest.teamName)}</span>
+          {/if}
+          <div>
+            <strong>{recordWatch.allTimeBest.teamName}</strong>
+            <small>{recordWatch.allTimeBest.season} · Week {recordWatch.allTimeBest.week} · {recordWatch.allTimeBest.phase}</small>
+          </div>
+        </div>
+      </div>
+      {#if recordWatch.currentSeasonBest}
+        <div class="record-chase">
+          <div class="record-chase-heading">
+            <span>Current Season Best</span>
+            <strong>{formatScore(recordWatch.currentSeasonBest.points)} pts</strong>
+          </div>
+          <div class="record-progress" aria-label="Current season best compared with the all-time record">
+            <span style={`width: ${Math.min(100, (recordWatch.currentSeasonBest.points / recordWatch.allTimeBest.points) * 100)}%`}></span>
+          </div>
+          <small>
+            {#if recordWatch.pointsToRecord === 0}
+              The current season has matched the BFA record.
+            {:else}
+              {formatScore(recordWatch.pointsToRecord)} points away from the BFA record.
+            {/if}
+          </small>
+        </div>
+      {:else}
+        <div class="home-empty compact-empty">No complete team-score week is available for this season yet.</div>
+      {/if}
+    {:else if insightsError}
+      <div class="home-empty">BFA scoring records are unavailable right now.</div>
+    {:else}
+      <div class="home-empty">No completed scoring records are available yet.</div>
+    {/if}
+  </section>
+</section>
+
+<section class="wrap home-history-section" aria-labelledby="bfa-history-heading" data-testid="home-bfa-history">
+  <div class="home-panel">
+    <div class="home-panel-head">
+      <div>
+        <span class="home-eyebrow">BFA Almanac · {new Date().toLocaleDateString(undefined, { month: 'long', day: 'numeric' })}</span>
+        <h2 id="bfa-history-heading">This Week in BFA History</h2>
+        <p>How the same fantasy week played out in earlier BFA seasons.</p>
+      </div>
+    </div>
+
+    {#if insightsLoading}
+      <SkeletonLoader variant="row" count={3} />
+    {:else if historyRows.length}
+      <div class="history-grid">
+        {#each historyRows as row (row.key)}
+          <article class="history-card">
+            <span class="history-season">{row.season} Season</span>
+            <div class="history-team">
+              {#if row.avatar}
+                <img src={row.avatar} alt="" loading="lazy" />
+              {:else}
+                <span class="home-team-mark compact">{teamInitials(row.teamName)}</span>
+              {/if}
+              <strong>{row.teamName}</strong>
+            </div>
+            <div class="history-score">{formatScore(row.points)} <small>PTS</small></div>
+            <span class="history-detail">Week {row.week} · {row.phase}</span>
+          </article>
+        {/each}
+      </div>
+    {:else if insightsError}
+      <div class="home-empty">Historical results are unavailable right now.</div>
+    {:else}
+      <div class="home-empty">There are no saved results for this fantasy week in earlier seasons yet.</div>
+    {/if}
+    <p class="history-note">BFA season archives store results by fantasy week rather than calendar date, so these comparisons use the same week from previous seasons instead of assigning an unverified date to an old matchup.</p>
+  </div>
+</section>
+
 <style>
+  .home-overview-grid,
+  .home-insights-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(330px, 0.8fr);
+    gap: 1.15rem;
+    margin-top: 2rem;
+    margin-bottom: 2rem;
+    align-items: start;
+  }
+  .home-panel {
+    min-width: 0;
+    padding: 1.25rem;
+    background: var(--surface-1);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--r-sm);
+  }
+  .home-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.1rem;
+  }
+  .home-eyebrow {
+    display: inline-block;
+    color: var(--accent);
+    font-size: 0.67rem;
+    font-weight: 850;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 0.35rem;
+  }
+  .home-panel-head h2 {
+    margin: 0;
+    color: var(--text-primary);
+    font-family: var(--font-display);
+    font-size: clamp(1.45rem, 2.7vw, 2rem);
+    line-height: 1;
+    letter-spacing: 0.025em;
+    text-transform: uppercase;
+  }
+  .home-panel-head p {
+    margin: 0.4rem 0 0;
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+    line-height: 1.45;
+  }
+  .home-panel-link {
+    flex: 0 0 auto;
+    color: var(--accent);
+    font-size: 0.76rem;
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+    padding-top: 0.3rem;
+  }
+  .home-panel-link:hover { text-decoration: underline; }
+  .home-empty {
+    padding: 1.4rem 1rem;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--r-sm);
+    color: var(--text-secondary);
+    text-align: center;
+    font-size: 0.84rem;
+    line-height: 1.5;
+  }
+  .previous-matchup-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem;
+  }
+  .previous-matchup-card {
+    min-width: 0;
+    padding: 0.78rem 0.85rem;
+    background: var(--surface-2);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--r-sm);
+  }
+  .previous-matchup-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.52rem;
+    color: var(--text-tertiary);
+    font-size: 0.63rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .final-tag { color: var(--success, #22c55e); letter-spacing: 0.08em; }
+  .previous-matchup-team {
+    display: grid;
+    grid-template-columns: 31px minmax(0, 1fr) auto;
+    gap: 0.55rem;
+    align-items: center;
+    min-width: 0;
+    padding: 0.34rem 0;
+    color: var(--text-secondary);
+  }
+  .previous-matchup-team + .previous-matchup-team { border-top: 1px solid var(--border-subtle); }
+  .previous-matchup-team img,
+  .home-team-mark {
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    object-fit: cover;
+    border-radius: 50%;
+    background: var(--surface-1);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    font-size: 0.62rem;
+    font-weight: 850;
+  }
+  .previous-team-name {
+    min-width: 0;
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--text-secondary);
+    overflow-wrap: anywhere;
+  }
+  .previous-team-score {
+    color: var(--text-primary);
+    font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .previous-matchup-team.winner .previous-team-name,
+  .previous-matchup-team.winner .previous-team-score { color: var(--text-primary); }
+  .previous-matchup-team.winner .previous-team-score { color: var(--accent); }
+  .bye-team { opacity: 0.65; }
+  .picture-group + .picture-group {
+    margin-top: 0.85rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--border-subtle);
+  }
+  .picture-group-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    padding-bottom: 0.42rem;
+    color: var(--text-primary);
+    font-size: 0.72rem;
+  }
+  .picture-group-head span { color: var(--text-tertiary); font-size: 0.66rem; font-weight: 700; }
+  .seed-row {
+    display: grid;
+    grid-template-columns: 22px 27px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.48rem;
+    padding: 0.29rem 0;
+    min-width: 0;
+  }
+  .seed-number {
+    color: var(--text-tertiary);
+    font-size: 0.69rem;
+    font-weight: 850;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+  .seed-row img,
+  .home-team-mark.compact {
+    width: 25px;
+    height: 25px;
+    display: grid;
+    place-items: center;
+    object-fit: cover;
+    border-radius: 50%;
+    background: var(--surface-2);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    font-size: 0.52rem;
+    font-weight: 850;
+  }
+  .seed-team { min-width: 0; display: flex; flex-direction: column; gap: 0.05rem; }
+  .seed-team strong { color: var(--text-primary); font-size: 0.72rem; line-height: 1.15; overflow-wrap: anywhere; }
+  .seed-team small { color: var(--text-tertiary); font-size: 0.62rem; }
+  .seed-points { color: var(--text-tertiary); font-size: 0.65rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .home-insights-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .spotlight-player {
+    display: grid;
+    grid-template-columns: 70px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.9rem;
+    background: var(--surface-2);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--r-sm);
+  }
+  .spotlight-player > img { width: 70px; height: 70px; border-radius: var(--r-sm); object-fit: cover; background: var(--surface-1); }
+  .spotlight-player-info { min-width: 0; display: flex; flex-direction: column; gap: 0.22rem; }
+  .spotlight-kicker { color: var(--accent); font-size: 0.62rem; font-weight: 850; letter-spacing: 0.12em; text-transform: uppercase; }
+  .spotlight-player-info strong {
+    color: var(--text-primary);
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    line-height: 1.05;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+  .spotlight-player-info small,
+  .spotlight-player-points small { color: var(--text-tertiary); font-size: 0.68rem; }
+  .spotlight-player-points { text-align: right; }
+  .spotlight-player-points strong { display: block; color: var(--text-primary); font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+  .spotlight-feature-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.65rem;
+    padding: 0.85rem 0.15rem 0.65rem;
+    border-bottom: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    font-size: 0.78rem;
+  }
+  .spotlight-feature-row .spotlight-kicker { flex-basis: 100%; }
+  .spotlight-feature-row > span:last-child { margin-left: auto; color: var(--accent); font-weight: 800; font-variant-numeric: tabular-nums; }
+  .spotlight-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; margin-top: 0.7rem; }
+  .spotlight-stat {
+    min-width: 0;
+    padding: 0.75rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--r-sm);
+    background: var(--surface-2);
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  .spotlight-stat span { color: var(--text-tertiary); font-size: 0.62rem; font-weight: 850; letter-spacing: 0.09em; text-transform: uppercase; }
+  .spotlight-stat strong { color: var(--text-primary); font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+  .spotlight-stat small { color: var(--text-secondary); font-size: 0.67rem; overflow-wrap: anywhere; }
+  .record-watch-highlight { padding: 0.95rem; border: 1px solid var(--border-subtle); border-radius: var(--r-sm); background: var(--surface-2); }
+  .record-watch-points {
+    display: block;
+    margin: 0.15rem 0 0.55rem;
+    color: var(--text-primary);
+    font-family: var(--font-display);
+    font-size: clamp(2.4rem, 5vw, 3.35rem);
+    line-height: 0.95;
+    font-variant-numeric: tabular-nums;
+  }
+  .record-watch-record { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
+  .record-watch-record img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; }
+  .record-watch-record > div { min-width: 0; display: flex; flex-direction: column; gap: 0.12rem; }
+  .record-watch-record strong { color: var(--text-primary); font-size: 0.78rem; overflow-wrap: anywhere; }
+  .record-watch-record small { color: var(--text-tertiary); font-size: 0.65rem; }
+  .record-chase { padding: 0.95rem 0.15rem 0; }
+  .record-chase-heading { display: flex; justify-content: space-between; gap: 0.65rem; align-items: center; color: var(--text-secondary); font-size: 0.7rem; }
+  .record-chase-heading strong { color: var(--text-primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .record-progress { height: 8px; margin: 0.55rem 0 0.42rem; border-radius: 999px; overflow: hidden; background: var(--surface-2); }
+  .record-progress span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+  .record-chase > small { color: var(--text-tertiary); font-size: 0.67rem; }
+  .compact-empty { margin-top: 0.85rem; padding: 0.8rem; }
+  .home-history-section { margin: 0 auto 3.5rem; }
+  .history-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; }
+  .history-card { min-width: 0; padding: 0.85rem; border: 1px solid var(--border-subtle); background: var(--surface-2); border-radius: var(--r-sm); }
+  .history-season { color: var(--accent); font-size: 0.63rem; font-weight: 850; letter-spacing: 0.1em; text-transform: uppercase; }
+  .history-team { display: flex; align-items: center; gap: 0.55rem; margin: 0.65rem 0; min-width: 0; }
+  .history-team img { width: 32px; height: 32px; flex: 0 0 auto; border-radius: 50%; object-fit: cover; }
+  .history-team strong { min-width: 0; color: var(--text-primary); font-size: 0.75rem; line-height: 1.2; overflow-wrap: anywhere; }
+  .history-score { color: var(--text-primary); font-family: var(--font-display); font-size: 1.55rem; line-height: 1; font-variant-numeric: tabular-nums; }
+  .history-score small { color: var(--text-tertiary); font-family: var(--font-body); font-size: 0.62rem; }
+  .history-detail { display: block; margin-top: 0.35rem; color: var(--text-tertiary); font-size: 0.65rem; }
+  .history-note { margin: 0.85rem 0 0; color: var(--text-tertiary); font-size: 0.67rem; line-height: 1.5; }
+
   /* ----- HERO ----- */
   .hero {
     position: relative;
@@ -478,7 +1145,7 @@
     position: absolute;
     inset: 0;
     background:
-      radial-gradient(800px 400px at 80% 30%, rgba(52, 50, 200, 0.22), transparent 70%),
+      radial-gradient(800px 400px at 80% 30%, rgba(40, 110, 220, 0.18), transparent 70%),
       radial-gradient(600px 500px at 10% 90%, rgba(212, 122, 53, 0.12), transparent 70%);
     z-index: 0;
   }
@@ -764,12 +1431,17 @@
   .activity-swap { align-self: center; color: var(--accent); font-size: 1.25rem; padding: 0 0.1rem; }
 
   @media (max-width: 980px) {
+    .history-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .hero-inner { grid-template-columns: 1fr; gap: 2rem; }
     .rando { max-width: 100%; }
     .activity-list { grid-template-columns: 1fr; }
   }
 
   @media (max-width: 720px) {
+    .home-overview-grid, .home-insights-grid { grid-template-columns: 1fr; gap: 0.85rem; }
+    .previous-matchup-grid { grid-template-columns: 1fr; }
+    .history-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .home-panel { padding: 1rem; }
     .hero { padding: 2.5rem 0 3rem; }
     .activity-card { padding: 0.85rem; }
     .activity-sides.multi-side { grid-template-columns: 1fr; }
@@ -789,6 +1461,13 @@
   }
 
   @media (max-width: 480px) {
+    .spotlight-player { grid-template-columns: 56px minmax(0, 1fr) auto; gap: 0.6rem; padding: 0.7rem; }
+    .spotlight-player > img { width: 56px; height: 56px; }
+    .spotlight-player-info strong { font-size: 1rem; }
+    .spotlight-stats { grid-template-columns: 1fr 1fr; }
+    .history-grid { grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+    .home-panel-head { gap: 0.6rem; }
+    .home-panel-link { font-size: 0.68rem; }
     .hero-title { font-size: clamp(2.2rem, 10vw, 3rem); }
     .hero-sub { font-size: 0.9rem; }
     .activity-card-head { align-items: flex-start; flex-wrap: wrap; }
