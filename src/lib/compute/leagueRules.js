@@ -5,21 +5,40 @@ export const BFA_COMMISSIONER_RULES = Object.freeze({
     firstYear: 2022,
     intervalYears: 3,
     keptPlayerCount: 5,
+    rookieEligibility: 'qualifying rookies drafted since the previous keeper draft',
   }),
   draft: Object.freeze({
     pickTimerHours: 24,
+    orderRule: 'Draft order follows reverse final standings: last place picks first and the league champion picks last.',
+    draftPicksTradable: true,
   }),
   waivers: Object.freeze({
     startingFaab: 50,
     clearingDays: 2,
     dailyRunTime: '9:00 PM',
+    freeAgentRule: 'Outside waivers, players are added first-come, first-served as free agents.',
+    faabTradable: true,
+  }),
+  trades: Object.freeze({
+    processingRule: 'Trades process once both sides accept in Sleeper; there is no routine commissioner review.',
+    samePlayerPairTradeLimit: 1,
+    limitIncludesOffseason: true,
+    collusionRule: 'Collusion is grounds for league action; report concerns to the commissioner.',
   }),
   matchup: Object.freeze({
-    useSelectedStartingLineup: true,
-    useSleeperGameSelection: true,
+    selectedLineupRule: 'Each weekly matchup compares the points from each team’s selected starting lineup.',
+    gameSelectionRule: 'Owners use Sleeper’s game-selection feature to choose which player game counts toward the weekly total.',
+    taxiPolicy: 'Taxi is intended for younger players, although veterans are permitted.',
+    toiletBowlLineupRule: 'Toilet Bowl matchup scores use each team’s best possible lineup.',
+  }),
+  playoffs: Object.freeze({
+    tiebreaker: 'points for',
+    weeksPerRound: 1,
   }),
   scoring: Object.freeze({
+    liveSource: 'Sleeper’s scoring engine is the source of truth during the live season.',
     historicalSnapshotPath: '/static/season_matchups/{year}.json',
+    overrideRule: 'The site preserves manual BFA score overrides when season matchup snapshots are regenerated.',
   }),
 });
 
@@ -34,7 +53,7 @@ function keeperCycle(season) {
 }
 
 export function getLeagueRuleSections({ season, format, league } = {}) {
-  const { keeper, draft, waivers, matchup, scoring } = BFA_COMMISSIONER_RULES;
+  const { keeper, draft, waivers, trades, matchup, playoffs, scoring } = BFA_COMMISSIONER_RULES;
   const seasonYear = Number(season);
   const validYear = Number.isInteger(seasonYear) ? seasonYear : null;
   const teamCount = Number(league?.settings?.num_teams);
@@ -49,10 +68,7 @@ export function getLeagueRuleSections({ season, format, league } = {}) {
   } else {
     leagueBullets.push('Head-to-head NBA fantasy league. Team count is not available from Sleeper for this season.');
   }
-  leagueBullets.push(
-    'Each weekly matchup compares the points from each team’s selected starting lineup.',
-    'Owners use Sleeper’s game-selection feature to choose which player game counts toward the weekly total.'
-  );
+  leagueBullets.push(matchup.selectedLineupRule, matchup.gameSelectionRule);
   if (regularWeeks != null) {
     leagueBullets.push(`The selected season has a ${regularWeeks}-week regular season.`);
   }
@@ -63,22 +79,22 @@ export function getLeagueRuleSections({ season, format, league } = {}) {
       title: 'Roster Policy',
       bullets: [
         'Roster slots, bench, IR, and Taxi counts above are loaded from Sleeper for the selected season.',
-        'Taxi is intended for younger players, although veterans are permitted.',
+        matchup.taxiPolicy,
       ],
     },
     {
       title: 'Draft & Keeper Format',
       bullets: [
         `The draft is asynchronous with a ${draft.pickTimerHours}-hour pick timer.`,
-        'Draft order follows reverse final standings: last place picks first and the league champion picks last.',
+        draft.orderRule,
         `The first keeper draft was in ${keeper.firstYear}; full keeper drafts recur every ${keeper.intervalYears} seasons.`,
-        `At a keeper draft, each team keeps ${keeper.keptPlayerCount} players plus qualifying rookies drafted since the previous keeper draft.`,
+        `At a keeper draft, each team keeps ${keeper.keptPlayerCount} players plus ${keeper.rookieEligibility}.`,
         keeperInfo
           ? keeperInfo.isKeeperYear
             ? `Season ${seasonYear} is a keeper-draft cycle year.`
             : `The next scheduled keeper-draft cycle is ${keeperInfo.nextKeeperYear}.`
           : 'Keeper cycle details are not available for this season.',
-        'Draft picks may be traded.',
+        draft.draftPicksTradable ? 'Draft picks may be traded.' : 'Draft picks may not be traded.',
       ],
     },
     {
@@ -86,8 +102,8 @@ export function getLeagueRuleSections({ season, format, league } = {}) {
       bullets: [
         `Each owner starts the season with $${waivers.startingFaab} FAAB.`,
         `Waivers run daily at ${waivers.dailyRunTime} with a ${waivers.clearingDays}-day clearing period.`,
-        'Outside waivers, players are added first-come, first-served as free agents.',
-        'FAAB may be included in trade packages.',
+        waivers.freeAgentRule,
+        waivers.faabTradable ? 'FAAB may be included in trade packages.' : 'FAAB may not be included in trade packages.',
       ],
     },
     {
@@ -96,9 +112,9 @@ export function getLeagueRuleSections({ season, format, league } = {}) {
         regularWeeks != null
           ? `The trade deadline is the end of the regular season (Week ${regularWeeks} for this season format).`
           : 'The trade deadline is the end of the regular season.',
-        'Trades process once both sides accept in Sleeper; there is no routine commissioner review.',
-        'The same player cannot be traded between the same two teams more than once in a season or offseason.',
-        'Collusion is grounds for league action; report concerns to the commissioner.',
+        trades.processingRule,
+        `The same player cannot be traded between the same two teams more than once in a season${trades.limitIncludesOffseason ? ' or offseason' : ''}.`,
+        trades.collusionRule,
       ],
     },
   ];
@@ -106,8 +122,8 @@ export function getLeagueRuleSections({ season, format, league } = {}) {
   const playoffBullets = [];
   if (format?.isSupported) {
     playoffBullets.push(
-      `The top ${format.playoffTeams} teams qualify for the championship playoffs; ties are broken by points for.`,
-      `The playoffs run for ${format.playoffWeeks} weeks, with one week per round and the championship in the final round.`,
+      `The top ${format.playoffTeams} teams qualify for the championship playoffs; ties are broken by ${playoffs.tiebreaker}.`,
+      `The playoffs run for ${format.playoffWeeks} weeks, with ${playoffs.weeksPerRound} week per round and the championship in the final round.`,
       `The remaining ${format.toiletBowlTeams} teams compete in the Toilet Bowl for final non-playoff placement.`
     );
   } else {
@@ -116,14 +132,14 @@ export function getLeagueRuleSections({ season, format, league } = {}) {
       'Confirm the playoff field sizes and number of playoff weeks before relying on final placement calculations.'
     );
   }
-  playoffBullets.push('Toilet Bowl matchup scores use each team’s best possible lineup.');
+  playoffBullets.push(matchup.toiletBowlLineupRule);
   sections.push({ title: 'Playoffs & Toilet Bowl', bullets: playoffBullets });
   sections.push({
     title: 'Score Overrides & Historical Data',
     bullets: [
-      'Sleeper’s scoring engine is the source of truth during the live season.',
+      scoring.liveSource,
       `For finalized seasons on this site, a manual correction is stored in ${scoring.historicalSnapshotPath}.`,
-      'The site preserves manual BFA score overrides when season matchup snapshots are regenerated.',
+      scoring.overrideRule,
     ],
   });
 

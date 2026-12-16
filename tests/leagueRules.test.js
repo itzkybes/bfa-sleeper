@@ -47,4 +47,7 @@ test('commissioner-owned rules are held in one editable configuration', () => {
   assert.equal(BFA_COMMISSIONER_RULES.keeper.intervalYears, 3);
   assert.equal(BFA_COMMISSIONER_RULES.keeper.keptPlayerCount, 5);
   assert.equal(BFA_COMMISSIONER_RULES.waivers.startingFaab, 50);
+  assert.equal(BFA_COMMISSIONER_RULES.trades.samePlayerPairTradeLimit, 1);
+  assert.equal(BFA_COMMISSIONER_RULES.playoffs.weeksPerRound, 1);
+  assert.equal(BFA_COMMISSIONER_RULES.matchup.toiletBowlLineupRule, 'Toilet Bowl matchup scores use each team’s best possible lineup.');
 });
