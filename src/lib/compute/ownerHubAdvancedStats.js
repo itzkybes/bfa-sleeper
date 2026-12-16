@@ -1,4 +1,5 @@
 import { getSeasonFormat } from './seasonFormat.js';
+import { computeParticipantPoints, hasAuthoritativeTeamScore } from './scoring.js';
 
 function ownerKey(rosterMap, rosterId) {
   const meta = rosterMap[String(rosterId)] || {};
@@ -7,10 +8,7 @@ function ownerKey(rosterMap, rosterId) {
 }
 
 function scoreOf(entry) {
-  const rawScore = entry?.__final_score ?? entry?.points;
-  if (rawScore == null || rawScore === '') return null;
-  const score = Number(rawScore);
-  return Number.isFinite(score) ? score : null;
+  return hasAuthoritativeTeamScore(entry) ? computeParticipantPoints(entry) : null;
 }
 
 function ensureOpponent(hub, key, name) {
