@@ -71,7 +71,7 @@
   }
 </script>
 
-<header class="site-header" role="banner">
+<header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="/" data-testid="brand-home-link" aria-label="Badger Fantasy Association home">
       <img
@@ -372,19 +372,6 @@
   }
 
   .hamburger:hover { border-color: var(--accent); }
-
-  .bar {
-    display: block;
-    height: 2px;
-    width: 22px;
-    background: var(--text-primary);
-    margin: 0 auto;
-    transition: transform var(--t-base), opacity var(--t-base);
-  }
-
-  .bar.open:nth-of-type(1) { transform: translateY(7px) rotate(45deg); }
-  .bar.open:nth-of-type(2) { opacity: 0; }
-  .bar.open:nth-of-type(3) { transform: translateY(-7px) rotate(-45deg); }
 
   /* Mobile menu */
   .mobile-menu {
