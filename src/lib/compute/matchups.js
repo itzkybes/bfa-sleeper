@@ -40,8 +40,10 @@ export async function computeMatchupsForLeagueWeek(leagueId, week, rosterMap = n
 
   const leagueMeta = await getLeague(leagueId, 0).catch(() => null);
   const leagueSeason = leagueMeta?.season ? String(leagueMeta.season) : null;
-  const seasonFormat =
-    getSeasonFormat(leagueSeason, leagueMeta?.settings) ?? getSeasonFormat(2026);
+  const seasonFormat = getSeasonFormat(leagueSeason, leagueMeta?.settings);
+  if (!seasonFormat) {
+    throw new Error('No season format is available for ' + (leagueSeason || 'this league') + '. Add its schedule and playoff settings before loading matchups.');
+  }
   const { playoffStart, playoffEnd } = seasonFormat;
   const completedThroughWeek = getCompletedWeekForLeague(leagueMeta, playoffEnd);
 

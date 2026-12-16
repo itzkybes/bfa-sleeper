@@ -139,6 +139,9 @@ function groupBracketRounds(matches) {
 export function getBracketDisplaySections(matches = [], bracketType = 'winners', season = null, formatOverride = null) {
   const allMatches = Array.isArray(matches) ? matches : [];
   const format = getBracketFormat(season, formatOverride);
+  if (!format.isSupported) {
+    return { mainMatches: allMatches, placementMatches: [], mainRounds: groupBracketRounds(allMatches), placementRounds: [] };
+  }
   let mainMatches = allMatches.filter(
     (match) => !isBracketPlacementMatch(match, bracketType, allMatches, season, format)
   );
@@ -287,6 +290,7 @@ export function createEmptyBracketTemplate(
 ) {
   const finalRound = Number(playoffWeeks) || 3;
   const semiRound = finalRound - 1;
+  if (finalRound !== 3 || !((Number(playoffTeams) === 6 && Number(toiletBowlTeams) === 8) || (Number(playoffTeams) === 8 && Number(toiletBowlTeams) === 6))) return [];
 
   if (bracketType === 'winners') {
     if (Number(playoffTeams) === 8) {
@@ -366,7 +370,8 @@ export function getBracketMatchesForDisplay(
   savedMatches = [],
   playoffTeams = 8,
   toiletBowlTeams = 6,
-  playoffWeeks = 3
+  playoffWeeks = 3,
+  formatSupported = null
 ) {
   const matches = Array.isArray(savedMatches) ? savedMatches : [];
   const format = {
@@ -374,7 +379,9 @@ export function getBracketMatchesForDisplay(
     playoffTeams,
     toiletBowlTeams,
     playoffWeeks,
+    ...(formatSupported == null ? {} : { isSupported: formatSupported }),
   };
+  if (!format.isSupported) return matches;
   if (format.fillMissingBracketSlots) {
     const hasAssignedTeams = matches.some((match) =>
       match.t1 != null || match.t2 != null || match.w != null || match.l != null

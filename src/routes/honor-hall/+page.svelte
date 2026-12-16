@@ -137,6 +137,7 @@
       playoffTeams: playoffTeamCount,
       toiletBowlTeams: Number(standings.toiletBowlTeams) || 6,
       playoffWeeks: Number(standings.playoffWeeks) || 3,
+      seasonFormatSupported: standings.seasonFormatSupported,
       scoresByWeek
     };
     const result = {
@@ -177,7 +178,8 @@
       bracketData[bracket.key],
       bracketData.playoffTeams || 8,
       bracketData.toiletBowlTeams || 6,
-      bracketData.playoffWeeks || 3
+      bracketData.playoffWeeks || 3,
+      bracketData.seasonFormatSupported
     );
   }
 
@@ -186,7 +188,7 @@
       bracketMatchesForDisplay(bracket),
       bracket.type,
       bracketData.season,
-      { playoffTeams: bracketData.playoffTeams, toiletBowlTeams: bracketData.toiletBowlTeams, playoffWeeks: bracketData.playoffWeeks }
+      { playoffTeams: bracketData.playoffTeams, toiletBowlTeams: bracketData.toiletBowlTeams, playoffWeeks: bracketData.playoffWeeks, isSupported: bracketData.seasonFormatSupported }
     );
   }
 
@@ -240,6 +242,7 @@
         playoffTeams: bracketData.playoffTeams,
         toiletBowlTeams: bracketData.toiletBowlTeams,
         playoffWeeks: bracketData.playoffWeeks,
+        isSupported: bracketData.seasonFormatSupported,
       });
       const mainMatches = sections.mainMatches;
       const placementMatches = sections.placementMatches;

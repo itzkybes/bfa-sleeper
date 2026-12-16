@@ -39,8 +39,6 @@ import { getCompletedWeekForLeague } from './weekCutoff';
 import { filterPlayoffMatchups } from './playoffEligibility';
 
 // Sleeper "season" runs for ~24 weeks; we scan a couple extra for safety.
-const MAX_WEEKS = 25;
-
 // ─────────────────────────────────────────────────────────────────────────
 // Static-JSON → live-entry adapter
 // ─────────────────────────────────────────────────────────────────────────
@@ -140,8 +138,10 @@ export async function computeStandingsForLeague(leagueId) {
   // 2. League-level config.
   const leagueSeason = leagueMeta?.season ? String(leagueMeta.season) : null;
   const leagueName = leagueMeta?.name ?? null;
-  const seasonFormat =
-    getSeasonFormat(leagueSeason, leagueMeta?.settings) ?? getSeasonFormat(2026);
+  const seasonFormat = getSeasonFormat(leagueSeason, leagueMeta?.settings);
+  if (!seasonFormat) {
+    throw new Error('No season format is available for ' + (leagueSeason || 'this league') + '. Add its schedule and playoff settings before calculating standings.');
+  }
   const { playoffStart, playoffEnd, playoffTeams, toiletBowlTeams, regularSeasonWeeks, playoffWeeks } =
     seasonFormat;
   const completedThroughWeek = getCompletedWeekForLeague(leagueMeta, playoffEnd);
@@ -182,7 +182,7 @@ export async function computeStandingsForLeague(leagueId) {
 
   // 5. Adapt every available week in the saved snapshot. Missing weeks stay unavailable.
   const weekFetches = [];
-  for (let week = 1; week <= MAX_WEEKS; week++) {
+  for (let week = 1; week <= playoffEnd; week++) {
     const staticRows = seasonMatchups?.[String(week)];
     weekFetches.push(
       Promise.resolve({
@@ -353,7 +353,7 @@ export async function computeStandingsForLeague(leagueId) {
     losersBracket,
     regularStandings,
     playoffTeams,
-    { toiletBowlTeams, playoffWeeks }
+    { toiletBowlTeams, playoffWeeks, isSupported: seasonFormat.isSupported }
   );
   let resolvedChampionId = bracketChampionId;
   if (!resolvedChampionId && leagueSeason && HARDCODED_CHAMPIONS[leagueSeason]) {
@@ -427,7 +427,9 @@ export async function computeStandingsForLeague(leagueId) {
     championDecided,
     placementsComplete,
     bracketComplete,
-    championshipGame: getChampionshipGame(winnersBracket, playoffStart, playoffWeeks),
+    championshipGame: seasonFormat.isSupported
+      ? getChampionshipGame(winnersBracket, playoffStart, playoffWeeks)
+      : null,
     rosterMap,
     playoffStart,
     playoffEnd,
@@ -435,6 +437,8 @@ export async function computeStandingsForLeague(leagueId) {
     toiletBowlTeams,
     regularSeasonWeeks,
     playoffWeeks,
+    seasonFormatSupported: seasonFormat.isSupported,
+    seasonFormatErrors: seasonFormat.configurationErrors,
     completedThroughWeek,
     winnersBracket,
     losersBracket,

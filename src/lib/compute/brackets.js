@@ -254,11 +254,16 @@ export function resolveFinalStandingsFromBrackets(
     playoffRounds,
   };
 
-  assignWinnersBracketPlacements(winnersBracket, context);
-  if (toiletBowlCount === 8) {
-    assignEightTeamToiletBowlPlacements(losersBracket, context);
-  } else if (toiletBowlCount === 6) {
-    assignSixTeamToiletBowlPlacements(losersBracket, context);
+  const supportedShape = (playoffCount === 6 && toiletBowlCount === 8) ||
+    (playoffCount === 8 && toiletBowlCount === 6);
+  const bracketSupported = bracketFormat.isSupported !== false && supportedShape && playoffRounds === 3;
+  if (bracketSupported) {
+    assignWinnersBracketPlacements(winnersBracket, context);
+    if (toiletBowlCount === 8) {
+      assignEightTeamToiletBowlPlacements(losersBracket, context);
+    } else {
+      assignSixTeamToiletBowlPlacements(losersBracket, context);
+    }
   }
 
   // Keep partial results useful for display, but do not mark them final.
@@ -281,7 +286,9 @@ export function resolveFinalStandingsFromBrackets(
     .map(([rosterId, rank]) => ({ rosterId, rank }))
     .sort((a, b) => a.rank - b.rank);
 
-  const championshipMatch = getChampionshipMatch(winnersBracket, playoffRounds);
+  const championshipMatch = bracketSupported
+    ? getChampionshipMatch(winnersBracket, playoffRounds)
+    : null;
   const championDecided = championshipMatch != null;
   const champion = championDecided ? asRosterId(championshipMatch.w) : null;
 
@@ -316,7 +323,7 @@ export function resolveFinalStandingsFromBrackets(
       finalGames.length === 4 && allComplete(finalGames);
   }
 
-  const placementsComplete = winnersPlacementsComplete && toiletBowlPlacementsComplete;
+  const placementsComplete = bracketSupported && winnersPlacementsComplete && toiletBowlPlacementsComplete;
   const bracketComplete = championDecided && placementsComplete;
   return {
     finalRanking,

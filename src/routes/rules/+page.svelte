@@ -129,14 +129,14 @@
       </div>
     </section>
 
-    {#if seasonFormat && !seasonFormat.isSupported}
+    {#if !seasonFormat || !seasonFormat.isSupported}
       <section class="block format-warning" data-testid="rules-format-warning">
         <div class="block-head">
           <h2 class="block-title">Season format needs review</h2>
         </div>
-        <p>The selected season does not match a bracket format this site can safely resolve. The schedule details below reflect the available league settings, but final placement calculations should not be treated as confirmed.</p>
+        <p>The selected season does not match a bracket format this site can safely resolve. The schedule details below reflect available league settings, but final placement calculations should not be treated as confirmed.</p>
         <ul class="rules-list">
-          {#each seasonFormat.configurationErrors as message}
+          {#each (seasonFormat?.configurationErrors || ['No season format is available for this league.']) as message}
             <li>{message}</li>
           {/each}
         </ul>
