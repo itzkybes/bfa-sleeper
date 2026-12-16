@@ -43,7 +43,7 @@
    *   rosterId: string|null,
    *   regSummary: { wins:number, losses:number, pf:number, pa:number },
    *   playoffSummary: { wins:number, losses:number, pf:number, pa:number },
-   *   matchups: Array<{ week:number, isPlayoff:boolean, my:number, opp:number, oppMeta:any, result:'W'|'L'|'T' }>
+   *   matchups: Array<{ week:number, isPlayoff:boolean, my:number, opp:number, oppMeta:any, result:'W'|'L'|null }>
    * }>}
    */
   let bySeason = [];
@@ -78,13 +78,13 @@
         if (!key) continue;
         if (!byOpp[key]) byOpp[key] = {
           ownerKey: key, meta: m.oppMeta,
-          gp: 0, w: 0, l: 0, t: 0, pf: 0, pa: 0, results: []
+          gp: 0, w: 0, l: 0, pf: 0, pa: 0, results: []
         };
         const o = byOpp[key];
         o.gp += 1;
         if (m.result === 'W') o.w += 1;
         else if (m.result === 'L') o.l += 1;
-        else o.t += 1;
+        // Equal-score games remain games played but do not add a W or L.
         o.pf += m.my;
         o.pa += m.opp;
         o.results.push(m.result);
@@ -161,7 +161,7 @@
         const oppPts = computeParticipantPoints(opp);
         const oppRid = opp ? String(opp.roster_id ?? opp.rosterId ?? '') : null;
         const oppMeta = oppRid && rosterMap[oppRid] ? rosterMap[oppRid] : null;
-        let result = 'T';
+        let result = null;
         if (myPts > oppPts + 1e-9) result = 'W';
         else if (myPts < oppPts - 1e-9) result = 'L';
         out.push({ week, isPlayoff, my: myPts, opp: oppPts, oppMeta, result });
@@ -309,7 +309,7 @@
                 {/if}
               </div>
               <div class="h2h-stat" class:positive={h2h.biggestRival.w > h2h.biggestRival.l} class:negative={h2h.biggestRival.w < h2h.biggestRival.l}>
-                {h2h.biggestRival.w}-{h2h.biggestRival.l}{#if h2h.biggestRival.t}-{h2h.biggestRival.t}{/if}
+                {h2h.biggestRival.w}-{h2h.biggestRival.l}
                 <span class="h2h-stat-label"> RECORD</span>
               </div>
             </div>
@@ -324,7 +324,7 @@
                     <img class="h2h-avatar" src={avatarOrPlaceholder(h2h.longestStreak.meta.team_avatar, h2h.longestStreak.meta.team_name)} alt={h2h.longestStreak.meta.team_name} on:error={(e) => (e.currentTarget.style.visibility = 'hidden')} />
                     <div class="h2h-meta">
                       <div class="h2h-name">vs {h2h.longestStreak.meta.team_name ?? '-'}</div>
-                      <div class="h2h-context">{h2h.longestStreak.gp} games · {h2h.longestStreak.w}-{h2h.longestStreak.l}{#if h2h.longestStreak.t}-{h2h.longestStreak.t}{/if}</div>
+                      <div class="h2h-context">{h2h.longestStreak.gp} games · {h2h.longestStreak.w}-{h2h.longestStreak.l}</div>
                     </div>
                   </a>
                 {:else}
@@ -497,7 +497,6 @@
   .result-pill { display: inline-block; min-width: 26px; padding: 0.15rem 0.4rem; border-radius: var(--r-sm); font-weight: 800; font-size: 0.78rem; text-align: center; }
   .result-pill.w { background: rgba(52, 50, 200, 0.18); color: var(--brand); }
   .result-pill.l { background: rgba(200, 114, 50, 0.16); color: var(--accent); }
-  .result-pill.t { background: var(--surface-2); color: var(--text-tertiary); }
 
   .playoff-row td { background: linear-gradient(90deg, rgba(52, 50, 200, 0.06), transparent 60%); }
 
@@ -588,7 +587,6 @@
   }
   .pellet.w { background: rgba(52, 50, 200, 0.22); color: var(--brand); }
   .pellet.l { background: rgba(200, 114, 50, 0.18); color: var(--accent); }
-  .pellet.t { background: var(--surface-2); color: var(--text-tertiary); }
 
   .empty-card { padding: 1.5rem; text-align: center; color: var(--text-secondary); }
 
