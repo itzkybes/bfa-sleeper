@@ -343,12 +343,15 @@ export async function computeStandingsForLeague(leagueId) {
   const {
     finalRanking: bracketFinalRanking,
     champion: bracketChampionId,
+    championDecided,
+    placementsComplete,
     bracketComplete,
   } = resolveFinalStandingsFromBrackets(
     winnersBracket,
     losersBracket,
     regularStandings,
-    playoffTeams
+    playoffTeams,
+    { toiletBowlTeams, playoffWeeks }
   );
   let resolvedChampionId = bracketChampionId;
   if (!resolvedChampionId && leagueSeason && HARDCODED_CHAMPIONS[leagueSeason]) {
@@ -419,8 +422,10 @@ export async function computeStandingsForLeague(leagueId) {
     playoffStandings,
     finalStandings,
     bracketChampionId: resolvedChampionId,
+    championDecided,
+    placementsComplete,
     bracketComplete,
-    championshipGame: getChampionshipGame(winnersBracket, playoffStart),
+    championshipGame: getChampionshipGame(winnersBracket, playoffStart, playoffWeeks),
     rosterMap,
     playoffStart,
     playoffEnd,

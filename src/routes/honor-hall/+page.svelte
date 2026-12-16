@@ -94,7 +94,7 @@
     // championship game only. Scores come from the saved year JSON.
     let finalsList = [];
     if (
-      standings.bracketComplete &&
+      (standings.championDecided ?? standings.bracketComplete) &&
       standings.championshipGame?.week != null &&
       Array.isArray(standings.championshipGame?.rosterIds) && standings.championshipGame.rosterIds.length > 0
     ) {
@@ -136,6 +136,7 @@
       playoffStart,
       playoffTeams: playoffTeamCount,
       toiletBowlTeams: Number(standings.toiletBowlTeams) || 6,
+      playoffWeeks: Number(standings.playoffWeeks) || 3,
       scoresByWeek
     };
     const result = {
@@ -175,7 +176,8 @@
       bracket.type,
       bracketData[bracket.key],
       bracketData.playoffTeams || 8,
-      bracketData.toiletBowlTeams || 6
+      bracketData.toiletBowlTeams || 6,
+      bracketData.playoffWeeks || 3
     );
   }
 
@@ -183,7 +185,8 @@
     return getBracketDisplaySections(
       bracketMatchesForDisplay(bracket),
       bracket.type,
-      bracketData.season
+      bracketData.season,
+      { playoffTeams: bracketData.playoffTeams, toiletBowlTeams: bracketData.toiletBowlTeams, playoffWeeks: bracketData.playoffWeeks }
     );
   }
 
@@ -233,7 +236,11 @@
       // Use the same selected bracket data and display sections as the markup.
       const bracket = { key: type, type };
       const allMatches = bracketMatchesForDisplay(bracket);
-      const sections = getBracketDisplaySections(allMatches, type, bracketData.season);
+      const sections = getBracketDisplaySections(allMatches, type, bracketData.season, {
+        playoffTeams: bracketData.playoffTeams,
+        toiletBowlTeams: bracketData.toiletBowlTeams,
+        playoffWeeks: bracketData.playoffWeeks,
+      });
       const mainMatches = sections.mainMatches;
       const placementMatches = sections.placementMatches;
 
