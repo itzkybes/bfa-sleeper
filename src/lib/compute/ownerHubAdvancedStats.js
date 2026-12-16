@@ -7,8 +7,10 @@ function ownerKey(rosterMap, rosterId) {
 }
 
 function scoreOf(entry) {
-  const score = Number(entry?.__final_score ?? entry?.points ?? 0);
-  return Number.isFinite(score) ? score : 0;
+  const rawScore = entry?.__final_score ?? entry?.points;
+  if (rawScore == null || rawScore === '') return null;
+  const score = Number(rawScore);
+  return Number.isFinite(score) ? score : null;
 }
 
 function ensureOpponent(hub, key, name) {
@@ -53,6 +55,8 @@ export function addAdvancedOwnerStats(hubs, allSeasonResults, chain) {
         const key = ownerKey(rosterMap, entry.roster_id ?? entry.rosterId);
         if (!key || !hubs[key]) continue;
         const points = scoreOf(entry);
+        // Missing team totals are unavailable data, not zero-point games.
+        if (points == null) continue;
         if (week < playoffStart) {
           weeklyByOwner[key] ||= [];
           weeklyByOwner[key].push(points);
