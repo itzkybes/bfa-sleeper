@@ -168,3 +168,16 @@ test('Finals MVP can come from either championship finalist', () => {
     ['losing-finalist', 'champion'].includes(player.rosterId)
   ));
 });
+
+
+test('static matchup adapter skips invalid saved score and uses a valid team total', () => {
+  const team = buildTeamFromStatic({
+    rosterId: '1',
+    custom_points: 98.5,
+    points: 101.75,
+    starters: ['player-a'],
+    starters_points: [60],
+  }, 'invalid', {});
+
+  assert.equal(team.points, 98.5);
+});
