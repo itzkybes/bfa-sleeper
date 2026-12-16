@@ -126,4 +126,5 @@ test('team score parsing skips invalid values and preserves valid zero overrides
   assert.equal(readAuthoritativeTeamScore('bad', 98.5, 101), 98.5);
   assert.equal(readAuthoritativeTeamScore(0, 98.5), 0);
   assert.equal(readAuthoritativeTeamScore(null, '', undefined), null);
+  assert.equal(readAuthoritativeTeamScore('   ', true, 'bad'), null);
 });
