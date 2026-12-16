@@ -126,6 +126,8 @@ test('missing or invalid final-score markers do not make a week eligible', () =>
   assert.equal(getLatestFinalizedWeek({ status: 'in_season', last_scored_leg: 0 }, format), 0);
   assert.equal(getLatestFinalizedWeek({ status: 'in_season', last_scored_leg: null }, format), 0);
   assert.equal(getLatestFinalizedWeek({ status: 'in_season', last_scored_leg: 25 }, format), 21);
+  assert.equal(getLatestFinalizedWeek({ status: 'pre_draft', last_scored_leg: 18 }, format), 0);
+  assert.equal(getLatestFinalizedWeek({ status: 'drafting', last_scored_leg: 18 }, format), 0);
 });
 
 test('scheduled sync selects the active season instead of a completed anchor season', () => {
