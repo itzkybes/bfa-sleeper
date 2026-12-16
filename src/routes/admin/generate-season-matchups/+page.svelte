@@ -108,7 +108,7 @@
         const lastScoredWeek = Number(league?.settings?.last_scored_leg);
         const completedThroughWeek = league?.status === 'complete'
           ? playoffEnd
-          : Number.isInteger(lastScoredWeek) && lastScoredWeek > 0
+          : league?.status === 'in_season' && Number.isInteger(lastScoredWeek) && lastScoredWeek > 0
             ? Math.min(lastScoredWeek, playoffEnd)
             : 0;
         const weeks = {};
