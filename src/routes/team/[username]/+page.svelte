@@ -444,7 +444,13 @@
                     <td class="col-num"><span class="num pf">{fmt(m.my)}</span></td>
                     <td class="col-num"><span class="num muted">{fmt(m.opp)}</span></td>
                     <td class="col-num"><span class="num" class:positive={m.my > m.opp} class:negative={m.my < m.opp}>{m.my > m.opp ? '+' : ''}{fmt(m.my - m.opp)}</span></td>
-                    <td class="col-num"><span class={`result-pill ${m.result === 'W' ? 'w' : m.result === 'L' ? 'l' : 't'}`}>{m.result}</span></td>
+                    <td class="col-num">
+                      {#if m.result === 'W' || m.result === 'L'}
+                        <span class={`result-pill ${m.result === 'W' ? 'w' : 'l'}`}>{m.result}</span>
+                      {:else}
+                        <span class="result-pill">-</span>
+                      {/if}
+                    </td>
                   </tr>
                 {/each}
               </tbody>
