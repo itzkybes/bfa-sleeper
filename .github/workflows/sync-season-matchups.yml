@@ -75,7 +75,7 @@ jobs:
           fi
           if [[ "$EVENT_NAME" == "schedule" || "$EVENT_NAME" == "push" || "$OPERATION" == "current-week" ]]; then
             node scripts/regenerate-season-matchups.mjs --current-week
-            echo "description=latest finalized week" >> "$GITHUB_OUTPUT"
+            echo "description=latest completed week" >> "$GITHUB_OUTPUT"
           elif [[ "$OPERATION" == "week" ]]; then
             if [[ ! "$INPUT_YEAR" =~ ^[0-9]{4}$ ]]; then
               echo "Enter a four-digit season year." >&2
