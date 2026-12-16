@@ -39,7 +39,10 @@ export function hasCompleteTeamScoreCoverage(entries, expectedRosterIds) {
   for (const entry of entries) {
     if (!hasAuthoritativeTeamScore(entry)) continue;
     const rosterId = entry?.roster_id ?? entry?.rosterId;
-    if (rosterId != null) scored.add(String(rosterId));
+    if (rosterId == null) continue;
+    const key = String(rosterId);
+    if (scored.has(key)) return false;
+    scored.add(key);
   }
   return scored.size === expected.size && [...expected].every((rosterId) => scored.has(rosterId));
 }
