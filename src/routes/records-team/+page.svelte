@@ -241,9 +241,9 @@
           if (!Number.isFinite(week) || week < 1 || week >= playoffStart) continue;
           const entries = collected[wk] || [];
           if (!entries.length || entries.some((entry) => !hasAuthoritativeTeamScore(entry))) continue;
-          const lowest = Math.min(...entries.map((entry) => Number(entry.__final_score ?? entry.points)));
+          const lowest = Math.min(...entries.map(computeParticipantPoints));
           for (const entry of entries) {
-            const points = Number(entry.__final_score ?? entry.points);
+            const points = computeParticipantPoints(entry);
             if (Math.abs(points - lowest) > 1e-9) continue;
             const rid = String(entry.roster_id ?? entry.rosterId ?? ''), meta = rmap[rid] || {};
             const key = stableKey(meta) || String(meta.team_name || rid).toLowerCase();
@@ -273,7 +273,7 @@
           if (!Array.isArray(phaseEntries) || !phaseEntries.length ||
               phaseEntries.some((entry) => !hasAuthoritativeTeamScore(entry))) continue;
           for (const entry of phaseEntries) {
-            const rawPoints = Number(entry.__final_score ?? entry.points);
+            const rawPoints = computeParticipantPoints(entry);
             if (!Number.isFinite(rawPoints)) continue;
             const rid = String(entry.roster_id ?? entry.rosterId ?? '');
             const meta = rmap[rid] || {};
