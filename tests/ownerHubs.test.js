@@ -236,10 +236,10 @@ test('Owner Hub adds career efficiency and season-by-season totals', () => {
   const owner = result['owner-one'];
   assert.equal(owner.gamesPlayed, 10);
   assert.equal(owner.winPct, 0.8);
-  assert.equal(owner.avgPF, 100);
-  assert.equal(owner.avgPA, 1000 / 11);
+  assert.equal(owner.avgPF, 110);
+  assert.equal(owner.avgPA, 100);
   assert.equal(owner.pointDifferential, 100);
-  assert.equal(owner.avgMargin, 100 / 11);
+  assert.equal(owner.avgMargin, 10);
   assert.deepEqual(owner.seasonHistory, [{
     season: '2025', wins: 8, losses: 2, pf: 1100, pa: 1000, finish: 2,
   }]);

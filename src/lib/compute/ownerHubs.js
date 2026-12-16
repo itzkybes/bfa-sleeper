@@ -27,7 +27,7 @@ export function buildOwnerHubs(allSeasonResults, chain, playersMap = {}) {
           owner_username: uname,
           championships: 0, playoffAppearances: 0, finalsAppearances: 0,
           seasonsPlayed: 0,
-          careerWins: 0, careerLosses: 0, careerPF: 0,
+          careerWins: 0, careerLosses: 0, careerPF: 0, careerPA: 0,
           seasonHistory: [],
           bestFinish: null, bestFinishSeason: null,
           bestSeasonPF: 0, bestSeasonPFSeason: null,
