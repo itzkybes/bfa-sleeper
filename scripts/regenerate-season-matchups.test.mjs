@@ -97,14 +97,22 @@ test('incomplete API matchups do not count as rebuilt matchups', () => {
   assert.deepEqual(rows, [{ matchup_id: 2, week: 5 }]);
 });
 
-test('the latest completed week is available as soon as Sleeper advances to the next week', () => {
+test('only weeks Sleeper marks as scored are eligible for refresh', () => {
   const format = { playoffEnd: 21 };
 
-  // As soon as Sleeper advances to week 6, week 5 is eligible.
-  assert.equal(getLatestFinalizedWeek({ status: 'in_season', current_leg: 6 }, format), 5);
+  // Sleeper can move the active leg before the final-score marker advances.
+  assert.equal(getLatestFinalizedWeek({
+    status: 'in_season',
+    current_leg: 7,
+    last_scored_leg: 5,
+  }, format), 5);
 
-  // The latest completed week continues to track one leg behind Sleeper.
-  assert.equal(getLatestFinalizedWeek({ status: 'in_season', current_leg: 7 }, format), 6);
+  // Once Sleeper finalizes another week, that week becomes eligible.
+  assert.equal(getLatestFinalizedWeek({
+    status: 'in_season',
+    current_leg: 8,
+    last_scored_leg: 6,
+  }, format), 6);
 });
 
 test('completed seasons expose the final configured week for explicit manual refreshes', () => {
@@ -112,11 +120,12 @@ test('completed seasons expose the final configured week for explicit manual ref
   assert.equal(getLatestFinalizedWeek({ status: 'complete', current_leg: 21 }, format), 21);
 });
 
-test('unknown or too-early Sleeper legs do not make a week eligible', () => {
+test('missing or invalid final-score markers do not make a week eligible', () => {
   const format = { playoffEnd: 21 };
-  assert.equal(getLatestFinalizedWeek({ status: 'in_season', current_leg: 1 }, format), 0);
-  assert.equal(getLatestFinalizedWeek({ status: 'in_season', current_leg: 2 }, format), 1);
-  assert.equal(getLatestFinalizedWeek({ status: 'in_season', current_leg: null }, format), 0);
+  assert.equal(getLatestFinalizedWeek({ status: 'in_season', current_leg: 8 }, format), 0);
+  assert.equal(getLatestFinalizedWeek({ status: 'in_season', last_scored_leg: 0 }, format), 0);
+  assert.equal(getLatestFinalizedWeek({ status: 'in_season', last_scored_leg: null }, format), 0);
+  assert.equal(getLatestFinalizedWeek({ status: 'in_season', last_scored_leg: 25 }, format), 21);
 });
 
 test('scheduled sync selects the active season instead of a completed anchor season', () => {
