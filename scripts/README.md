@@ -36,9 +36,12 @@ fantasy week closes at 2:59 AM Eastern. The scheduled run executes:
 node scripts/regenerate-season-matchups.mjs --current-week
 ```
 
-That mode reads the current season's Sleeper `settings.leg`, then refreshes
-only the latest week that has passed the generator's one-week finalization
-buffer. It does not rebuild other weeks.
+That mode discovers the BFA league chain from the configured anchor and
+selects the newest Sleeper league marked `in_season`. It reads that league's
+`settings.leg`, then refreshes only the latest week that has passed the
+generator's one-week finalization buffer. It does not rebuild other weeks.
+The same sync also runs once when a change to the generator or this workflow
+reaches `main`, so the season can catch up immediately after an update.
 
 To manually regenerate one completed week, use:
 
@@ -63,23 +66,17 @@ the year and week fields; it will fail safely if either is missing.
 ### Scoring and override handling
 
 Each saved matchup contains selected starter IDs and their matching
-`starters_points` values. Player-level records use only these aligned starter
-arrays. Team totals use Sleeper's `custom_points`, then Sleeper's `points`,
-then the starter sum only when Sleeper supplies neither team-level total.
+`starters_points` values. Player records use these aligned starter arrays for
+weekly player scoring.
 
-BFA score overrides (source `bfa_historical_override`) and older unmarked
-saved totals are always preserved by both generators. Totals marked
-`sleeper_custom_points`, `sleeper_points`, or `starter_fallback` are generated
-values and can refresh from the latest Sleeper response. There is no
-`--refresh-scores` option because it could overwrite commissioner corrections.
+Team totals use Sleeper's `custom_points` when present. Otherwise, they use
+Sleeper's `points`. Starter scores are never added together as a team-score
+fallback. If Sleeper provides neither team-level value, the sync leaves the
+team total unset.
 
-The generator does not repeatedly compare team totals against player starter
-sums and does not block a refresh when they differ. The team total and
-player-level starter values are stored as separate sources of truth; any
-one-time comparison is diagnostic only. `player_points` and
-`players_points` are never written as player scoring sources.
-
-The 2023 weeks 1–3 BFA score corrections remain stored directly in
-`static/season_matchups/2023.json` with `bfa_historical_override` source
-markers. The 2026 Week 5 Emperors final team score override is also stored in
-the 2026 snapshot and remains protected.
+Any existing `teamAScore` or `teamBScore` value is preserved during a weekly
+sync. This protects BFA corrections and historical scores that have already
+been saved. New team totals are added only when no saved value exists and
+Sleeper provides a team-level total. The generator does not write
+`teamAScoreSource`, `teamBScoreSource`, `player_points`, or
+`players_points` fields.

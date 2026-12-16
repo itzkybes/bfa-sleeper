@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildWeekRows, getLatestFinalizedWeek } from './regenerate-season-matchups.mjs';
+import { buildWeekRows, getLatestFinalizedWeek, selectCurrentSeason } from './regenerate-season-matchups.mjs';
 
 const rosterMap = {
   '1': { team_name: 'Team One', owner_name: 'Owner One' },
@@ -116,4 +116,33 @@ test('unknown or too-early Sleeper legs do not make a week eligible', () => {
   const format = { playoffEnd: 21 };
   assert.equal(getLatestFinalizedWeek({ status: 'in_season', current_leg: 2 }, format), 0);
   assert.equal(getLatestFinalizedWeek({ status: 'in_season', current_leg: null }, format), 0);
+});
+
+test('scheduled sync selects the active season instead of a completed anchor season', () => {
+  const seasons = [
+    { season: '2022', league_id: 'oldest', status: 'complete' },
+    { season: '2025', league_id: 'anchor', status: 'complete' },
+    { season: '2026', league_id: 'current', status: 'in_season', current_leg: 9 },
+  ];
+
+  assert.equal(selectCurrentSeason(seasons)?.league_id, 'current');
+});
+
+test('scheduled sync chooses the newest season when more than one is active', () => {
+  const seasons = [
+    { season: '2026', league_id: 'older-active', status: 'in_season' },
+    { season: '2027', league_id: 'newer-active', status: 'in_season' },
+  ];
+
+  assert.equal(selectCurrentSeason(seasons)?.league_id, 'newer-active');
+});
+
+test('scheduled sync falls back to the newest discovered season when none is active', () => {
+  const seasons = [
+    { season: '2025', league_id: 'completed', status: 'complete' },
+    { season: '2026', league_id: 'upcoming', status: 'pre_draft' },
+  ];
+
+  assert.equal(selectCurrentSeason(seasons)?.league_id, 'upcoming');
+  assert.equal(selectCurrentSeason([]), null);
 });

@@ -264,7 +264,7 @@
       <div class="head-team">
         <img class="head-avatar" src={avatarOrPlaceholder(owner.team_avatar || owner.owner_avatar, owner.team_name)} alt={owner.team_name || username} />
         <div>
-          <div class="eyebrow">Team · Matchup History</div>
+          <div class="eyebrow">Team Matchup History</div>
           <h1 class="page-title">{owner.team_name || `@${username}`}</h1>
           <p class="page-sub">
             {#if owner.owner_name}{owner.owner_name} · {/if}<span class="num">{totals.games}</span> games · <span class="num">{totals.wins}</span>-<span class="num">{totals.losses}</span> · <span class="num">{fmt(totals.pf)}</span> PF / <span class="num">{fmt(totals.pa)}</span> PA
@@ -289,26 +289,26 @@
         <div class="h2h-highlights">
           {#if h2h.biggestRival}
             <div class="h2h-card" data-testid="h2h-rival">
-              <div class="h2h-eyebrow">👹 Biggest Rival</div>
+              <div class="h2h-eyebrow">Biggest Rival</div>
               <div class="h2h-card-body">
                 {#if h2h.biggestRival.meta?.owner_username}
                   <a class="h2h-link" href={`/team/${encodeURIComponent(h2h.biggestRival.meta.owner_username)}`}>
                     <img class="h2h-avatar" src={avatarOrPlaceholder(h2h.biggestRival.meta.team_avatar, h2h.biggestRival.meta.team_name)} alt={h2h.biggestRival.meta.team_name} on:error={(e) => (e.currentTarget.style.visibility = 'hidden')} />
                     <div class="h2h-meta">
-                      <div class="h2h-name">{h2h.biggestRival.meta.team_name ?? '—'}</div>
+                      <div class="h2h-name">{h2h.biggestRival.meta.team_name ?? '-'}</div>
                       <div class="h2h-context">{h2h.biggestRival.gp} games played</div>
                     </div>
                   </a>
                 {:else}
                   <img class="h2h-avatar" src={avatarOrPlaceholder(h2h.biggestRival.meta?.team_avatar, h2h.biggestRival.meta?.team_name)} alt={h2h.biggestRival.meta?.team_name} on:error={(e) => (e.currentTarget.style.visibility = 'hidden')} />
                   <div class="h2h-meta">
-                    <div class="h2h-name">{h2h.biggestRival.meta?.team_name ?? '—'}</div>
+                    <div class="h2h-name">{h2h.biggestRival.meta?.team_name ?? '-'}</div>
                     <div class="h2h-context">{h2h.biggestRival.gp} games played</div>
                   </div>
                 {/if}
               </div>
               <div class="h2h-stat" class:positive={h2h.biggestRival.w > h2h.biggestRival.l} class:negative={h2h.biggestRival.w < h2h.biggestRival.l}>
-                {h2h.biggestRival.w}–{h2h.biggestRival.l}{#if h2h.biggestRival.t}–{h2h.biggestRival.t}{/if}
+                {h2h.biggestRival.w}-{h2h.biggestRival.l}{#if h2h.biggestRival.t}-{h2h.biggestRival.t}{/if}
                 <span class="h2h-stat-label"> RECORD</span>
               </div>
             </div>
@@ -316,20 +316,20 @@
 
           {#if h2h.longestStreak}
             <div class="h2h-card" data-testid="h2h-streak">
-              <div class="h2h-eyebrow">🔥 Longest H2H Win Streak</div>
+              <div class="h2h-eyebrow">Longest Win Streak Against One Opponent</div>
               <div class="h2h-card-body">
                 {#if h2h.longestStreak.meta?.owner_username}
                   <a class="h2h-link" href={`/team/${encodeURIComponent(h2h.longestStreak.meta.owner_username)}`}>
                     <img class="h2h-avatar" src={avatarOrPlaceholder(h2h.longestStreak.meta.team_avatar, h2h.longestStreak.meta.team_name)} alt={h2h.longestStreak.meta.team_name} on:error={(e) => (e.currentTarget.style.visibility = 'hidden')} />
                     <div class="h2h-meta">
-                      <div class="h2h-name">vs {h2h.longestStreak.meta.team_name ?? '—'}</div>
-                      <div class="h2h-context">{h2h.longestStreak.gp} games · {h2h.longestStreak.w}–{h2h.longestStreak.l}{#if h2h.longestStreak.t}–{h2h.longestStreak.t}{/if}</div>
+                      <div class="h2h-name">vs {h2h.longestStreak.meta.team_name ?? '-'}</div>
+                      <div class="h2h-context">{h2h.longestStreak.gp} games · {h2h.longestStreak.w}-{h2h.longestStreak.l}{#if h2h.longestStreak.t}-{h2h.longestStreak.t}{/if}</div>
                     </div>
                   </a>
                 {:else}
                   <img class="h2h-avatar" src={avatarOrPlaceholder(h2h.longestStreak.meta?.team_avatar, h2h.longestStreak.meta?.team_name)} alt={h2h.longestStreak.meta?.team_name} on:error={(e) => (e.currentTarget.style.visibility = 'hidden')} />
                   <div class="h2h-meta">
-                    <div class="h2h-name">vs {h2h.longestStreak.meta?.team_name ?? '—'}</div>
+                    <div class="h2h-name">vs {h2h.longestStreak.meta?.team_name ?? '-'}</div>
                     <div class="h2h-context">{h2h.longestStreak.gp} games</div>
                   </div>
                 {/if}
@@ -367,13 +367,13 @@
                         </div>
                       </a>
                     {:else}
-                      <span class="muted">{o.meta?.team_name ?? '—'}</span>
+                      <span class="muted">{o.meta?.team_name ?? '-'}</span>
                     {/if}
                   </td>
                   <td class="col-num"><span class="num">{o.gp}</span></td>
                   <td class="col-num">
                     <span class="num" class:positive={o.w > o.l} class:negative={o.w < o.l}>
-                      {o.w}–{o.l}{#if o.t}–{o.t}{/if}
+                      {o.w}-{o.l}{#if o.t}-{o.t}{/if}
                     </span>
                   </td>
                   <td class="col-num"><span class="num">{(o.winPct * 100).toFixed(1)}%</span></td>
@@ -402,8 +402,8 @@
             {#if season.champion}<span class="trophy" title="Champion">🏆</span>{/if}
           </h2>
           <span class="block-sub">
-            REG {season.regSummary.wins}–{season.regSummary.losses}
-            · PO {season.playoffSummary.wins}–{season.playoffSummary.losses}
+            REG {season.regSummary.wins}-{season.regSummary.losses}
+            · PO {season.playoffSummary.wins}-{season.playoffSummary.losses}
             · PF <span class="num">{fmt(season.regSummary.pf + season.playoffSummary.pf)}</span>
           </span>
         </div>
@@ -450,7 +450,7 @@
             </table>
           </div>
         {:else}
-          <div class="empty-card">No matchups in this season.</div>
+          <div class="empty-card">This team hasn’t played any matchups this season.</div>
         {/if}
       </section>
     {/each}

@@ -54,7 +54,7 @@
     {/if}
   </svg>
 {:else}
-  <span class="spark-empty" aria-hidden="true">—</span>
+  <span class="spark-empty" aria-hidden="true">-</span>
 {/if}
 
 <style>

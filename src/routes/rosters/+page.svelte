@@ -1,4 +1,4 @@
-<!-- src/routes/rosters/+page.svelte — Owner Hub (single-team picker view) -->
+<!-- Owner Hub team overview -->
 <script>
   import { onMount } from 'svelte';
   import { getSeasonsChain, getRosterMapWithOwners, getPlayersNba, getMatchupsForWeek, playerHeadshot, BASE_LEAGUE_ID, pickActiveLeague } from '$lib/api';
@@ -275,9 +275,9 @@
   <header class="page-head rise">
     <div class="head-row">
       <div>
-        <div class="eyebrow">Owner Hub{#if season} · {season}{/if}</div>
+        <div class="eyebrow">Owner Hub{#if season} Season {season}{/if}</div>
         <h1 class="page-title">Owner Hub</h1>
-        <p class="page-sub">Pick a team to see career stats, franchise records, and the current roster.</p>
+        <p class="page-sub">Choose a team to view its roster. You can also see the team’s career stats and franchise records.</p>
       </div>
       {#if rosters.length}
         <div class="picker">
@@ -289,7 +289,7 @@
             data-testid="rosters-team-select"
           >
             {#each rosters as r (r.rosterId)}
-              <option value={r.rosterId}>{r.team_name}{r.owner_name ? ` — ${r.owner_name}` : ''}</option>
+              <option value={r.rosterId}>{r.team_name}{r.owner_name ? ` - ${r.owner_name}` : ''}</option>
             {/each}
           </select>
         </div>
@@ -302,7 +302,7 @@
   {:else if error}
     <ErrorBoundary {error} onRetry={loadAll} context="rosters" />
   {:else if !selectedRoster}
-    <div class="empty-card" data-testid="rosters-empty">No rosters available.</div>
+    <div class="empty-card" data-testid="rosters-empty">There aren’t any team rosters to show right now.</div>
   {:else}
     {@const roster = selectedRoster}
     <article class="team-card rise" data-testid={`team-card-${roster.rosterId}`}>
@@ -332,7 +332,7 @@
             <div class="owner-hub-head">
               <div class="owner-hub-title">Owner Hub</div>
               <div class="owner-hub-sub">
-                {roster.owner_hub.firstSeason ?? '—'} – {roster.owner_hub.lastSeason ?? '—'} ·
+                {roster.owner_hub.firstSeason ?? '-'} – {roster.owner_hub.lastSeason ?? '-'} ·
                 {roster.owner_hub.seasonsPlayed} {roster.owner_hub.seasonsPlayed === 1 ? 'season' : 'seasons'}
               </div>
             </div>
@@ -350,7 +350,7 @@
                 <div class="hub-stat-label">Finals Apps</div>
               </div>
               <div class="hub-stat" title="Best final finish across every season">
-                <div class="hub-stat-num">{roster.owner_hub.bestFinish ?? '—'}{#if roster.owner_hub.bestFinishSeason}<span class="hub-stat-year"> ’{String(roster.owner_hub.bestFinishSeason).slice(-2)}</span>{/if}</div>
+                <div class="hub-stat-num">{roster.owner_hub.bestFinish ?? '-'}{#if roster.owner_hub.bestFinishSeason}<span class="hub-stat-year"> ’{String(roster.owner_hub.bestFinishSeason).slice(-2)}</span>{/if}</div>
                 <div class="hub-stat-label">Best Finish</div>
               </div>
               <div class="hub-stat" title="All-time regular-season wins">
@@ -439,7 +439,7 @@
                         <img class="record-team-avatar" src={roster.owner_hub.highestWeek.opponent_avatar} alt={roster.owner_hub.highestWeek.opponent_team ?? ''} on:error={(e) => (e.currentTarget.style.visibility = 'hidden')} />
                       {/if}
                       <div class="record-meta">
-                        <div class="record-name">vs {roster.owner_hub.highestWeek.opponent_team ?? '—'}</div>
+                        <div class="record-name">vs {roster.owner_hub.highestWeek.opponent_team ?? '-'}</div>
                         <div class="record-context">W{roster.owner_hub.highestWeek.week} · {roster.owner_hub.highestWeek.season}</div>
                       </div>
                     </div>
@@ -468,7 +468,7 @@
                         <img class="record-team-avatar" src={roster.owner_hub.biggestBlowoutWin.opponent_avatar} alt={roster.owner_hub.biggestBlowoutWin.opponent_team ?? ''} on:error={(e) => (e.currentTarget.style.visibility = 'hidden')} />
                       {/if}
                       <div class="record-meta">
-                        <div class="record-name">def. {roster.owner_hub.biggestBlowoutWin.opponent_team ?? '—'}</div>
+                        <div class="record-name">def. {roster.owner_hub.biggestBlowoutWin.opponent_team ?? '-'}</div>
                         <div class="record-context">{formatPoints(roster.owner_hub.biggestBlowoutWin.my_score)} – {formatPoints(roster.owner_hub.biggestBlowoutWin.opp_score)} · W{roster.owner_hub.biggestBlowoutWin.week} {roster.owner_hub.biggestBlowoutWin.season}</div>
                       </div>
                     </div>
@@ -484,7 +484,7 @@
                         <img class="record-team-avatar" src={roster.owner_hub.biggestBlowoutLoss.opponent_avatar} alt={roster.owner_hub.biggestBlowoutLoss.opponent_team ?? ''} on:error={(e) => (e.currentTarget.style.visibility = 'hidden')} />
                       {/if}
                       <div class="record-meta">
-                        <div class="record-name">lost to {roster.owner_hub.biggestBlowoutLoss.opponent_team ?? '—'}</div>
+                        <div class="record-name">lost to {roster.owner_hub.biggestBlowoutLoss.opponent_team ?? '-'}</div>
                         <div class="record-context">{formatPoints(roster.owner_hub.biggestBlowoutLoss.my_score)} – {formatPoints(roster.owner_hub.biggestBlowoutLoss.opp_score)} · W{roster.owner_hub.biggestBlowoutLoss.week} {roster.owner_hub.biggestBlowoutLoss.season}</div>
                       </div>
                     </div>
@@ -541,7 +541,7 @@
                 <div class="hub-stat-label">Playoff Record</div>
               </div>
               <div class="hub-stat" title="Average final placement in seasons with completed brackets">
-                <div class="hub-stat-num">{roster.owner_hub.averageFinalFinish == null ? '—' : roster.owner_hub.averageFinalFinish.toFixed(2)}</div>
+                <div class="hub-stat-num">{roster.owner_hub.averageFinalFinish == null ? '-' : roster.owner_hub.averageFinalFinish.toFixed(2)}</div>
                 <div class="hub-stat-label">Avg Finish</div>
               </div>
               <div class="hub-stat" title="Number of completed seasons finishing in the top four">
@@ -551,12 +551,12 @@
               <div class="hub-stat" title="Seasons leading the league in regular-season points for">
                 <div class="hub-stat-num">{roster.owner_hub.leagueLeaders.mostPointsForSeasons}</div>
                 <div class="hub-stat-label">PF Titles</div>
-                <div class="hub-stat-years">{roster.owner_hub.leagueLeaders.mostPointsForYears.join(', ') || '—'}</div>
+                <div class="hub-stat-years">{roster.owner_hub.leagueLeaders.mostPointsForYears.join(', ') || '-'}</div>
               </div>
               <div class="hub-stat" title="Seasons with the best regular-season record, using points for as the tiebreaker">
                 <div class="hub-stat-num">{roster.owner_hub.leagueLeaders.bestRecordSeasons}</div>
                 <div class="hub-stat-label">Best Records</div>
-                <div class="hub-stat-years">{roster.owner_hub.leagueLeaders.bestRecordYears.join(', ') || '—'}</div>
+                <div class="hub-stat-years">{roster.owner_hub.leagueLeaders.bestRecordYears.join(', ') || '-'}</div>
               </div>
               <div class="hub-stat" title="Weeks this team finished with the lowest total points among all teams in the league">
                 <div class="hub-stat-num">{roster.owner_hub.leagueLowestWeeks || 0}</div>
@@ -630,7 +630,7 @@
                       <tr>
                         <td>{seasonRow.season}</td>
                         <td>{seasonRow.wins}–{seasonRow.losses}{#if seasonRow.ties}–{seasonRow.ties}{/if}</td>
-                        <td>{seasonRow.finish ? `#${seasonRow.finish}` : '—'}</td>
+                        <td>{seasonRow.finish ? `#${seasonRow.finish}` : '-'}</td>
                         <td>{formatPoints(seasonRow.pf)}</td>
                         <td>{formatPoints(seasonRow.pa)}</td>
                         <td class:positive={seasonRow.pf > seasonRow.pa} class:negative={seasonRow.pf < seasonRow.pa}>
@@ -691,7 +691,7 @@
                   {/if}
                 </div>
               {:else}
-                <div class="player-info"><div class="player-name empty">— Empty —</div></div>
+                <div class="player-info"><div class="player-name empty">- Empty -</div></div>
               {/if}
             </div>
           {/each}
@@ -1107,7 +1107,7 @@
   }
   .player-pill:hover { border-color: var(--border-strong); }
   .player-pill.compact { padding: 0.45rem 0.6rem; }
-  /* Inside the bench/taxi grid the cards are narrow — force the position
+  /* Inside the bench/taxi grid the cards are narrow - force the position
      pills onto their own row so the player name always gets full width
      and never has to break character-by-character. */
   .player-pill.compact .pos-tags {

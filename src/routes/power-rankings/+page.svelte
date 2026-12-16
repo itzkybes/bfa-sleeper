@@ -52,7 +52,7 @@
 
   function fmt(v, places = 1) {
     const n = Number(v);
-    if (!isFinite(n)) return '—';
+    if (!isFinite(n)) return '-';
     return n.toFixed(places);
   }
 
@@ -183,7 +183,7 @@
       seasonLowScore = scoringTrends.seasonLow;
 
       // Find every regular-season week that had data in THIS league (use any
-      // roster's weekly list — they all share the same set of weeks).
+      // roster's weekly list - they all share the same set of weeks).
       let allWeeks = [];
       for (const rid of Object.keys(weekly)) {
         for (const p of weekly[rid]) if (!allWeeks.includes(p.week)) allWeeks.push(p.week);
@@ -250,7 +250,7 @@
     const delta = r.prevRank - r.rank;
     if (delta > 0) return { type: 'up', delta, label: `▲ ${delta}` };
     if (delta < 0) return { type: 'down', delta, label: `▼ ${Math.abs(delta)}` };
-    return { type: 'flat', delta: 0, label: '—' };
+    return { type: 'flat', delta: 0, label: '-' };
   }
 
   $: latestScoringWeek = scoringWeeks[scoringWeeks.length - 1] || null;
@@ -282,11 +282,11 @@
   {:else if error}
     <ErrorBoundary {error} onRetry={loadAll} context="trends" />
   {:else if rankings.length === 0}
-    <div class="empty-card" data-testid="rankings-empty">Not enough completed weeks to show trends yet. Check back after a few games.</div>
+    <div class="empty-card" data-testid="rankings-empty">We need a few completed weeks before there’s enough to show. Check back soon.</div>
   {:else}
     <div class="section-heading">
       <div><div class="eyebrow">Scoring trends</div><h2>Weekly Scoring Pulse</h2></div>
-      <p>Average team points by completed regular-season week. Hover over a bar to see that week’s top and lowest recorded team scores.</p>
+      <p>See how team scoring changes each week. Hover over a bar to view the highest and lowest scores for that week.</p>
     </div>
     <section class="pulse-panel block" aria-label="Weekly scoring pulse">
       <div class="pulse-summary">
@@ -296,7 +296,7 @@
             <strong>{fmt(seasonHighScore.score, 1)} <em>pts</em></strong>
             <small><img src={avatarOrPlaceholder(seasonHighScore.avatar, seasonHighScore.teamName)} alt="" /> {seasonHighScore.teamName} · Week {seasonHighScore.week}</small>
           {:else}
-            <strong>—</strong><small>No recorded score yet</small>
+            <strong>-</strong><small>No recorded score yet</small>
           {/if}
         </article>
         <article class="pulse-stat">
@@ -305,7 +305,7 @@
             <strong>{fmt(seasonLowScore.score, 1)} <em>pts</em></strong>
             <small><img src={avatarOrPlaceholder(seasonLowScore.avatar, seasonLowScore.teamName)} alt="" /> {seasonLowScore.teamName} · Week {seasonLowScore.week}</small>
           {:else}
-            <strong>—</strong><small>No recorded score yet</small>
+            <strong>-</strong><small>No recorded score yet</small>
           {/if}
         </article>
         <article class="pulse-stat">
@@ -314,7 +314,7 @@
             <strong>{fmt(latestScoringWeek.averageScore, 1)} <em>pts</em></strong>
             <small>Week {latestScoringWeek.week} · {latestScoringWeek.teamCount} teams with recorded scores</small>
           {:else}
-            <strong>—</strong><small>No completed scoring week yet</small>
+            <strong>-</strong><small>No completed scoring week yet</small>
           {/if}
         </article>
       </div>
@@ -340,13 +340,13 @@
           {#if highestAverageWeek}<span>Highest-scoring week: Week {highestAverageWeek.week} · {fmt(highestAverageWeek.averageScore, 1)} average</span>{/if}
         </div>
       {:else}
-        <div class="pulse-empty">Weekly scoring trends will appear after completed team scores are available.</div>
+        <div class="pulse-empty">Scoring trends will show up once teams have completed games.</div>
       {/if}
     </section>
 
     <div class="section-heading rankings-heading">
-      <div><div class="eyebrow">League snapshot · Weeks {weekWindow[0]}–{weekWindow[weekWindow.length - 1]}</div><h2>Power Rankings</h2></div>
-      <p>Rolling {weekWindow.length}-week blend: 60% average-points rank and 40% win-loss rank. Movement compares with the prior window.</p>
+      <div><div class="eyebrow">League snapshot for weeks {weekWindow[0]} through {weekWindow[weekWindow.length - 1]}</div><h2>Power Rankings</h2></div>
+      <p>The rankings use the last {weekWindow.length} weeks. Scoring makes up 60% of each ranking. Wins and losses make up the other 40%. Movement compares each team with its previous ranking period.</p>
     </div>
     <section class="block" aria-label="Power rankings">
       <div class="table-wrap">
@@ -402,7 +402,7 @@
 
     <div class="section-heading analytics-heading">
       <div><div class="eyebrow">Regular-season position</div><h2>Standings Movement</h2></div>
-      <p>Each team’s logo follows its league rank after every completed regular-season week. Rank 1 is the top position.</p>
+      <p>Follow each team’s place in the standings after every completed week. First place is at the top.</p>
     </div>
     <section class="block movement-panel" aria-label="Standings movement chart">
       {#if movementWeeks.length > 0 && movementSeries.length > 0}
@@ -459,10 +459,10 @@
 
     <div class="section-heading analytics-heading">
       <div>
-        <div class="eyebrow">{#if seasonComparisonWeeks.length}Weeks {seasonComparisonWeeks[0]}–{seasonComparisonWeeks[seasonComparisonWeeks.length - 1]}{/if}</div>
+        <div class="eyebrow">{#if seasonComparisonWeeks.length}Weeks {seasonComparisonWeeks[0]} through {seasonComparisonWeeks[seasonComparisonWeeks.length - 1]}{/if}</div>
         <h2>Recent vs Season Average</h2>
       </div>
-      <p>Compare each team’s average across the latest completed weeks with its full-season average. Positive differences indicate a recent scoring increase.</p>
+      <p>See how each team has scored lately compared with its season average. A positive difference means its scoring has gone up.</p>
     </div>
     <section class="block" aria-label="Recent scoring compared with season average">
       {#if seasonComparisonRows.length > 0}
@@ -488,7 +488,7 @@
 
     <div class="section-heading analytics-heading">
       <div><div class="eyebrow">Season-by-season scoring</div><h2>League Scoring History</h2></div>
-      <p>League-wide average team points across completed regular-season team scores in each BFA season.</p>
+      <p>A look at average team scoring in each BFA regular season.</p>
     </div>
     <section class="block history-panel" aria-label="League scoring history chart">
       {#if leagueScoringHistory.length > 0}

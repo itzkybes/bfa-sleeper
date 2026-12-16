@@ -66,7 +66,7 @@
   // Build the "Regular Season MVP Race" mini-leaderboard: top 5 players by
   // cumulative regular-season points (starters_points summed across every
   // regular-season week in the selected season). For each top-5 player we
-  // also compute their rank LAST week so the UI can show a ▲/▼/— arrow.
+  // also compute their rank LAST week so the UI can show a ▲/▼/- arrow.
   $: mvpRace = (() => {
     if (!selectedResult) return null;
     const collected = selectedResult.collectedMatchups || {};
@@ -88,7 +88,7 @@
         const rid = String(entry.roster_id ?? entry.rosterId ?? '');
         const starters = Array.isArray(entry.starters) ? entry.starters : [];
         // SOURCE OF TRUTH: `starters_points` only. We never consult
-        // `player_points` — it includes raw unselected games and would
+        // `player_points` - it includes raw unselected games and would
         // corrupt the MVP race for owners who manually pick a game.
         const sp = entry.starters_points;
         if (!Array.isArray(sp) || !starters.length) continue;
@@ -141,7 +141,7 @@
       const { seasons: chain } = await getSeasonsChain(BASE_LEAGUE_ID);
       seasons = chain;
 
-      // Resolve selected season from URL — default to the active league
+      // Resolve selected season from URL - default to the active league
       // (in_season → complete → newest) so we don't land on a not-yet-drafted
       // pre-draft 2026 league with empty tables.
       const urlParam = $page.url.searchParams.get('season');
@@ -151,7 +151,7 @@
 
       // Compute standings for ALL seasons (so dropdown can switch without
       // refetching) AND fetch the NBA players map for the MVP-race
-      // headshots/names — both in parallel.
+      // headshots/names - both in parallel.
       const [results, players] = await Promise.all([
         Promise.all(chain.map((s) => computeStandingsForLeague(s.league_id))),
         getPlayersNba().catch(() => ({}))
@@ -185,9 +185,9 @@
   <header class="page-head rise">
     <div class="head-row">
       <div>
-        <div class="eyebrow">League · Standings</div>
+        <div class="eyebrow">League Standings</div>
         <h1 class="page-title">Standings</h1>
-        <p class="page-sub">Regular season and playoff records by team. Switch seasons to scrub through league history.</p>
+        <p class="page-sub">See the current regular season and playoff standings. Choose a past season to revisit the race.</p>
       </div>
       <div class="season-form">
         <label for="season-select" class="visually-hidden">Season</label>
@@ -225,7 +225,7 @@
                 <div class="mvp-race-player">{p.playerName}</div>
                 <div class="mvp-race-team">
                   {#if p.teamAvatar}<img class="mvp-race-team-avatar" src={p.teamAvatar} alt={p.teamName} />{/if}
-                  <span class="mvp-race-team-name">{p.teamName ?? '—'}</span>
+                  <span class="mvp-race-team-name">{p.teamName ?? '-'}</span>
                 </div>
               </div>
               <div class="mvp-race-pts num">{p.points.toFixed(1)}<span class="mvp-race-pts-label"> PTS</span></div>
@@ -237,7 +237,7 @@
                 {:else if p.delta < 0}
                   <span class="delta down" title="Moved down {Math.abs(p.delta)} from last week">▼ {Math.abs(p.delta)}</span>
                 {:else}
-                  <span class="delta flat" title="No change from last week">—</span>
+                  <span class="delta flat" title="No change from last week">-</span>
                 {/if}
               </div>
             </li>
@@ -277,13 +277,13 @@
                   <td class="rank-cell"><span class="num rank-num" class:leader-cell={idx === 0}>{idx + 1}</span></td>
                   <td class="col-num" data-testid={`standings-movement-${row.rosterId}`}>
                     {#if standingsMovement.byRoster?.[row.rosterId] == null}
-                      <span class="delta flat" title="Not enough completed weeks to calculate movement">—</span>
+                      <span class="delta flat" title="Not enough completed weeks to calculate movement">-</span>
                     {:else if standingsMovement.byRoster[row.rosterId] > 0}
                       <span class="delta up" title={`Moved up ${standingsMovement.byRoster[row.rosterId]} ${standingsMovement.byRoster[row.rosterId] === 1 ? 'place' : 'places'} since the previous completed week`}>▲ {standingsMovement.byRoster[row.rosterId]}</span>
                     {:else if standingsMovement.byRoster[row.rosterId] < 0}
                       <span class="delta down" title={`Moved down ${Math.abs(standingsMovement.byRoster[row.rosterId])} ${Math.abs(standingsMovement.byRoster[row.rosterId]) === 1 ? 'place' : 'places'} since the previous completed week`}>▼ {Math.abs(standingsMovement.byRoster[row.rosterId])}</span>
                     {:else}
-                      <span class="delta flat" title="No change since the previous completed week">—</span>
+                      <span class="delta flat" title="No change since the previous completed week">-</span>
                     {/if}
                   </td>
                   <td>
@@ -316,14 +316,14 @@
           </table>
         </div>
       {:else}
-        <div class="empty-card">No regular season results.</div>
+        <div class="empty-card">Regular-season results will show up here once games are complete.</div>
       {/if}
     </section>
 
     <section class="standings-block" aria-labelledby="po-h">
       <div class="block-head">
         <h2 id="po-h" class="block-title">Playoffs</h2>
-        <span class="block-sub">Champion pinned 🏆</span>
+        <span class="block-sub">The champion is shown first</span>
       </div>
       {#if playoffDisplay && playoffDisplay.length}
         <div class="table-wrap" data-testid="playoff-standings-table">
@@ -362,7 +362,7 @@
           </table>
         </div>
       {:else}
-        <div class="empty-card">No playoff results.</div>
+        <div class="empty-card">Playoff results will show up here once games are complete.</div>
       {/if}
     </section>
   {/if}

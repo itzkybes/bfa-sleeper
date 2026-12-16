@@ -82,7 +82,7 @@
             seasons: []
           };
         }
-        // Always prefer the most recently seen avatar — seasons iterate
+        // Always prefer the most recently seen avatar - seasons iterate
         // oldest → newest, so the last write wins (the current season's logo).
         if (row.avatar) agg[key].avatar = row.avatar;
         // prefer the more "personal" team name (skip "Roster N")
@@ -310,9 +310,9 @@
 
 <div class="page wrap">
   <header class="page-head rise">
-    <div class="eyebrow">All-Time · Team Records</div>
+    <div class="eyebrow">All-Time Team Records</div>
     <h1 class="page-title">Team Records</h1>
-    <p class="page-sub">The league’s all-time team leaderboard: career records, postseason success, and the biggest and closest matchups.</p>
+    <p class="page-sub">Explore the teams that made BFA history. See career records and championships along with the biggest wins and closest games.</p>
   </header>
 
   {#if loading}
@@ -324,7 +324,7 @@
     <ErrorBoundary {error} onRetry={loadAll} context="team records" />
   {:else}
     <section class="block">
-      <div class="block-head"><h2 class="block-title">Highest Scoring Week — Top 10</h2><span class="block-sub">Top completed team-week scores · regular season + playoffs</span></div>
+      <div class="block-head"><h2 class="block-title">Top 10 Highest Team Scores</h2><span class="block-sub">The highest team scores from completed regular season and playoff weeks.</span></div>
       {#if highestScoringWeeks.length}
         <div class="table-wrap"><table class="bfa-table weekly-record-table">
           <colgroup><col style="width:7%" /><col style="width:37%" /><col style="width:13%" /><col style="width:10%" /><col style="width:15%" /><col style="width:18%" /></colgroup>
@@ -340,7 +340,7 @@
       {:else}<div class="empty-card">No completed regular-season weekly scores yet.</div>{/if}
     </section>
     <section class="block">
-      <div class="block-head"><h2 class="block-title">Lowest Scoring Week — Top 10</h2><span class="block-sub">Lowest completed team-week scores · regular season + playoffs</span></div>
+      <div class="block-head"><h2 class="block-title">Top 10 Lowest Team Scores</h2><span class="block-sub">The lowest team scores from completed regular season and playoff weeks.</span></div>
       {#if lowestScoringWeeks.length}
         <div class="table-wrap"><table class="bfa-table weekly-record-table">
           <colgroup><col style="width:7%" /><col style="width:37%" /><col style="width:13%" /><col style="width:10%" /><col style="width:15%" /><col style="width:18%" /></colgroup>
@@ -358,7 +358,7 @@
     <section class="block">
       <div class="block-head">
         <h2 class="block-title">Best Single-Season Records</h2>
-        <span class="block-sub">Completed seasons · win % → wins → PF</span>
+        <span class="block-sub">Completed seasons, ranked by win percentage, wins, then points scored</span>
       </div>
       {#if singleSeasonRecords.length}
         <div class="table-wrap">
@@ -377,7 +377,7 @@
                       </div>
                     </div>
                   </td>
-                  <td class="col-num"><span class="num">{row.wins}–{row.losses}</span></td>
+                  <td class="col-num"><span class="num">{row.wins}-{row.losses}</span></td>
                   <td class="col-num"><span class="num" class:leader-cell={idx === 0}>{row.winPct.toFixed(1)}%</span></td>
                   <td class="col-num"><span class="num">{row.pf.toFixed(2)}</span></td>
                   <td class="col-num"><span class="num muted">{row.pa.toFixed(2)}</span></td>
@@ -394,8 +394,8 @@
 
     <section class="block">
       <div class="block-head">
-        <h2 class="block-title">Regular Season — Career Totals</h2>
-        <span class="block-sub">Sorted by Wins → PF</span>
+        <h2 class="block-title">Regular Season Career Totals</h2>
+        <span class="block-sub">Ranked by wins, then points scored</span>
       </div>
       {#if aggregatedRegular.length}
         <div class="table-wrap">
@@ -436,7 +436,7 @@
     <section class="block">
       <div class="block-head">
         <h2 class="block-title">Playoff Career Records</h2>
-        <span class="block-sub">Championships → wins → points for</span>
+        <span class="block-sub">Ranked by championships, wins, then points scored</span>
       </div>
       {#if aggregatedPlayoff.length}
         <div class="table-wrap">
@@ -465,7 +465,7 @@
                     {#if (row.championships || 0) > 0}
                       <span class="num title-count" class:leader-cell={idx === 0}>{row.championships}</span>
                     {:else}
-                      <span class="num muted">—</span>
+                      <span class="num muted">-</span>
                     {/if}
                   </td>
                   <td class="col-num"><span class="num">{row.wins}</span></td>
@@ -485,7 +485,7 @@
     </section>
 
     <section class="block">
-      <div class="block-head"><h2 class="block-title">Most Weekly League Lows</h2><span class="block-sub">Lowest team total in each regular-season week · ties count</span></div>
+      <div class="block-head"><h2 class="block-title">Most Weekly League Lows</h2><span class="block-sub">How often each team finished with the lowest score in a regular-season week. Ties count.</span></div>
       {#if lowestWeeklyTotals.length}
         <div class="table-wrap low-weeks-wrap"><table class="bfa-table low-weeks-table">
           <colgroup><col class="lw-rank-col" /><col class="lw-team-col" /><col class="lw-count-col" /><col class="lw-weeks-col" /></colgroup>
@@ -511,7 +511,7 @@
     </section>
     <div class="margins-grid">
       <section class="block">
-        <div class="block-head"><h2 class="block-title">Largest Margins</h2><span class="block-sub">Top 10 blowouts</span></div>
+        <div class="block-head"><h2 class="block-title">Largest Margins</h2><span class="block-sub">The 10 biggest wins in league history</span></div>
         {#if marginsLargest.length}
           <div class="margin-list">
             {#each marginsLargest as row}
@@ -530,7 +530,7 @@
       </section>
 
       <section class="block">
-        <div class="block-head"><h2 class="block-title">Smallest Margins</h2><span class="block-sub">Top 10 nailbiters</span></div>
+        <div class="block-head"><h2 class="block-title">Smallest Margins</h2><span class="block-sub">The 10 closest games in league history</span></div>
         {#if marginsSmallest.length}
           <div class="margin-list">
             {#each marginsSmallest as row}

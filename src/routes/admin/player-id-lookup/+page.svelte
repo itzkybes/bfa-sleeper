@@ -3,7 +3,7 @@
 
   Tooling page: search the full Sleeper NBA player map and grab a player's
   Sleeper player_id. The player_id is what `/static/season_matchups/*.json`
-  uses in the `starters` arrays — handy when you need to manually patch
+  uses in the `starters` arrays - handy when you need to manually patch
   per-player scoring for a historical week.
 -->
 <script>
@@ -55,7 +55,7 @@
     }
   }
 
-  // Reactive filter — keep result list short or cap when query is empty.
+  // Reactive filter - keep result list short or cap when query is empty.
   $: results = (() => {
     if (!query.trim()) return allPlayers.slice(0, 50);
     const q = fold(query.trim());
@@ -85,9 +85,9 @@
 
 <div class="page wrap">
   <header class="page-head rise">
-    <div class="eyebrow">Admin · Tooling</div>
+    <div class="eyebrow">Admin Tools</div>
     <h1 class="page-title">Player ID Lookup</h1>
-    <p class="page-sub">Find a Sleeper <code>player_id</code> by name. These ids show up in the <code>starters</code> arrays of <code>/static/season_matchups/*.json</code> — useful when manually patching per-player scoring.</p>
+    <p class="page-sub">Enter a player’s name to find the Sleeper <code>player_id</code>. These IDs are stored in the <code>starters</code> arrays in <code>/static/season_matchups/*.json</code>. Use an ID when you need to update a player’s score by hand.</p>
   </header>
 
   {#if loading}

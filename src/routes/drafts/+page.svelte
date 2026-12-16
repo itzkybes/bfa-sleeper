@@ -112,7 +112,7 @@
       String(pick.roster_id) === String(originalRosterId)
     );
     const holderId = String(traded?.owner_id ?? originalRosterId);
-    return meta?.team_name || (holderId ? 'Roster ' + holderId : '—');
+    return meta?.team_name || (holderId ? 'Roster ' + holderId : '-');
   }
 
   async function loadAll() {
@@ -223,9 +223,9 @@
 
 <div class="page wrap">
   <header class="page-head rise">
-    <div class="eyebrow">League history · Future planning</div>
+    <div class="eyebrow">BFA Draft History and Future Planning</div>
     <h1 class="page-title">Drafts</h1>
-    <p class="page-sub">Browse completed BFA drafts and preview next season's draft order using standings and Sleeper's traded-pick ledger.</p>
+    <p class="page-sub">Browse past BFA drafts and preview next season’s draft order. The preview also accounts for picks that have changed hands.</p>
   </header>
 
   {#if loading}
@@ -242,7 +242,7 @@
       <div class="panel-head">
         <div>
           <h2>Historical drafts</h2>
-          <p>Actual Sleeper draft picks, grouped by round and season.</p>
+          <p>Each season’s draft picks are grouped by round.</p>
         </div>
       </div>
       <div class="filters">
@@ -257,14 +257,14 @@
       </div>
 
       {#if !selectedArchive?.drafts?.length}
-        <div class="empty-state">No Sleeper draft records were returned for this season. Draft history is shown only when Sleeper has an associated draft object.</div>
+        <div class="empty-state">Sleeper hasn’t provided draft details for this season. A draft will appear here once Sleeper has a record for it.</div>
       {:else if !selectedDraft?.picks?.length}
-        <div class="empty-state">This draft has no pick records available from Sleeper.</div>
+        <div class="empty-state">Sleeper hasn’t provided the pick details for this draft.</div>
       {:else}
         <div class="draft-meta">
           <span>{formatPickType(selectedDraft.info)}</span>
           <span>{selectedDraft.picks.length} picks</span>
-          <span>{selectedDraft.info.settings?.rounds || draftRounds.length || '—'} rounds</span>
+          <span>{selectedDraft.info.settings?.rounds || draftRounds.length || '-'} rounds</span>
           <span>Draft date: {dateLabel(selectedDraft.info.start_time)}</span>
         </div>
         {#each draftRounds as round}
@@ -273,7 +273,7 @@
             <div class="pick-list">
               {#each round.picks as pick}
                 <article class="pick-row">
-                  <span class="pick-number">#{pick.pick_no || '—'}</span>
+                  <span class="pick-number">#{pick.pick_no || '-'}</span>
                   <div class="pick-player">
                     <span class="player-avatar">
                       <span class="avatar-fallback">{playerInitials(pick)}</span>
@@ -307,7 +307,7 @@
       <div class="panel-head">
         <div>
           <h2>{projectionSeason} projected draft</h2>
-          <p>{projectionRoundCount} rounds · {projectionIsFinal ? 'Finalized' : 'Provisional'}</p>
+          <p>{projectionRoundCount} rounds. {projectionIsFinal ? 'Finalized' : 'Provisional'}</p>
         </div>
         <span class="projection-tag" class:final={projectionIsFinal}>{projectionIsFinal ? 'Final order' : 'Live projection'}</span>
       </div>
@@ -355,7 +355,7 @@
           {/each}
         </div>
       {:else}
-        <div class="empty-state">Standings are not available for a draft-order projection yet.</div>
+        <div class="empty-state">The draft order preview will be available once standings are ready.</div>
       {/if}
 
       <div class="future-picks">
@@ -387,10 +387,10 @@
             </div>
           {/each}
         {:else}
-          <p class="empty-inline">No traded picks for {projectionSeason} were returned by Sleeper.</p>
+          <p class="empty-inline">Sleeper hasn’t reported any traded picks for {projectionSeason}.</p>
         {/if}
       </div>
-      <p class="fine-print">The projection applies the BFA rule that the last-place team picks first and the champion picks last. It uses the most recent completed Sleeper draft type and round count as a planning assumption; the actual next draft can differ. Snake drafts reverse the order each round. “Original slot” is the standings-based position; “Pick currently held by” reflects traded picks for the selected round.</p>
+      <p class="fine-print">The last-place team picks first in the BFA draft. The champion picks last. This preview uses the format and round count from the most recent completed Sleeper draft. The actual draft may be different. Snake drafts reverse the order each round. “Original slot” shows a team’s place in the standings. “Current holder” shows which team owns the pick after trades.</p>
     </section>
   {/if}
 </div>

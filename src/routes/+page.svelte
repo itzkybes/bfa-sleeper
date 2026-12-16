@@ -1,4 +1,4 @@
-<!-- src/routes/+page.svelte — Home: hero + Rando Player spotlight + Recent Transactions -->
+<!-- src/routes/+page.svelte - Home: hero + Rando Player spotlight + Recent Transactions -->
 <script>
   import { onMount } from 'svelte';
   import {
@@ -135,7 +135,7 @@
     loading = true;
     error = null;
     try {
-      // Resolve which league_id is "live" — newest in_season league preferred,
+      // Resolve which league_id is "live" - newest in_season league preferred,
       // else newest complete league, else newest overall.
       if (!leagueOverride) {
         try {
@@ -285,14 +285,13 @@
 
   <div class="wrap hero-inner">
     <div class="hero-copy rise">
-      <div class="eyebrow">{seasonLabel ? `Season ${seasonLabel} / ${String(Number(seasonLabel) + 1).slice(-2)} · Live` : 'Live'}</div>
+      <div class="eyebrow">{seasonLabel ? `Season ${seasonLabel} to ${String(Number(seasonLabel) + 1).slice(-2)} Live` : 'Live'}</div>
       <h1 class="hero-title">
         Welcome to the<br />
         <span class="title-accent">Badger Bowl</span>
       </h1>
       <p class="hero-sub">
-        Track rosters, standings, matchups, and league records. Real-time data straight from Sleeper —
-        no fluff, just the cold hard buckets.
+        Keep up with rosters, standings, matchups, and league records. Everything comes straight from Sleeper. No fluff. Just the cold hard buckets.
       </p>
       <div class="hero-actions">
         <a class="btn primary" href="/rosters" data-testid="hero-cta-rosters">View Rosters →</a>
@@ -368,7 +367,7 @@
   <SectionHeader
     eyebrow="League Activity"
     title="Recent Transactions"
-    description="The latest completed moves across the league."
+    description="Here are the latest moves around the league."
     titleId="activity-h"
     meta={!transactionsLoading && visibleTransactions.length ? `${visibleTransactions.length} latest moves` : ''}
   />
@@ -383,9 +382,9 @@
   {#if transactionsLoading}
     <SkeletonLoader variant="row" count={3} />
   {:else if !recentTransactions.length}
-    <div class="empty-card" data-testid="transactions-empty">No completed transactions yet.</div>
+    <div class="empty-card" data-testid="transactions-empty">No one has made a move yet.</div>
   {:else if !visibleTransactions.length}
-    <div class="empty-card">No activity in this category yet.</div>
+    <div class="empty-card">Nothing to show here just yet.</div>
   {:else}
     <div class="activity-list" data-testid="transactions-list">
       {#each visibleTransactions as transaction (transaction.id)}
@@ -448,7 +447,7 @@
                     </div>
                   {/if}
                   {#if !side.adds.length && !side.drops.length && !side.picksIn.length && !side.picksOut.length && !side.cashIn}
-                    <span class="activity-no-details">Transaction details unavailable.</span>
+                    <span class="activity-no-details">Transaction details aren’t available.</span>
                   {/if}
                 </div>
               </div>

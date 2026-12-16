@@ -37,7 +37,23 @@ const __dirname = path.dirname(__filename);
 const STATIC_DIR = path.resolve(__dirname, '..', 'static', 'season_matchups');
 
 const BASE = 'https://api.sleeper.app/v1';
-const ANCHOR_LEAGUE_ID = '1219816671624048640'; // current-season anchor (matches BASE_LEAGUE_ID in sleeperClient)
+const ANCHOR_LEAGUE_ID = '1219816671624048640'; // known league used to discover the BFA season chain
+
+/**
+ * Choose the season the scheduled weekly sync should update.
+ * The configured anchor can become historical as Sleeper creates a new
+ * league each year, so prefer the newest season marked in_season. When no
+ * season is active, fall back to the newest discovered season. The caller
+ * safely exits when that season is already complete.
+ */
+export function selectCurrentSeason(seasons = []) {
+  if (!Array.isArray(seasons) || seasons.length === 0) return null;
+
+  const newestFirst = [...seasons].sort(
+    (a, b) => Number(b?.season || 0) - Number(a?.season || 0)
+  );
+  return newestFirst.find((season) => season?.status === 'in_season') || newestFirst[0] || null;
+}
 
 /**
  * Return Sleeper's team-level total only. A league commissioner override
@@ -450,7 +466,14 @@ async function main() {
   }
 
   if (syncCurrentWeek) {
-    const currentSeason = seasons.find((s) => String(s.league_id) === String(ANCHOR_LEAGUE_ID)) || seasons[seasons.length - 1];
+    const currentSeason = selectCurrentSeason(seasons);
+    if (!currentSeason) {
+      console.log('No BFA season was found for the scheduled weekly refresh.');
+      return;
+    }
+    console.log(
+      `  Selected season: ${currentSeason.season}  league_id=${currentSeason.league_id}  status=${currentSeason.status ?? 'unknown'}  current_leg=${currentSeason.current_leg ?? 'unknown'}`
+    );
     await syncCurrentCompletedWeek(currentSeason);
     return;
   }

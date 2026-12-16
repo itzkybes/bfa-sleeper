@@ -67,9 +67,9 @@
 
 <div class="page wrap">
   <header class="page-head rise">
-    <div class="eyebrow">Commissioner tools · Quality checks</div>
+    <div class="eyebrow">Commissioner Quality Checks</div>
     <h1 class="page-title">Data Integrity</h1>
-    <p class="page-sub">Read-only checks for the season matchup snapshots used across BFA standings, records, player leaders, and historical recaps.</p>
+    <p class="page-sub">Check the matchup data behind BFA standings and records. The page also checks player leaders and weekly recaps. It only reports problems and never changes the data.</p>
   </header>
 
   {#if loading}
@@ -87,7 +87,7 @@
           {/each}
         </select>
       </label>
-      <div class="last-run">Last checked: {lastRun ? lastRun.toLocaleString() : '—'}</div>
+      <div class="last-run">Last checked: {lastRun ? lastRun.toLocaleString() : '-'}</div>
       <button class="btn" type="button" on:click={runAudit}>Run checks again</button>
     </div>
 
@@ -111,7 +111,7 @@
         <div class="report-head">
           <div>
             <h2>{report.season} season</h2>
-            <p>{report.leagueName} · {report.leagueStatus} · {report.checkedWeeks}/{report.expectedWeeks || 0} completed weeks checked</p>
+            <p>{report.leagueName} is {report.leagueStatus}. {report.checkedWeeks} of {report.expectedWeeks || 0} completed weeks checked.</p>
           </div>
           <span class="status" class:ok={report.status === 'ok'} class:warning={report.status === 'warning'} class:error={report.status === 'error'}>
             {statusLabel(report.status)}
@@ -135,7 +135,7 @@
 
     <div class="notice">
       <strong>What these checks cover</strong>
-      Missing snapshots and completed weeks, matchup row counts, duplicate matchup IDs and team roster appearances, missing numeric team scores, missing starter score arrays, starter/score array alignment, and snapshot playoff metadata. The in-progress fantasy week and future weeks are intentionally excluded. This is a public, read-only diagnostic page—not an authenticated commissioner console—and it does not change files or Sleeper data.
+      Checks include missing weekly files, matchup counts, duplicate matchups or team appearances, missing scores, starter data, and playoff details. The current week and future weeks are left out until they’re complete. This page is public and read-only. It doesn’t change files or Sleeper data.
     </div>
   {/if}
 </div>

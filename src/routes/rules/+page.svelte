@@ -173,9 +173,9 @@
 
 <div class="page wrap">
   <header class="page-head rise">
-    <div class="eyebrow">League · Documentation</div>
+    <div class="eyebrow">League Rules and Scoring</div>
     <h1 class="page-title">Rules &amp; Scoring</h1>
-    <p class="page-sub">The league rulebook and Sleeper scoring configuration. Select a season to see its historical schedule and playoff format.</p>
+    <p class="page-sub">Learn how BFA works and how scoring is calculated. Choose a season to see its schedule and playoff format.</p>
   </header>
 
   {#if loading}
@@ -221,7 +221,7 @@
     <section class="block" data-testid="rules-scoring">
       <div class="block-head">
         <h2 class="block-title">Scoring System</h2>
-        <div class="meta-line">Sleeper settings · Season {league?.season ?? '—'}</div>
+        <div class="meta-line">Sleeper settings · Season {league?.season ?? '-'}</div>
       </div>
       {#if Object.keys(groupedScoring).length}
         <div class="scoring-grid">
@@ -265,7 +265,7 @@
       </section>
     {/each}
 
-    <p class="rules-note">The selected season controls the historical regular-season length and playoff/Toilet Bowl field sizes. Keeper, trade, and waiver bullets describe the BFA operating rules.</p>
+    <p class="rules-note">Choosing a season updates the length of the regular season and the number of playoff and Toilet Bowl teams. Keeper rules apply every season. The same goes for trade and waiver rules.</p>
   {/if}
 </div>
 

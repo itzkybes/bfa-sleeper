@@ -24,6 +24,12 @@ on:
         description: "Comma-separated seasons for full-season mode; leave blank to regenerate every discovered season"
         required: false
         type: string
+  push:
+    branches:
+      - main
+    paths:
+      - scripts/regenerate-season-matchups.mjs
+      - .github/workflows/sync-season-matchups.yml
   schedule:
     - cron: "20 9 * * 1"
 
@@ -57,7 +63,7 @@ jobs:
           INPUT_WEEK: ${{ inputs.week }}
           INPUT_YEARS: ${{ inputs.years }}
         run: |
-          if [[ "$EVENT_NAME" == "schedule" || "$OPERATION" == "current-week" ]]; then
+          if [[ "$EVENT_NAME" == "schedule" || "$EVENT_NAME" == "push" || "$OPERATION" == "current-week" ]]; then
             node scripts/regenerate-season-matchups.mjs --current-week
             echo "description=latest finalized week" >> "$GITHUB_OUTPUT"
           elif [[ "$OPERATION" == "week" ]]; then

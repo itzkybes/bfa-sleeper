@@ -161,14 +161,14 @@
 
   function bracketSeed(rosterId) {
     const seed = bracketData.regularSeasonSeeds?.[String(rosterId)];
-    return seed ? `#${seed}` : '—';
+    return seed ? `#${seed}` : '-';
   }
 
   function bracketScore(round, rosterId) {
     if (rosterId == null) return null;
     const week = Number(bracketData.playoffStart) + Number(round) - 1;
     const value = bracketData.scoresByWeek?.[String(week)]?.[String(rosterId)];
-    return Number.isFinite(Number(value)) ? formatNumber(Number(value)) : '—';
+    return Number.isFinite(Number(value)) ? formatNumber(Number(value)) : '-';
   }
 
   function bracketMatchesForDisplay(bracket) {
@@ -328,9 +328,9 @@
   <header class="page-head rise">
     <div class="head-row">
       <div>
-        <div class="eyebrow">Honors · Season {selectedSeason}</div>
+        <div class="eyebrow">Season {selectedSeason} Honors</div>
         <h1 class="page-title">Honor Hall</h1>
-        <p class="page-sub">Final placements derived from the playoff window.</p>
+        <p class="page-sub">Review the final results from each season. See the champion and every team’s final placement.</p>
       </div>
       <div>
         <label for="season-select" class="visually-hidden">Season</label>
@@ -354,7 +354,7 @@
           <div class="card-eyebrow">Champion</div>
           <img class="champion-avatar" src={avatarOrPlaceholder(champion.avatar, champion.team_name)} alt={champion.team_name} />
           <div class="champion-name">{champion.team_name}</div>
-          <div class="champion-owner">{#if champion.owner_name}{champion.owner_name} · {/if}Seed #{champion.seed ?? '—'}</div>
+          <div class="champion-owner">{#if champion.owner_name}{champion.owner_name} · {/if}Seed #{champion.seed ?? '-'}</div>
         </div>
       {/if}
 
@@ -365,7 +365,7 @@
           <div class="card-eyebrow">Biggest Loser</div>
           <img class="champion-avatar" src={avatarOrPlaceholder(biggestLoser.avatar, biggestLoser.team_name)} alt={biggestLoser.team_name} />
           <div class="champion-name dim">{biggestLoser.team_name}</div>
-          <div class="champion-owner">{#if biggestLoser.owner_name}{biggestLoser.owner_name} · {/if}Seed #{biggestLoser.seed ?? '—'}</div>
+          <div class="champion-owner">{#if biggestLoser.owner_name}{biggestLoser.owner_name} · {/if}Seed #{biggestLoser.seed ?? '-'}</div>
         </div>
       {/if}
 
@@ -373,9 +373,9 @@
         <div class="bento-card mvp-card" data-testid="finals-mvp-card">
           <div class="card-eyebrow">Finals MVP</div>
           <img class="mvp-headshot" src={playerHeadshot(finalsMvp.playerId) || avatarOrPlaceholder(finalsMvp.roster_meta?.team_avatar, finalsMvp.playerName)} alt={finalsMvp.playerName} on:error={(e) => (e.currentTarget.src = avatarOrPlaceholder(finalsMvp.roster_meta?.team_avatar, finalsMvp.playerName))} />
-          <div class="mvp-name">{finalsMvp.playerName ?? '—'}</div>
+          <div class="mvp-name">{finalsMvp.playerName ?? '-'}</div>
           <div class="mvp-pts num">{formatNumber(finalsMvp.points)}<span class="pts-suffix"> PTS</span></div>
-          <div class="mvp-sub">{finalsMvp.roster_meta?.owner_name ?? `Roster ${finalsMvp.rosterId ?? '—'}`}</div>
+          <div class="mvp-sub">{finalsMvp.roster_meta?.owner_name ?? `Roster ${finalsMvp.rosterId ?? '-'}`}</div>
         </div>
       {/if}
 
@@ -383,9 +383,9 @@
         <div class="bento-card mvp-card" data-testid="playoffs-mvp-card">
           <div class="card-eyebrow">Playoffs MVP</div>
           <img class="mvp-headshot" src={playerHeadshot(playoffsMvp.playerId) || avatarOrPlaceholder(playoffsMvp.roster_meta?.team_avatar, playoffsMvp.playerName)} alt={playoffsMvp.playerName} on:error={(e) => (e.currentTarget.src = avatarOrPlaceholder(playoffsMvp.roster_meta?.team_avatar, playoffsMvp.playerName))} />
-          <div class="mvp-name">{playoffsMvp.playerName ?? '—'}</div>
+          <div class="mvp-name">{playoffsMvp.playerName ?? '-'}</div>
           <div class="mvp-pts num">{formatNumber(playoffsMvp.points)}<span class="pts-suffix"> PTS</span></div>
-          <div class="mvp-sub">{playoffsMvp.roster_meta?.owner_name ?? `Roster ${playoffsMvp.rosterId ?? '—'}`}</div>
+          <div class="mvp-sub">{playoffsMvp.roster_meta?.owner_name ?? `Roster ${playoffsMvp.rosterId ?? '-'}`}</div>
         </div>
       {/if}
 
@@ -393,15 +393,15 @@
         <div class="bento-card mvp-card" data-testid="regular-mvp-card">
           <div class="card-eyebrow">Regular Season MVP</div>
           <img class="mvp-headshot" src={playerHeadshot(regularMvp.playerId) || avatarOrPlaceholder(regularMvp.roster_meta?.team_avatar, regularMvp.playerName)} alt={regularMvp.playerName} on:error={(e) => (e.currentTarget.src = avatarOrPlaceholder(regularMvp.roster_meta?.team_avatar, regularMvp.playerName))} />
-          <div class="mvp-name">{regularMvp.playerName ?? '—'}</div>
+          <div class="mvp-name">{regularMvp.playerName ?? '-'}</div>
           <div class="mvp-pts num">{formatNumber(regularMvp.points)}<span class="pts-suffix"> PTS</span></div>
-          <div class="mvp-sub">{regularMvp.roster_meta?.owner_name ?? `Roster ${regularMvp.rosterId ?? '—'}`}</div>
+          <div class="mvp-sub">{regularMvp.roster_meta?.owner_name ?? `Roster ${regularMvp.rosterId ?? '-'}`}</div>
         </div>
       {/if}
     </section>
 
     <section class="block bracket-section" data-testid="season-brackets">
-      <div class="block-head"><h2 class="block-title">Season Brackets</h2><span class="block-sub">{bracketData.playoffTeams}-team championship field</span></div>
+      <div class="block-head"><h2 class="block-title">Season Brackets</h2><span class="block-sub">{bracketData.playoffTeams} teams competing for the title</span></div>
       <div class="bracket-grid">
         {#each [{ key: 'winners', title: 'Championship Playoff Bracket', type: 'winners' }, { key: 'losers', title: 'Toilet Bowl Bracket', type: 'losers' }] as bracket}
           <div class="bracket-column" data-testid={bracket.type === 'winners' ? 'championship-bracket' : 'toilet-bowl-bracket'}>
@@ -432,7 +432,7 @@
             <span class="bracket-score num">{bracketScore(round.round, rosterId)}</span>
           </div>
         {:else}
-          <div class="bracket-team bracket-empty"><span class="bracket-seed">—</span><span>—</span><span class="bracket-score">—</span></div>
+          <div class="bracket-team bracket-empty"><span class="bracket-seed">-</span><span>-</span><span class="bracket-score">-</span></div>
         {/if}
       {/each}
     </div>
@@ -466,7 +466,7 @@
                                     <span class="bracket-score num">{bracketScore(consolationRound.round, rosterId)}</span>
                                   </div>
                                 {:else}
-                                  <div class="bracket-team bracket-empty"><span class="bracket-seed">—</span><span>—</span><span class="bracket-score">—</span></div>
+                                  <div class="bracket-team bracket-empty"><span class="bracket-seed">-</span><span>-</span><span class="bracket-score">-</span></div>
                                 {/if}
                               {/each}
                             </div>
@@ -477,14 +477,14 @@
                   </div>
                 </div>
               {/if}
-            {:else}<div class="empty-card">Bracket results are not available for this season.</div>{/if}
+            {:else}<div class="empty-card">Bracket results aren’t available for this season.</div>{/if}
           </div>
         {/each}
       </div>
-      <p class="bracket-note">The main bracket shows the advancement path. Placement and consolation games are grouped separately below.</p>
+      <p class="bracket-note">The main bracket shows the race for the championship. Placement games have their own section below.</p>
     </section>
     <section class="block">
-      <div class="block-head"><h2 class="block-title">Final Standings</h2><span class="block-sub">Playoff results · champion pinned</span></div>
+      <div class="block-head"><h2 class="block-title">Final Standings</h2><span class="block-sub">Final playoff results, with the champion shown first</span></div>
       {#if finalStandings.length}
         <ol class="standings-list" data-testid="honor-standings-list">
           {#each finalStandings as row, idx (row.rosterId)}
@@ -492,7 +492,7 @@
               <div class="rank-col num">{row.rank}{#if placeEmoji(row.rank)}<span class="medal">{placeEmoji(row.rank)}</span>{/if}</div>
               <img class="team-avatar small" src={avatarOrPlaceholder(row.avatar, row.team_name)} alt={row.team_name} />
               <div class="team-meta"><div class="team-name">{row.team_name}</div><div class="team-owner">{row.owner_name ?? `Roster ${row.rosterId}`}</div></div>
-              <div class="seed-col"><span class="num">#{row.seed ?? '—'}</span><span class="seed-label">Seed</span></div>
+              <div class="seed-col"><span class="num">#{row.seed ?? '-'}</span><span class="seed-label">Seed</span></div>
             </li>
           {/each}
         </ol>
@@ -510,12 +510,12 @@
 
   .bento { display: grid; grid-template-columns: 2fr 1fr 1fr; grid-template-rows: auto auto; gap: 0.85rem; margin-bottom: 2rem; }
   .bento-card { position: relative; padding: 1.75rem 1.5rem; background: var(--surface-1); border: 1px solid var(--border-subtle); border-radius: var(--r-sm); overflow: hidden; transition: box-shadow var(--t-fast); }
-  /* No hover effect on non-champion cards — they stay flat. The champion
+  /* No hover effect on non-champion cards - they stay flat. The champion
      card's hover shadow rule lives below. */
 
   /* Only the Champion card keeps its gold treatment. Every other bento
      card (Biggest Loser + the three MVP cards) is rendered as a neutral
-     surface — no tint, no glow, no hover lift — per design feedback. */
+     surface - no tint, no glow, no hover lift - per design feedback. */
   .champion-card {
     grid-row: span 2;
     border-color: var(--gold);
@@ -526,13 +526,13 @@
     display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
     min-height: 320px;
   }
-  /* No hover state on the champion card — it stays static even on mouseover. */
+  /* No hover state on the champion card - it stays static even on mouseover. */
   .champion-trophy { font-size: 4rem; margin-bottom: 0.5rem; line-height: 1; }
 
-  .loser-card { /* neutral — no tint or glow */ }
+  .loser-card { /* neutral - no tint or glow */ }
   .loser-icon { font-size: 2rem; margin-bottom: 0.4rem; line-height: 1; }
 
-  .mvp-card { /* neutral — no tint or glow */ }
+  .mvp-card { /* neutral - no tint or glow */ }
 
   .card-corner { position: absolute; top: 1rem; right: 1rem; }
   .rank-tag { font-size: 1.4rem; color: var(--text-tertiary); }
