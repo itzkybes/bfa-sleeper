@@ -20,7 +20,8 @@ export function buildTeamFromStatic(team, score, rosterMap = {}) {
   // A top-level matchup score is the saved BFA override. Otherwise prefer
   // Sleeper's commissioner total, then its league-calculated team total.
   // Player starter scores are never added to reconstruct a team total.
-  const explicitScore = score ?? team.custom_points ?? team.points ?? team.score;
+  const explicitScore = [score, team.custom_points, team.points, team.score]
+    .find((candidate) => candidate != null && candidate !== '' && Number.isFinite(Number(candidate)));
   const value = explicitScore != null ? Number(explicitScore) : null;
   return {
     rosterId: rid,
