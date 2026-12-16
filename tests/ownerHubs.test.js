@@ -334,3 +334,32 @@ test('Owner Hub excludes missing team totals from scoring averages and head-to-h
   assert.equal(owner.headToHeadRecords[0].games, 1);
   assert.equal(owner.headToHeadRecords[0].wins, 1);
 });
+
+
+test('Owner Hub does not assign a league low from a partially scored week', () => {
+  const result = buildOwnerHubs(
+    [{
+      leagueSeason: '2026',
+      playoffStart: 19,
+      playoffEnd: 21,
+      regularStandings: [
+        { rosterId: '1', wins: 1, losses: 0, pf: 100, pa: 90 },
+        { rosterId: '2', wins: 0, losses: 1, pf: 90, pa: 100 },
+      ],
+      rosterMap: {
+        1: { owner_username: 'owner-one' },
+        2: { owner_username: 'owner-two' },
+      },
+      collectedMatchups: {
+        1: [
+          { roster_id: '1', matchup_id: 'week-1', __final_score: 100 },
+          { roster_id: '2', matchup_id: 'week-1' },
+        ],
+      },
+    }],
+    [{ season: '2026' }]
+  );
+
+  assert.equal(result['owner-one'].leagueLowestWeeks, 0);
+  assert.equal(result['owner-two'].leagueLowestWeeks, 0);
+});
