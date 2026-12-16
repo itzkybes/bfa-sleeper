@@ -10,7 +10,7 @@ export const HARDCODED_CHAMPIONS = {
   2024: 'riguy506',
 };
 
-const FINAL_PLAYOFF_ROUND = 3;
+const DEFAULT_PLAYOFF_ROUNDS = 3;
 
 function asRosterId(value) {
   return value == null ? null : String(value);
@@ -33,13 +33,13 @@ function getFinalRound(matches) {
   return rounds.length ? Math.max(...rounds) : 0;
 }
 
-function getChampionshipMatch(winnersBracket) {
+function getChampionshipMatch(winnersBracket, expectedFinalRound = DEFAULT_PLAYOFF_ROUNDS) {
   const matches = Array.isArray(winnersBracket) ? winnersBracket : [];
   const finalRound = getFinalRound(matches);
 
   // BFA playoffs always run three rounds. A p=1 game in round one or two is
   // a quarterfinal or semifinal, not the championship.
-  if (finalRound !== FINAL_PLAYOFF_ROUND) return null;
+  if (finalRound !== Number(expectedFinalRound)) return null;
 
   return matches.find((match) =>
     Number(match?.r) === finalRound &&
@@ -97,7 +97,22 @@ function assignPlacementPair(assignments, usedRanks, usedRosters, match, winnerR
 function assignWinnersBracketPlacements(winnersBracket, context) {
   const matches = Array.isArray(winnersBracket) ? winnersBracket : [];
   const finalRound = getFinalRound(matches);
-  if (finalRound !== FINAL_PLAYOFF_ROUND) return;
+  if (finalRound !== context.playoffRounds) return;
+
+  // In the six-team championship format, the 5th/6th game is played in
+  // the semifinal round. For the eight-team format, those positions are
+  // decided by the final-round p=5 and p=7 games.
+  if (context.playoffTeamCount === 6) {
+    const priorRoundPlacement = matches.filter((match) =>
+      Number(match?.r) === finalRound - 1 && Number(match?.p) > 1
+    );
+    for (const match of priorRoundPlacement) {
+      assignPlacementPair(
+        context.assignments, context.usedRanks, context.usedRosters,
+        match, 5, context.totalRosters, context.knownRosters
+      );
+    }
+  }
 
   const finalMatches = matches.filter((match) => Number(match?.r) === finalRound);
   for (const match of finalMatches) {
@@ -118,7 +133,7 @@ function assignWinnersBracketPlacements(winnersBracket, context) {
 function assignSixTeamToiletBowlPlacements(losersBracket, context) {
   const matches = Array.isArray(losersBracket) ? losersBracket : [];
   const finalRound = getFinalRound(matches);
-  if (finalRound !== FINAL_PLAYOFF_ROUND) return;
+  if (finalRound !== context.playoffRounds) return;
   const finalRoundMatches = matches.filter((match) => Number(match?.r) === finalRound);
   const usesOrdinalFinalLabels = finalRoundMatches.some((match) => {
     const value = Number(match?.p);
@@ -133,13 +148,13 @@ function assignSixTeamToiletBowlPlacements(losersBracket, context) {
     // Round two's p>1 game is the 9th/10th placement game. The p=1 games
     // in that round are the Toilet Bowl semifinals.
     if (round === finalRound - 1 && place > 1) {
-      winnerRank = 9;
+      winnerRank = context.playoffTeamCount + 1;
     } else if (round === finalRound && (place === 3 || (usesOrdinalFinalLabels && place === 2))) {
       // The semifinal winners play for 11th/12th.
-      winnerRank = 11;
+      winnerRank = context.playoffTeamCount + 3;
     } else if (round === finalRound && place === 1) {
       // The Toilet Bowl championship loser finishes last. Its winner is 13th.
-      winnerRank = 13;
+      winnerRank = context.playoffTeamCount + 5;
     }
 
     if (winnerRank != null) {
@@ -159,7 +174,7 @@ function assignSixTeamToiletBowlPlacements(losersBracket, context) {
 function assignEightTeamToiletBowlPlacements(losersBracket, context) {
   const matches = Array.isArray(losersBracket) ? losersBracket : [];
   const finalRound = getFinalRound(matches);
-  if (finalRound !== FINAL_PLAYOFF_ROUND) return;
+  if (finalRound !== context.playoffRounds) return;
 
   const finalMatches = matches.filter((match) => Number(match?.r) === finalRound);
   const usesOrdinalLabels = finalMatches.some((match) => {
@@ -187,10 +202,10 @@ function assignEightTeamToiletBowlPlacements(losersBracket, context) {
 /**
  * Resolve every roster to one unique final position.
  *
- * Final championship placements come only from round-three deciding games.
- * For the six-team Toilet Bowl, round two decides 9th/10th and round three
- * decides 11th/12th and 13th/14th. The 2022 eight-team Toilet Bowl decides
- * 7th through 14th in its final round.
+ * Final championship placements come from the configured final round.
+ * The supported BFA formats have either six or eight playoff teams and six
+ * or eight Toilet Bowl teams. Their placement rules are selected from those
+ * configured field sizes, not inferred from one another.
  *
  * Any uncompleted or unavailable placement falls back to regular-season
  * order, while preserving completed placements and guaranteeing unique ranks.
@@ -199,7 +214,8 @@ export function resolveFinalStandingsFromBrackets(
   winnersBracket,
   losersBracket,
   regularStandings,
-  playoffTeamCount
+  playoffTeamCount,
+  bracketFormat = {}
 ) {
   const regularRows = Array.isArray(regularStandings) ? regularStandings : [];
   const uniqueRows = [];
@@ -215,9 +231,18 @@ export function resolveFinalStandingsFromBrackets(
   const assignments = new Map();
   const usedRanks = new Set();
   const usedRosters = new Set();
-  const playoffCount = Number.isInteger(Number(playoffTeamCount))
+  const playoffCount = playoffTeamCount != null &&
+    Number.isInteger(Number(playoffTeamCount)) && Number(playoffTeamCount) > 0
     ? Number(playoffTeamCount)
     : 8;
+  const playoffRounds = Number.isInteger(Number(bracketFormat.playoffWeeks)) && Number(bracketFormat.playoffWeeks) > 0
+    ? Number(bracketFormat.playoffWeeks)
+    : DEFAULT_PLAYOFF_ROUNDS;
+  const inferredToiletBowlCount = Math.max(0, totalRosters - playoffCount);
+  const toiletBowlCount = bracketFormat.toiletBowlTeams != null &&
+    Number.isInteger(Number(bracketFormat.toiletBowlTeams)) && Number(bracketFormat.toiletBowlTeams) >= 0
+    ? Number(bracketFormat.toiletBowlTeams)
+    : inferredToiletBowlCount;
   const context = {
     assignments,
     usedRanks,
@@ -225,22 +250,24 @@ export function resolveFinalStandingsFromBrackets(
     knownRosters,
     totalRosters,
     playoffTeamCount: playoffCount,
+    toiletBowlTeamCount: toiletBowlCount,
+    playoffRounds,
   };
 
-  assignWinnersBracketPlacements(winnersBracket, context);
-
-  // BFA used six championship playoff teams and an eight-team Toilet Bowl in
-  // 2022. From 2023 onward, the format is eight playoff teams and six in the
-  // Toilet Bowl, so their placement rounds are different.
-  if (playoffCount === 6) {
-    assignEightTeamToiletBowlPlacements(losersBracket, context);
-  } else {
-    assignSixTeamToiletBowlPlacements(losersBracket, context);
+  const supportedShape = (playoffCount === 6 && toiletBowlCount === 8) ||
+    (playoffCount === 8 && toiletBowlCount === 6);
+  const bracketSupported = bracketFormat.isSupported !== false && supportedShape && playoffRounds === 3;
+  if (bracketSupported) {
+    assignWinnersBracketPlacements(winnersBracket, context);
+    if (toiletBowlCount === 8) {
+      assignEightTeamToiletBowlPlacements(losersBracket, context);
+    } else {
+      assignSixTeamToiletBowlPlacements(losersBracket, context);
+    }
   }
 
-  // Fill every undecided position in regular-season standings order. Because
-  // completed bracket games are applied first, this can never duplicate a
-  // rank or overwrite a team's final placement.
+  // Keep partial results useful for display, but do not mark them final.
+  // Completed bracket placements take precedence over regular-season fallback.
   const remainingRanks = [];
   for (let rank = 1; rank <= totalRosters; rank += 1) {
     if (!usedRanks.has(rank)) remainingRanks.push(rank);
@@ -259,18 +286,61 @@ export function resolveFinalStandingsFromBrackets(
     .map(([rosterId, rank]) => ({ rosterId, rank }))
     .sort((a, b) => a.rank - b.rank);
 
-  const championshipMatch = getChampionshipMatch(winnersBracket);
-  const bracketComplete = championshipMatch != null;
-  const champion = bracketComplete ? asRosterId(championshipMatch.w) : null;
-  return { finalRanking, champion, bracketComplete, championshipMatch };
+  const championshipMatch = bracketSupported
+    ? getChampionshipMatch(winnersBracket, playoffRounds)
+    : null;
+  const championDecided = championshipMatch != null;
+  const champion = championDecided ? asRosterId(championshipMatch.w) : null;
+
+  const winners = Array.isArray(winnersBracket) ? winnersBracket : [];
+  const losers = Array.isArray(losersBracket) ? losersBracket : [];
+  const countRound = (matches, round) =>
+    matches.filter((match) => Number(match?.r) === round);
+  const allComplete = (matches) => matches.length > 0 && matches.every(validCompletedMatch);
+  const finalWinnersGames = countRound(winners, playoffRounds);
+  const priorWinnersGames = countRound(winners, playoffRounds - 1);
+  const winnersExpectedFinal = playoffCount === 8 ? 4 : playoffCount === 6 ? 2 : 0;
+  const winnersExpectedPrior = playoffCount === 8 ? 4 : playoffCount === 6 ? 3 : 0;
+  const winnersPlacementsComplete =
+    winnersExpectedFinal > 0 &&
+    finalWinnersGames.length === winnersExpectedFinal &&
+    allComplete(finalWinnersGames) &&
+    priorWinnersGames.length === winnersExpectedPrior &&
+    allComplete(priorWinnersGames);
+
+  let toiletBowlPlacementsComplete = toiletBowlCount === 0;
+  if (toiletBowlCount === 6) {
+    const priorGames = countRound(losers, playoffRounds - 1);
+    const finalGames = countRound(losers, playoffRounds);
+    toiletBowlPlacementsComplete =
+      priorGames.length === 3 && allComplete(priorGames) &&
+      finalGames.length === 2 && allComplete(finalGames);
+  } else if (toiletBowlCount === 8) {
+    const openingGames = countRound(losers, 1);
+    const finalGames = countRound(losers, playoffRounds);
+    toiletBowlPlacementsComplete =
+      openingGames.length === 4 && allComplete(openingGames) &&
+      finalGames.length === 4 && allComplete(finalGames);
+  }
+
+  const placementsComplete = bracketSupported && winnersPlacementsComplete && toiletBowlPlacementsComplete;
+  const bracketComplete = championDecided && placementsComplete;
+  return {
+    finalRanking,
+    champion,
+    championDecided,
+    placementsComplete,
+    bracketComplete,
+    championshipMatch,
+  };
 }
 
 /**
- * Return the actual round-three championship matchup for Finals MVP.
+ * Return the actual configured final-round championship matchup for Finals MVP.
  * A completed semifinal is never treated as the championship game.
  */
-export function getChampionshipGame(winnersBracket, playoffStart) {
-  const champMatch = getChampionshipMatch(winnersBracket);
+export function getChampionshipGame(winnersBracket, playoffStart, playoffWeeks = DEFAULT_PLAYOFF_ROUNDS) {
+  const champMatch = getChampionshipMatch(winnersBracket, playoffWeeks);
   if (!champMatch) return null;
 
   const round = Number(champMatch.r);

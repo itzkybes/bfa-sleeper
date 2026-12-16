@@ -4,6 +4,7 @@
   import { page } from '$app/stores';
   import { getSeasonsChain, getRosterMapWithOwners, BASE_LEAGUE_ID } from '$lib/api';
   import { getSeasonFormat } from '$lib/compute/seasonFormat';
+  import { withUnvalidatedMatchup, preserveMatchupScoresByRosterId } from '$lib/compute/matchupValidation';
   import SkeletonLoader from '$lib/components/SkeletonLoader.svelte';
   import ErrorBoundary from '$lib/components/ErrorBoundary.svelte';
 
@@ -22,15 +23,9 @@
     return null;
   }
 
-  function applySavedScore(row, previousRow, side, score, completed) {
+  function applyNewScoreIfMissing(row, side, score, completed) {
     const scoreKey = side === 'A' ? 'teamAScore' : 'teamBScore';
-    const hasPrevious = previousRow && Object.prototype.hasOwnProperty.call(previousRow, scoreKey);
-
-    // Existing scores may be BFA corrections, so preserve them without source markers.
-    if (hasPrevious) {
-      row[scoreKey] = previousRow[scoreKey];
-      return;
-    }
+    if (Object.prototype.hasOwnProperty.call(row, scoreKey)) return;
 
     // New totals are added only from Sleeper's team-level fields after finalization.
     if (completed && score != null && Number.isFinite(Number(score))) {
@@ -116,7 +111,9 @@
           const raw = await fetchMatchupsFresh(target.league_id, week);
           const previousWeekRows = Array.isArray(previous[String(week)]) ? previous[String(week)] : [];
           if (!Array.isArray(raw) || !raw.length) {
-            if (previousWeekRows.length) weeks[String(week)] = previousWeekRows;
+            if (previousWeekRows.length) {
+              weeks[String(week)] = previousWeekRows.map(withUnvalidatedMatchup);
+            }
             continue;
           }
           const byM = {};
@@ -141,17 +138,22 @@
               rosterId: bId, name: bMeta.team_name, ownerName: bMeta.owner_name,
               avatar: bMeta.team_avatar, starters: b.starters || [], starters_points: b.starters_points
             };
-            const row = { matchup_id: Number(mid) || mid, week, teamA, teamB };
             const previousRow = (previous[String(week)] || []).find(
-              (candidate) => String(candidate.matchup_id) === String(row.matchup_id)
+              (candidate) => String(candidate.matchup_id) === String(Number(mid) || mid)
             );
-            applySavedScore(row, previousRow, 'A', teamScore(a), week <= completedThroughWeek);
-            applySavedScore(row, previousRow, 'B', teamScore(b), week <= completedThroughWeek);
+            const row = preserveMatchupScoresByRosterId(
+              withUnvalidatedMatchup({ matchup_id: Number(mid) || mid, week, teamA, teamB }),
+              previousRow
+            );
+            applyNewScoreIfMissing(row, 'A', teamScore(a), week <= completedThroughWeek);
+            applyNewScoreIfMissing(row, 'B', teamScore(b), week <= completedThroughWeek);
             return row;
           }).filter(Boolean);
           const rebuiltMatchupIds = new Set(weekRows.map((row) => String(row.matchup_id)));
           for (const previousRow of previousWeekRows) {
-            if (!rebuiltMatchupIds.has(String(previousRow.matchup_id))) weekRows.push(previousRow);
+            if (!rebuiltMatchupIds.has(String(previousRow.matchup_id))) {
+              weekRows.push(withUnvalidatedMatchup(previousRow));
+            }
           }
           if (weekRows.length) weeks[String(week)] = weekRows;
         }

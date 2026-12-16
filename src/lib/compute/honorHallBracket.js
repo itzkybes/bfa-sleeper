@@ -1,5 +1,10 @@
-// Shared Honor Hall bracket classification and empty layout template.
-// Every season from 2023 onward uses the same 2025-style bracket sections.
+// Shared Honor Hall bracket classification and format-driven empty templates.
+import { getSeasonFormat } from './seasonFormat.js';
+
+function getBracketFormat(season, override = null) {
+  const base = getSeasonFormat(season) || getSeasonFormat(2026);
+  return { ...base, ...(override || {}) };
+}
 
 function bracketFeed(match, side) {
   const source = match?.[side === 't1' ? 't1_from' : 't2_from'];
@@ -9,85 +14,72 @@ function bracketFeed(match, side) {
   return null;
 }
 
-function isWinnersPlacementMatch(match, matches, season) {
+function isWinnersPlacementMatch(match, matches, format) {
   const round = Number(match.r) || 1;
   if (round === 1) return false;
   if (typeof match.__placement === 'boolean') return match.__placement;
 
-  // Sleeper's p field is the finishing-place number. For an eight-team
-  // playoff, p=5 and p=7 are the 5th/6th and 7th/8th placement games.
-  // Keep p=3 (the 3rd/4th-place game) in the main championship bracket.
-  // This identifies unplayed placement matchups before team IDs exist.
-  // The 2026+ league data uses round-two placement markers above 1 for the
-  // two games that decide 5th–8th. Keep the round-three p=3 game (3rd/4th)
-  // in the championship bracket; only p=5/p=7 are round-three placements.
-  if (Number(season) >= 2026 && round === 2 && Number(match.p) > 1) return true;
-  if (Number(season) >= 2023 && Number(match.p) >= 5) return true;
+  const finalRound = Number(format.playoffWeeks) || 3;
+  const semiRound = finalRound - 1;
+  const marker = Number(match.p);
+  const usesCompactMarkers = format.winnersRoundTwoPlacementStyle === 'compact';
+  if (round === semiRound && (
+    (usesCompactMarkers && marker > 1) ||
+    (!usesCompactMarkers && marker >= 5)
+  )) return true;
 
-  const roundOneMatches = matches.filter((candidate) => (Number(candidate.r) || 1) === 1);
   const roundOneLosers = new Set(
-    roundOneMatches
+    matches
+      .filter((candidate) => (Number(candidate.r) || 1) === 1)
       .map((candidate) => candidate.l)
       .filter((rosterId) => rosterId != null)
       .map(String)
   );
 
-  if (round === 2) {
-    const feeds = [bracketFeed(match, 't1'), bracketFeed(match, 't2')];
+  const isFirstRoundLoserMatch = (candidate) => {
+    if (typeof candidate.__placement === 'boolean') return candidate.__placement;
+    const feeds = [bracketFeed(candidate, 't1'), bracketFeed(candidate, 't2')];
     if (feeds.every(Boolean)) return feeds.every((feed) => feed.outcome === 'loser');
+    const teams = [candidate.t1, candidate.t2];
+    return teams.every((rosterId) =>
+      rosterId != null && roundOneLosers.has(String(rosterId))
+    );
+  };
 
-    const teams = [match.t1, match.t2];
-    if (teams.every((rosterId) => rosterId != null) && roundOneLosers.size) {
-      return teams.every((rosterId) => roundOneLosers.has(String(rosterId)));
-    }
-    return false;
-  }
-
-  if (round >= 3) {
-    const roundTwoMatches = matches.filter((candidate) => (Number(candidate.r) || 1) === 2);
-    const roundTwoPlacementMatches = roundTwoMatches.filter((candidate) => {
-      if (typeof candidate.__placement === 'boolean') return candidate.__placement;
-      if (Number(season) >= 2026 && Number(candidate.r) === 2 && Number(candidate.p) > 1) return true;
-      if (Number(season) >= 2023 && Number(candidate.p) >= 5) return true;
-
-      const feeds = [bracketFeed(candidate, 't1'), bracketFeed(candidate, 't2')];
-      if (feeds.every(Boolean)) return feeds.every((feed) => feed.outcome === 'loser');
-
-      const teams = [candidate.t1, candidate.t2];
-      if (teams.every((rosterId) => rosterId != null) && roundOneLosers.size) {
-        return teams.every((rosterId) => roundOneLosers.has(String(rosterId)));
-      }
-      return false;
-    });
-
+  if (round === semiRound) return isFirstRoundLoserMatch(match);
+  if (round >= finalRound) {
+    const placementMatches = matches.filter((candidate) =>
+      Number(candidate.r) === semiRound && isFirstRoundLoserMatch(candidate)
+    );
     const placementTeams = new Set(
-      roundTwoPlacementMatches
+      placementMatches
         .flatMap((candidate) => [candidate.t1, candidate.t2])
         .filter((rosterId) => rosterId != null)
         .map(String)
     );
-    if ([match.t1, match.t2].some(
-      (rosterId) => rosterId != null && placementTeams.has(String(rosterId))
+    if ([match.t1, match.t2].some((rosterId) =>
+      rosterId != null && placementTeams.has(String(rosterId))
     )) return true;
 
     const placementMatchIds = new Set(
-      roundTwoPlacementMatches
+      placementMatches
         .map((candidate) => candidate.m)
         .filter((matchId) => matchId != null)
         .map(String)
     );
     const feeds = [bracketFeed(match, 't1'), bracketFeed(match, 't2')];
     if (feeds.some((feed) => feed && placementMatchIds.has(feed.matchId))) return true;
+    return marker >= 5;
   }
 
   return false;
 }
 
-function isToiletBowlPlacementMatch(match, matches, season) {
+function isToiletBowlPlacementMatch(match, matches, format) {
   const round = Number(match.r) || 1;
   if (typeof match.__placement === 'boolean') return match.__placement;
 
-  if (Number(season) === 2022 && round === 2) {
+  if (Number(format.toiletBowlTeams) === 8 && round === 2) {
     const roundOneWinners = new Set(
       matches
         .filter((candidate) => (Number(candidate.r) || 1) === 1)
@@ -105,15 +97,22 @@ function isToiletBowlPlacementMatch(match, matches, season) {
 /**
  * Returns true when a matchup belongs in the placement/consolation area.
  */
-export function isBracketPlacementMatch(match, bracketType, matches = [], season = null) {
+export function isBracketPlacementMatch(
+  match,
+  bracketType,
+  matches = [],
+  season = null,
+  formatOverride = null
+) {
   if (!match) return false;
   const allMatches = Array.isArray(matches) ? matches : [];
   if ((Number(match.r) || 1) === 1) return false;
+  const format = getBracketFormat(season, formatOverride);
 
   if (bracketType === 'winners') {
-    return isWinnersPlacementMatch(match, allMatches, season);
+    return isWinnersPlacementMatch(match, allMatches, format);
   }
-  return isToiletBowlPlacementMatch(match, allMatches, season);
+  return isToiletBowlPlacementMatch(match, allMatches, format);
 }
 
 function groupBracketRounds(matches) {
@@ -137,22 +136,28 @@ function groupBracketRounds(matches) {
  * standard template. This keeps every round and the placement section
  * visible while future games have not yet been played or published.
  */
-export function getBracketDisplaySections(matches = [], bracketType = 'winners', season = null) {
+export function getBracketDisplaySections(matches = [], bracketType = 'winners', season = null, formatOverride = null) {
   const allMatches = Array.isArray(matches) ? matches : [];
+  const format = getBracketFormat(season, formatOverride);
+  if (!format.isSupported) {
+    return { mainMatches: allMatches, placementMatches: [], mainRounds: groupBracketRounds(allMatches), placementRounds: [] };
+  }
   let mainMatches = allMatches.filter(
-    (match) => !isBracketPlacementMatch(match, bracketType, allMatches, season)
+    (match) => !isBracketPlacementMatch(match, bracketType, allMatches, season, format)
   );
   let placementMatches = allMatches.filter(
-    (match) => isBracketPlacementMatch(match, bracketType, allMatches, season)
+    (match) => isBracketPlacementMatch(match, bracketType, allMatches, season, format)
   );
 
-  if (Number(season) >= 2023) {
-    const template = createEmptyBracketTemplate(bracketType);
+  if (format.fillMissingBracketSlots) {
+    const template = createEmptyBracketTemplate(
+      bracketType, format.playoffTeams, format.toiletBowlTeams, format.playoffWeeks
+    );
     const expectedMain = template.filter(
-      (match) => !isBracketPlacementMatch(match, bracketType, template, season)
+      (match) => !isBracketPlacementMatch(match, bracketType, template, season, format)
     );
     const expectedPlacement = template.filter(
-      (match) => isBracketPlacementMatch(match, bracketType, template, season)
+      (match) => isBracketPlacementMatch(match, bracketType, template, season, format)
     );
 
     const countRounds = (list) => {
@@ -191,7 +196,7 @@ export function getBracketDisplaySections(matches = [], bracketType = 'winners',
       // Sleeper can publish empty round-two / round-three matchup shells
       // without p or feeder metadata. In that case the simple classifier
       // cannot distinguish them, so more than the expected number of games
-      // can land in the main bracket. Cap each section to the shared 2025
+      // can land in the main bracket. Cap each section to the configured
       // structure and move overflow into the corresponding placement slots.
       const overflowMain = roundMain.splice(mainLimit);
       const overflowPlacement = roundPlacement.splice(placementLimit);
@@ -277,73 +282,114 @@ function createMatch(round, matchId, placement, t1From = null, t2From = null, pl
  * Feed references preserve the bracket paths and connector lines even when
  * team IDs, winners, and scores have not been published by Sleeper yet.
  */
-export function createEmptyBracketTemplate(bracketType, playoffTeams = 8, toiletBowlTeams = 6) {
+export function createEmptyBracketTemplate(
+  bracketType,
+  playoffTeams = 8,
+  toiletBowlTeams = 6,
+  playoffWeeks = 3
+) {
+  const finalRound = Number(playoffWeeks) || 3;
+  const semiRound = finalRound - 1;
+  if (finalRound !== 3 || !((Number(playoffTeams) === 6 && Number(toiletBowlTeams) === 8) || (Number(playoffTeams) === 8 && Number(toiletBowlTeams) === 6))) return [];
+
   if (bracketType === 'winners') {
-    const roundOne = [
-      createMatch(1, 1, false),
-      createMatch(1, 2, false),
-      createMatch(1, 3, false),
-      createMatch(1, 4, false),
-    ];
-    const roundTwo = [
-      createMatch(2, 5, false, { w: 1 }, { w: 2 }, 1),
-      createMatch(2, 6, false, { w: 3 }, { w: 4 }, 1),
-      createMatch(2, 7, true, { l: 1 }, { l: 2 }, 5),
-      createMatch(2, 8, true, { l: 3 }, { l: 4 }, 7),
-    ];
-    const roundThree = [
-      createMatch(3, 9, false, { w: 5 }, { w: 6 }, 1),
-      createMatch(3, 10, false, { l: 5 }, { l: 6 }, 3),
-      createMatch(3, 11, true, { w: 7 }, { w: 8 }, 5),
-      createMatch(3, 12, true, { l: 7 }, { l: 8 }, 7),
-    ];
-    return [...roundOne, ...roundTwo, ...roundThree];
+    if (Number(playoffTeams) === 8) {
+      const roundOne = [
+        createMatch(1, 1, false),
+        createMatch(1, 2, false),
+        createMatch(1, 3, false),
+        createMatch(1, 4, false),
+      ];
+      const roundTwo = [
+        createMatch(semiRound, 5, false, { w: 1 }, { w: 2 }, 1),
+        createMatch(semiRound, 6, false, { w: 3 }, { w: 4 }, 1),
+        createMatch(semiRound, 7, true, { l: 1 }, { l: 2 }, 5),
+        createMatch(semiRound, 8, true, { l: 3 }, { l: 4 }, 7),
+      ];
+      const finalMatches = [
+        createMatch(finalRound, 9, false, { w: 5 }, { w: 6 }, 1),
+        createMatch(finalRound, 10, false, { l: 5 }, { l: 6 }, 3),
+        createMatch(finalRound, 11, true, { w: 7 }, { w: 8 }, 5),
+        createMatch(finalRound, 12, true, { l: 7 }, { l: 8 }, 7),
+      ];
+      return [...roundOne, ...roundTwo, ...finalMatches];
+    }
+
+    if (Number(playoffTeams) === 6) {
+      return [
+        createMatch(1, 1, false),
+        createMatch(1, 2, false),
+        createMatch(semiRound, 3, false, null, { w: 1 }, 1),
+        createMatch(semiRound, 4, false, null, { w: 2 }, 1),
+        createMatch(semiRound, 5, true, { l: 1 }, { l: 2 }, 5),
+        createMatch(finalRound, 6, false, { w: 3 }, { w: 4 }, 1),
+        createMatch(finalRound, 7, false, { l: 3 }, { l: 4 }, 3),
+      ];
+    }
+    return [];
   }
 
   if (bracketType === 'losers') {
-    return [
-      // Seeds 9-12 open the Toilet Bowl. Seeds 13 and 14 receive byes.
-      createMatch(1, 1, false),
-      createMatch(1, 2, false),
-      // Opening-game losers face seeds 13 and 14 in the semifinals.
-      createMatch(2, 3, false, null, { l: 1 }, 1),
-      createMatch(2, 4, false, null, { l: 2 }, 1),
-      // Opening-game winners play for 9th/10th.
-      createMatch(2, 5, true, { w: 1 }, { w: 2 }, 3),
-      // Semifinal winners play for 11th/12th.
-      createMatch(3, 6, true, { w: 3 }, { w: 4 }, 3),
-      // Semifinal losers play the Toilet Bowl championship. Its loser is last.
-      createMatch(3, 7, false, { l: 3 }, { l: 4 }, 1),
-    ];
+    if (Number(toiletBowlTeams) === 6) {
+      return [
+        createMatch(1, 1, false),
+        createMatch(1, 2, false),
+        createMatch(semiRound, 3, false, null, { l: 1 }, 1),
+        createMatch(semiRound, 4, false, null, { l: 2 }, 1),
+        createMatch(semiRound, 5, true, { w: 1 }, { w: 2 }, 3),
+        createMatch(finalRound, 6, true, { w: 3 }, { w: 4 }, 3),
+        createMatch(finalRound, 7, false, { l: 3 }, { l: 4 }, 1),
+      ];
+    }
+
+    if (Number(toiletBowlTeams) === 8) {
+      return [
+        createMatch(1, 1, false),
+        createMatch(1, 2, false),
+        createMatch(1, 3, false),
+        createMatch(1, 4, false),
+        createMatch(finalRound, 5, false, null, null, 1),
+        createMatch(finalRound, 6, true, null, null, 3),
+        createMatch(finalRound, 7, true, null, null, 5),
+        createMatch(finalRound, 8, true, null, null, 7),
+      ];
+    }
   }
 
   return [];
 }
 
 /**
- * Use the exact same three-round bracket structure for every season from
- * 2023 onward. If Sleeper has not published a complete bracket yet, provide
- * the shared empty structure rather than rendering a season-specific layout.
- * The 2022 season keeps its historical data handling.
+ * Return saved bracket data unchanged when teams have been assigned.
+ * Empty modern brackets use the season's configured team counts and rounds.
+ * Historical 2022 display continues to use the saved bracket payload.
  */
 export function getBracketMatchesForDisplay(
   season,
   bracketType,
   savedMatches = [],
   playoffTeams = 8,
-  toiletBowlTeams = 6
+  toiletBowlTeams = 6,
+  playoffWeeks = 3,
+  formatSupported = null
 ) {
   const matches = Array.isArray(savedMatches) ? savedMatches : [];
-  if (Number(season) >= 2023) {
+  const format = {
+    ...getBracketFormat(season),
+    playoffTeams,
+    toiletBowlTeams,
+    playoffWeeks,
+    ...(formatSupported == null ? {} : { isSupported: formatSupported }),
+  };
+  if (!format.isSupported) return matches;
+  if (format.fillMissingBracketSlots) {
     const hasAssignedTeams = matches.some((match) =>
       match.t1 != null || match.t2 != null || match.w != null || match.l != null
     );
-
-    // Keep any matchup data Sleeper has already published. The display
-    // section builder fills missing slots without throwing away results.
-    // Only use the full blank scaffold when there is no assigned team data.
     if (!hasAssignedTeams) {
-      return createEmptyBracketTemplate(bracketType, playoffTeams, toiletBowlTeams);
+      return createEmptyBracketTemplate(
+        bracketType, format.playoffTeams, format.toiletBowlTeams, format.playoffWeeks
+      );
     }
   }
   return matches;

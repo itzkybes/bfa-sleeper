@@ -3,6 +3,7 @@
     {
       "matchup_id": 1,
       "week": 1,
+      "validated": false,
       "teamA": {
         "rosterId": "6",
         "name": "Corey’s Shower",
@@ -63,6 +64,7 @@
     {
       "matchup_id": 2,
       "week": 1,
+      "validated": false,
       "teamA": {
         "rosterId": "3",
         "name": "The Fraggle Rock 9",
@@ -123,6 +125,7 @@
     {
       "matchup_id": 3,
       "week": 1,
+      "validated": false,
       "teamA": {
         "rosterId": "13",
         "name": "I could gopher a beer",
@@ -183,6 +186,7 @@
     {
       "matchup_id": 4,
       "week": 1,
+      "validated": false,
       "teamA": {
         "rosterId": "11",
         "name": "WebbWarrior",
@@ -243,6 +247,7 @@
     {
       "matchup_id": 5,
       "week": 1,
+      "validated": false,
       "teamA": {
         "rosterId": "4",
         "name": "The Mog Squad",
@@ -303,6 +308,7 @@
     {
       "matchup_id": 6,
       "week": 1,
+      "validated": false,
       "teamA": {
         "rosterId": "1",
         "name": "The Emperors",
@@ -363,6 +369,7 @@
     {
       "matchup_id": 7,
       "week": 1,
+      "validated": false,
       "teamA": {
         "rosterId": "2",
         "name": "DAMN!!!!!!!!!!!!!!!!!",
@@ -425,6 +432,7 @@
     {
       "matchup_id": 1,
       "week": 2,
+      "validated": false,
       "teamA": {
         "rosterId": "3",
         "name": "The Fraggle Rock 9",
@@ -485,6 +493,7 @@
     {
       "matchup_id": 2,
       "week": 2,
+      "validated": false,
       "teamA": {
         "rosterId": "9",
         "name": "Pact Nicely",
@@ -545,6 +554,7 @@
     {
       "matchup_id": 3,
       "week": 2,
+      "validated": false,
       "teamA": {
         "rosterId": "5",
         "name": "The Codfather",
@@ -605,6 +615,7 @@
     {
       "matchup_id": 4,
       "week": 2,
+      "validated": false,
       "teamA": {
         "rosterId": "4",
         "name": "The Mog Squad",
@@ -665,6 +676,7 @@
     {
       "matchup_id": 5,
       "week": 2,
+      "validated": false,
       "teamA": {
         "rosterId": "8",
         "name": "Team Lobster",
@@ -725,6 +737,7 @@
     {
       "matchup_id": 6,
       "week": 2,
+      "validated": false,
       "teamA": {
         "rosterId": "2",
         "name": "DAMN!!!!!!!!!!!!!!!!!",
@@ -785,6 +798,7 @@
     {
       "matchup_id": 7,
       "week": 2,
+      "validated": false,
       "teamA": {
         "rosterId": "1",
         "name": "The Emperors",
@@ -847,6 +861,7 @@
     {
       "matchup_id": 1,
       "week": 3,
+      "validated": false,
       "teamA": {
         "rosterId": "6",
         "name": "Corey’s Shower",
@@ -907,6 +922,7 @@
     {
       "matchup_id": 2,
       "week": 3,
+      "validated": false,
       "teamA": {
         "rosterId": "3",
         "name": "The Fraggle Rock 9",
@@ -967,6 +983,7 @@
     {
       "matchup_id": 3,
       "week": 3,
+      "validated": false,
       "teamA": {
         "rosterId": "4",
         "name": "The Mog Squad",
@@ -1027,6 +1044,7 @@
     {
       "matchup_id": 4,
       "week": 3,
+      "validated": false,
       "teamA": {
         "rosterId": "5",
         "name": "The Codfather",
@@ -1087,6 +1105,7 @@
     {
       "matchup_id": 5,
       "week": 3,
+      "validated": false,
       "teamA": {
         "rosterId": "2",
         "name": "DAMN!!!!!!!!!!!!!!!!!",
@@ -1147,6 +1166,7 @@
     {
       "matchup_id": 6,
       "week": 3,
+      "validated": false,
       "teamA": {
         "rosterId": "7",
         "name": "Kanto Embers",
@@ -1207,6 +1227,7 @@
     {
       "matchup_id": 7,
       "week": 3,
+      "validated": false,
       "teamA": {
         "rosterId": "1",
         "name": "The Emperors",
@@ -1269,6 +1290,7 @@
     {
       "matchup_id": 1,
       "week": 4,
+      "validated": false,
       "teamA": {
         "rosterId": "6",
         "name": "Corey’s Shower",
@@ -1329,6 +1351,7 @@
     {
       "matchup_id": 2,
       "week": 4,
+      "validated": false,
       "teamA": {
         "rosterId": "4",
         "name": "The Mog Squad",
@@ -1389,6 +1412,7 @@
     {
       "matchup_id": 3,
       "week": 4,
+      "validated": false,
       "teamA": {
         "rosterId": "3",
         "name": "The Fraggle Rock 9",
@@ -1449,6 +1473,7 @@
     {
       "matchup_id": 4,
       "week": 4,
+      "validated": false,
       "teamA": {
         "rosterId": "2",
         "name": "DAMN!!!!!!!!!!!!!!!!!",
@@ -1509,6 +1534,7 @@
     {
       "matchup_id": 5,
       "week": 4,
+      "validated": false,
       "teamA": {
         "rosterId": "5",
         "name": "The Codfather",
@@ -1569,6 +1595,7 @@
     {
       "matchup_id": 6,
       "week": 4,
+      "validated": false,
       "teamA": {
         "rosterId": "1",
         "name": "The Emperors",
@@ -1629,6 +1656,7 @@
     {
       "matchup_id": 7,
       "week": 4,
+      "validated": false,
       "teamA": {
         "rosterId": "10",
         "name": "armyjunior",
@@ -1691,6 +1719,7 @@
     {
       "matchup_id": 1,
       "week": 5,
+      "validated": false,
       "teamA": {
         "rosterId": "4",
         "name": "The Mog Squad",
@@ -1751,6 +1780,7 @@
     {
       "matchup_id": 2,
       "week": 5,
+      "validated": false,
       "teamA": {
         "rosterId": "8",
         "name": "Team Lobster",
@@ -1811,6 +1841,7 @@
     {
       "matchup_id": 3,
       "week": 5,
+      "validated": false,
       "teamA": {
         "rosterId": "2",
         "name": "DAMN!!!!!!!!!!!!!!!!!",
@@ -1871,6 +1902,7 @@
     {
       "matchup_id": 4,
       "week": 5,
+      "validated": false,
       "teamA": {
         "rosterId": "3",
         "name": "The Fraggle Rock 9",
@@ -1931,6 +1963,7 @@
     {
       "matchup_id": 5,
       "week": 5,
+      "validated": false,
       "teamA": {
         "rosterId": "1",
         "name": "The Emperors",
@@ -1991,6 +2024,7 @@
     {
       "matchup_id": 6,
       "week": 5,
+      "validated": false,
       "teamA": {
         "rosterId": "5",
         "name": "The Codfather",
@@ -2051,6 +2085,7 @@
     {
       "matchup_id": 7,
       "week": 5,
+      "validated": false,
       "teamA": {
         "rosterId": "12",
         "name": "Gilbert Arenas",
@@ -2113,6 +2148,7 @@
     {
       "matchup_id": 1,
       "week": 6,
+      "validated": false,
       "teamA": {
         "rosterId": "6",
         "name": "Corey’s Shower",
@@ -2173,6 +2209,7 @@
     {
       "matchup_id": 2,
       "week": 6,
+      "validated": false,
       "teamA": {
         "rosterId": "2",
         "name": "DAMN!!!!!!!!!!!!!!!!!",
@@ -2233,6 +2270,7 @@
     {
       "matchup_id": 3,
       "week": 6,
+      "validated": false,
       "teamA": {
         "rosterId": "7",
         "name": "Kanto Embers",
@@ -2293,6 +2331,7 @@
     {
       "matchup_id": 4,
       "week": 6,
+      "validated": false,
       "teamA": {
         "rosterId": "1",
         "name": "The Emperors",
@@ -2353,6 +2392,7 @@
     {
       "matchup_id": 5,
       "week": 6,
+      "validated": false,
       "teamA": {
         "rosterId": "3",
         "name": "The Fraggle Rock 9",
@@ -2413,6 +2453,7 @@
     {
       "matchup_id": 6,
       "week": 6,
+      "validated": false,
       "teamA": {
         "rosterId": "9",
         "name": "Pact Nicely",
@@ -2473,6 +2514,7 @@
     {
       "matchup_id": 7,
       "week": 6,
+      "validated": false,
       "teamA": {
         "rosterId": "5",
         "name": "The Codfather",
@@ -2535,6 +2577,7 @@
     {
       "matchup_id": 1,
       "week": 7,
+      "validated": false,
       "teamA": {
         "rosterId": "2",
         "name": "DAMN!!!!!!!!!!!!!!!!!",
@@ -2595,6 +2638,7 @@
     {
       "matchup_id": 2,
       "week": 7,
+      "validated": false,
       "teamA": {
         "rosterId": "7",
         "name": "Kanto Embers",
@@ -2655,6 +2699,7 @@
     {
       "matchup_id": 3,
       "week": 7,
+      "validated": false,
       "teamA": {
         "rosterId": "1",
         "name": "The Emperors",
@@ -2715,6 +2760,7 @@
     {
       "matchup_id": 4,
       "week": 7,
+      "validated": false,
       "teamA": {
         "rosterId": "10",
         "name": "armyjunior",
@@ -2775,6 +2821,7 @@
     {
       "matchup_id": 5,
       "week": 7,
+      "validated": false,
       "teamA": {
         "rosterId": "12",
         "name": "Gilbert Arenas",
@@ -2835,6 +2882,7 @@
     {
       "matchup_id": 6,
       "week": 7,
+      "validated": false,
       "teamA": {
         "rosterId": "3",
         "name": "The Fraggle Rock 9",
@@ -2895,6 +2943,7 @@
     {
       "matchup_id": 7,
       "week": 7,
+      "validated": false,
       "teamA": {
         "rosterId": "5",
         "name": "The Codfather",
@@ -2957,6 +3006,7 @@
     {
       "matchup_id": 1,
       "week": 8,
+      "validated": false,
       "teamA": {
         "rosterId": "6",
         "name": "Corey’s Shower",
@@ -3017,6 +3067,7 @@
     {
       "matchup_id": 2,
       "week": 8,
+      "validated": false,
       "teamA": {
         "rosterId": "1",
         "name": "The Emperors",
@@ -3077,6 +3128,7 @@
     {
       "matchup_id": 3,
       "week": 8,
+      "validated": false,
       "teamA": {
         "rosterId": "8",
         "name": "Team Lobster",
@@ -3137,6 +3189,7 @@
     {
       "matchup_id": 4,
       "week": 8,
+      "validated": false,
       "teamA": {
         "rosterId": "4",
         "name": "The Mog Squad",
@@ -3197,6 +3250,7 @@
     {
       "matchup_id": 5,
       "week": 8,
+      "validated": false,
       "teamA": {
         "rosterId": "11",
         "name": "WebbWarrior",
@@ -3257,6 +3311,7 @@
     {
       "matchup_id": 6,
       "week": 8,
+      "validated": false,
       "teamA": {
         "rosterId": "5",
         "name": "The Codfather",
@@ -3317,6 +3372,7 @@
     {
       "matchup_id": 7,
       "week": 8,
+      "validated": false,
       "teamA": {
         "rosterId": "3",
         "name": "The Fraggle Rock 9",
@@ -3379,6 +3435,7 @@
     {
       "matchup_id": 1,
       "week": 9,
+      "validated": false,
       "teamA": {
         "rosterId": "1",
         "name": "The Emperors",
@@ -3437,6 +3494,7 @@
     {
       "matchup_id": 2,
       "week": 9,
+      "validated": false,
       "teamA": {
         "rosterId": "7",
         "name": "Kanto Embers",
@@ -3495,6 +3553,7 @@
     {
       "matchup_id": 3,
       "week": 9,
+      "validated": false,
       "teamA": {
         "rosterId": "2",
         "name": "DAMN!!!!!!!!!!!!!!!!!",
@@ -3553,6 +3612,7 @@
     {
       "matchup_id": 4,
       "week": 9,
+      "validated": false,
       "teamA": {
         "rosterId": "8",
         "name": "Team Lobster",
@@ -3611,6 +3671,7 @@
     {
       "matchup_id": 5,
       "week": 9,
+      "validated": false,
       "teamA": {
         "rosterId": "4",
         "name": "The Mog Squad",
@@ -3669,6 +3730,7 @@
     {
       "matchup_id": 6,
       "week": 9,
+      "validated": false,
       "teamA": {
         "rosterId": "9",
         "name": "Pact Nicely",
@@ -3727,6 +3789,7 @@
     {
       "matchup_id": 7,
       "week": 9,
+      "validated": false,
       "teamA": {
         "rosterId": "3",
         "name": "The Fraggle Rock 9",
@@ -3787,6 +3850,7 @@
     {
       "matchup_id": 1,
       "week": 10,
+      "validated": false,
       "teamA": {
         "rosterId": "6",
         "name": "Corey’s Shower",
@@ -3845,6 +3909,7 @@
     {
       "matchup_id": 2,
       "week": 10,
+      "validated": false,
       "teamA": {
         "rosterId": "1",
         "name": "The Emperors",
@@ -3903,6 +3968,7 @@
     {
       "matchup_id": 3,
       "week": 10,
+      "validated": false,
       "teamA": {
         "rosterId": "7",
         "name": "Kanto Embers",
@@ -3961,6 +4027,7 @@
     {
       "matchup_id": 4,
       "week": 10,
+      "validated": false,
       "teamA": {
         "rosterId": "2",
         "name": "DAMN!!!!!!!!!!!!!!!!!",
@@ -4019,6 +4086,7 @@
     {
       "matchup_id": 5,
       "week": 10,
+      "validated": false,
       "teamA": {
         "rosterId": "8",
         "name": "Team Lobster",
@@ -4077,6 +4145,7 @@
     {
       "matchup_id": 6,
       "week": 10,
+      "validated": false,
       "teamA": {
         "rosterId": "3",
         "name": "The Fraggle Rock 9",
@@ -4135,6 +4204,7 @@
     {
       "matchup_id": 7,
       "week": 10,
+      "validated": false,
       "teamA": {
         "rosterId": "11",
         "name": "WebbWarrior",
@@ -4195,6 +4265,7 @@
     {
       "matchup_id": 1,
       "week": 11,
+      "validated": false,
       "teamA": {
         "rosterId": "6",
         "name": "Corey’s Shower",
@@ -4253,6 +4324,7 @@
     {
       "matchup_id": 2,
       "week": 11,
+      "validated": false,
       "teamA": {
         "rosterId": "10",
         "name": "armyjunior",
@@ -4311,6 +4383,7 @@
     {
       "matchup_id": 3,
       "week": 11,
+      "validated": false,
       "teamA": {
         "rosterId": "1",
         "name": "The Emperors",
@@ -4369,6 +4442,7 @@
     {
       "matchup_id": 4,
       "week": 11,
+      "validated": false,
       "teamA": {
         "rosterId": "7",
         "name": "Kanto Embers",
@@ -4427,6 +4501,7 @@
     {
       "matchup_id": 5,
       "week": 11,
+      "validated": false,
       "teamA": {
         "rosterId": "2",
         "name": "DAMN!!!!!!!!!!!!!!!!!",
@@ -4485,6 +4560,7 @@
     {
       "matchup_id": 6,
       "week": 11,
+      "validated": false,
       "teamA": {
         "rosterId": "8",
         "name": "Team Lobster",
@@ -4543,6 +4619,7 @@
     {
       "matchup_id": 7,
       "week": 11,
+      "validated": false,
       "teamA": {
         "rosterId": "4",
         "name": "The Mog Squad",
@@ -4603,6 +4680,7 @@
     {
       "matchup_id": 1,
       "week": 12,
+      "validated": false,
       "teamA": {
         "rosterId": "6",
         "name": "Corey’s Shower",
@@ -4661,6 +4739,7 @@
     {
       "matchup_id": 2,
       "week": 12,
+      "validated": false,
       "teamA": {
         "rosterId": "5",
         "name": "The Codfather",
@@ -4719,6 +4798,7 @@
     {
       "matchup_id": 3,
       "week": 12,
+      "validated": false,
       "teamA": {
         "rosterId": "9",
         "name": "Pact Nicely",
@@ -4777,6 +4857,7 @@
     {
       "matchup_id": 4,
       "week": 12,
+      "validated": false,
       "teamA": {
         "rosterId": "1",
         "name": "The Emperors",
@@ -4835,6 +4916,7 @@
     {
       "matchup_id": 5,
       "week": 12,
+      "validated": false,
       "teamA": {
         "rosterId": "7",
         "name": "Kanto Embers",
@@ -4893,6 +4975,7 @@
     {
       "matchup_id": 6,
       "week": 12,
+      "validated": false,
       "teamA": {
         "rosterId": "2",
         "name": "DAMN!!!!!!!!!!!!!!!!!",
@@ -4951,6 +5034,7 @@
     {
       "matchup_id": 7,
       "week": 12,
+      "validated": false,
       "teamA": {
         "rosterId": "4",
         "name": "The Mog Squad",
@@ -5011,6 +5095,7 @@
     {
       "matchup_id": 1,
       "week": 13,
+      "validated": false,
       "teamA": {
         "rosterId": "5",
         "name": "The Codfather",
@@ -5069,6 +5154,7 @@
     {
       "matchup_id": 2,
       "week": 13,
+      "validated": false,
       "teamA": {
         "rosterId": "9",
         "name": "Pact Nicely",
@@ -5127,6 +5213,7 @@
     {
       "matchup_id": 3,
       "week": 13,
+      "validated": false,
       "teamA": {
         "rosterId": "3",
         "name": "The Fraggle Rock 9",
@@ -5185,6 +5272,7 @@
     {
       "matchup_id": 4,
       "week": 13,
+      "validated": false,
       "teamA": {
         "rosterId": "10",
         "name": "armyjunior",
@@ -5243,6 +5331,7 @@
     {
       "matchup_id": 5,
       "week": 13,
+      "validated": false,
       "teamA": {
         "rosterId": "1",
         "name": "The Emperors",
@@ -5301,6 +5390,7 @@
     {
       "matchup_id": 6,
       "week": 13,
+      "validated": false,
       "teamA": {
         "rosterId": "4",
         "name": "The Mog Squad",
@@ -5359,6 +5449,7 @@
     {
       "matchup_id": 7,
       "week": 13,
+      "validated": false,
       "teamA": {
         "rosterId": "2",
         "name": "DAMN!!!!!!!!!!!!!!!!!",
@@ -5419,6 +5510,7 @@
     {
       "matchup_id": 1,
       "week": 14,
+      "validated": false,
       "teamA": {
         "rosterId": "6",
         "name": "Corey’s Shower",
@@ -5477,6 +5569,7 @@
     {
       "matchup_id": 2,
       "week": 14,
+      "validated": false,
       "teamA": {
         "rosterId": "3",
         "name": "The Fraggle Rock 9",
@@ -5535,6 +5628,7 @@
     {
       "matchup_id": 3,
       "week": 14,
+      "validated": false,
       "teamA": {
         "rosterId": "13",
         "name": "I could gopher a beer",
@@ -5593,6 +5687,7 @@
     {
       "matchup_id": 4,
       "week": 14,
+      "validated": false,
       "teamA": {
         "rosterId": "11",
         "name": "WebbWarrior",
@@ -5651,6 +5746,7 @@
     {
       "matchup_id": 5,
       "week": 14,
+      "validated": false,
       "teamA": {
         "rosterId": "4",
         "name": "The Mog Squad",
@@ -5709,6 +5805,7 @@
     {
       "matchup_id": 6,
       "week": 14,
+      "validated": false,
       "teamA": {
         "rosterId": "1",
         "name": "The Emperors",
@@ -5767,6 +5864,7 @@
     {
       "matchup_id": 7,
       "week": 14,
+      "validated": false,
       "teamA": {
         "rosterId": "2",
         "name": "DAMN!!!!!!!!!!!!!!!!!",
@@ -5827,6 +5925,7 @@
     {
       "matchup_id": 1,
       "week": 15,
+      "validated": false,
       "teamA": {
         "rosterId": "3",
         "name": "The Fraggle Rock 9",
@@ -5885,6 +5984,7 @@
     {
       "matchup_id": 2,
       "week": 15,
+      "validated": false,
       "teamA": {
         "rosterId": "9",
         "name": "Pact Nicely",
@@ -5943,6 +6043,7 @@
     {
       "matchup_id": 3,
       "week": 15,
+      "validated": false,
       "teamA": {
         "rosterId": "5",
         "name": "The Codfather",
@@ -6001,6 +6102,7 @@
     {
       "matchup_id": 4,
       "week": 15,
+      "validated": false,
       "teamA": {
         "rosterId": "4",
         "name": "The Mog Squad",
@@ -6059,6 +6161,7 @@
     {
       "matchup_id": 5,
       "week": 15,
+      "validated": false,
       "teamA": {
         "rosterId": "8",
         "name": "Team Lobster",
@@ -6117,6 +6220,7 @@
     {
       "matchup_id": 6,
       "week": 15,
+      "validated": false,
       "teamA": {
         "rosterId": "2",
         "name": "DAMN!!!!!!!!!!!!!!!!!",
@@ -6175,6 +6279,7 @@
     {
       "matchup_id": 7,
       "week": 15,
+      "validated": false,
       "teamA": {
         "rosterId": "1",
         "name": "The Emperors",
@@ -6235,6 +6340,7 @@
     {
       "matchup_id": 1,
       "week": 16,
+      "validated": false,
       "teamA": {
         "rosterId": "6",
         "name": "Corey’s Shower",
@@ -6293,6 +6399,7 @@
     {
       "matchup_id": 2,
       "week": 16,
+      "validated": false,
       "teamA": {
         "rosterId": "3",
         "name": "The Fraggle Rock 9",
@@ -6351,6 +6458,7 @@
     {
       "matchup_id": 3,
       "week": 16,
+      "validated": false,
       "teamA": {
         "rosterId": "4",
         "name": "The Mog Squad",
@@ -6409,6 +6517,7 @@
     {
       "matchup_id": 4,
       "week": 16,
+      "validated": false,
       "teamA": {
         "rosterId": "5",
         "name": "The Codfather",
@@ -6467,6 +6576,7 @@
     {
       "matchup_id": 5,
       "week": 16,
+      "validated": false,
       "teamA": {
         "rosterId": "2",
         "name": "DAMN!!!!!!!!!!!!!!!!!",
@@ -6525,6 +6635,7 @@
     {
       "matchup_id": 6,
       "week": 16,
+      "validated": false,
       "teamA": {
         "rosterId": "7",
         "name": "Kanto Embers",
@@ -6583,6 +6694,7 @@
     {
       "matchup_id": 7,
       "week": 16,
+      "validated": false,
       "teamA": {
         "rosterId": "1",
         "name": "The Emperors",
@@ -6643,6 +6755,7 @@
     {
       "matchup_id": 1,
       "week": 17,
+      "validated": false,
       "teamA": {
         "rosterId": "6",
         "name": "Corey’s Shower",
@@ -6701,6 +6814,7 @@
     {
       "matchup_id": 2,
       "week": 17,
+      "validated": false,
       "teamA": {
         "rosterId": "4",
         "name": "The Mog Squad",
@@ -6759,6 +6873,7 @@
     {
       "matchup_id": 3,
       "week": 17,
+      "validated": false,
       "teamA": {
         "rosterId": "3",
         "name": "The Fraggle Rock 9",
@@ -6817,6 +6932,7 @@
     {
       "matchup_id": 4,
       "week": 17,
+      "validated": false,
       "teamA": {
         "rosterId": "2",
         "name": "DAMN!!!!!!!!!!!!!!!!!",
@@ -6875,6 +6991,7 @@
     {
       "matchup_id": 5,
       "week": 17,
+      "validated": false,
       "teamA": {
         "rosterId": "5",
         "name": "The Codfather",
@@ -6933,6 +7050,7 @@
     {
       "matchup_id": 6,
       "week": 17,
+      "validated": false,
       "teamA": {
         "rosterId": "1",
         "name": "The Emperors",
@@ -6991,6 +7109,7 @@
     {
       "matchup_id": 7,
       "week": 17,
+      "validated": false,
       "teamA": {
         "rosterId": "10",
         "name": "armyjunior",
@@ -7051,6 +7170,7 @@
     {
       "matchup_id": 1,
       "week": 18,
+      "validated": false,
       "teamA": {
         "rosterId": "4",
         "name": "The Mog Squad",
@@ -7109,6 +7229,7 @@
     {
       "matchup_id": 2,
       "week": 18,
+      "validated": false,
       "teamA": {
         "rosterId": "8",
         "name": "Team Lobster",
@@ -7167,6 +7288,7 @@
     {
       "matchup_id": 3,
       "week": 18,
+      "validated": false,
       "teamA": {
         "rosterId": "2",
         "name": "DAMN!!!!!!!!!!!!!!!!!",
@@ -7225,6 +7347,7 @@
     {
       "matchup_id": 4,
       "week": 18,
+      "validated": false,
       "teamA": {
         "rosterId": "3",
         "name": "The Fraggle Rock 9",
@@ -7283,6 +7406,7 @@
     {
       "matchup_id": 5,
       "week": 18,
+      "validated": false,
       "teamA": {
         "rosterId": "1",
         "name": "The Emperors",
@@ -7341,6 +7465,7 @@
     {
       "matchup_id": 6,
       "week": 18,
+      "validated": false,
       "teamA": {
         "rosterId": "5",
         "name": "The Codfather",
@@ -7399,6 +7524,7 @@
     {
       "matchup_id": 7,
       "week": 18,
+      "validated": false,
       "teamA": {
         "rosterId": "12",
         "name": "Gilbert Arenas",
@@ -7459,6 +7585,7 @@
     {
       "matchup_id": 1,
       "week": 19,
+      "validated": false,
       "teamA": {
         "rosterId": "6",
         "name": "Corey’s Shower",
@@ -7517,6 +7644,7 @@
     {
       "matchup_id": 2,
       "week": 19,
+      "validated": false,
       "teamA": {
         "rosterId": "2",
         "name": "DAMN!!!!!!!!!!!!!!!!!",
@@ -7575,6 +7703,7 @@
     {
       "matchup_id": 3,
       "week": 19,
+      "validated": false,
       "teamA": {
         "rosterId": "7",
         "name": "Kanto Embers",
@@ -7633,6 +7762,7 @@
     {
       "matchup_id": 4,
       "week": 19,
+      "validated": false,
       "teamA": {
         "rosterId": "1",
         "name": "The Emperors",
@@ -7691,6 +7821,7 @@
     {
       "matchup_id": 5,
       "week": 19,
+      "validated": false,
       "teamA": {
         "rosterId": "3",
         "name": "The Fraggle Rock 9",
@@ -7749,6 +7880,7 @@
     {
       "matchup_id": 6,
       "week": 19,
+      "validated": false,
       "teamA": {
         "rosterId": "9",
         "name": "Pact Nicely",
@@ -7807,6 +7939,7 @@
     {
       "matchup_id": 7,
       "week": 19,
+      "validated": false,
       "teamA": {
         "rosterId": "5",
         "name": "The Codfather",
@@ -7867,6 +8000,7 @@
     {
       "matchup_id": 1,
       "week": 20,
+      "validated": false,
       "teamA": {
         "rosterId": "2",
         "name": "DAMN!!!!!!!!!!!!!!!!!",
@@ -7925,6 +8059,7 @@
     {
       "matchup_id": 2,
       "week": 20,
+      "validated": false,
       "teamA": {
         "rosterId": "7",
         "name": "Kanto Embers",
@@ -7983,6 +8118,7 @@
     {
       "matchup_id": 3,
       "week": 20,
+      "validated": false,
       "teamA": {
         "rosterId": "1",
         "name": "The Emperors",
@@ -8041,6 +8177,7 @@
     {
       "matchup_id": 4,
       "week": 20,
+      "validated": false,
       "teamA": {
         "rosterId": "10",
         "name": "armyjunior",
@@ -8099,6 +8236,7 @@
     {
       "matchup_id": 5,
       "week": 20,
+      "validated": false,
       "teamA": {
         "rosterId": "12",
         "name": "Gilbert Arenas",
@@ -8157,6 +8295,7 @@
     {
       "matchup_id": 6,
       "week": 20,
+      "validated": false,
       "teamA": {
         "rosterId": "3",
         "name": "The Fraggle Rock 9",
@@ -8215,6 +8354,7 @@
     {
       "matchup_id": 7,
       "week": 20,
+      "validated": false,
       "teamA": {
         "rosterId": "5",
         "name": "The Codfather",
@@ -8275,6 +8415,7 @@
     {
       "matchup_id": 1,
       "week": 21,
+      "validated": false,
       "teamA": {
         "rosterId": "6",
         "name": "Corey’s Shower",
@@ -8333,6 +8474,7 @@
     {
       "matchup_id": 2,
       "week": 21,
+      "validated": false,
       "teamA": {
         "rosterId": "1",
         "name": "The Emperors",
@@ -8391,6 +8533,7 @@
     {
       "matchup_id": 3,
       "week": 21,
+      "validated": false,
       "teamA": {
         "rosterId": "8",
         "name": "Team Lobster",
@@ -8449,6 +8592,7 @@
     {
       "matchup_id": 4,
       "week": 21,
+      "validated": false,
       "teamA": {
         "rosterId": "4",
         "name": "The Mog Squad",
@@ -8507,6 +8651,7 @@
     {
       "matchup_id": 5,
       "week": 21,
+      "validated": false,
       "teamA": {
         "rosterId": "11",
         "name": "WebbWarrior",
@@ -8565,6 +8710,7 @@
     {
       "matchup_id": 6,
       "week": 21,
+      "validated": false,
       "teamA": {
         "rosterId": "5",
         "name": "The Codfather",
@@ -8623,6 +8769,7 @@
     {
       "matchup_id": 7,
       "week": 21,
+      "validated": false,
       "teamA": {
         "rosterId": "3",
         "name": "The Fraggle Rock 9",

@@ -29,6 +29,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { getSeasonFormat } from '../src/lib/compute/seasonFormat.js';
+import { withUnvalidatedMatchup, preserveMatchupScoresByRosterId } from '../src/lib/compute/matchupValidation.js';
 import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -111,19 +112,23 @@ export function buildWeekRows(raw, {
       starters: Array.isArray(b.starters) ? b.starters : [],
       starters_points: Array.isArray(b.starters_points) ? b.starters_points : [],
     };
-    const row = { matchup_id: Number(mid) || mid, week, teamA, teamB };
-    const prior = previousRows.find((candidate) => String(candidate.matchup_id) === String(row.matchup_id));
+    const prior = previousRows.find((candidate) => String(candidate.matchup_id) === String(Number(mid) || mid));
+    const row = preserveMatchupScoresByRosterId(
+      withUnvalidatedMatchup({ matchup_id: Number(mid) || mid, week, teamA, teamB }),
+      prior
+    );
 
     const scoreA = computeParticipantPoints(a);
     const scoreB = computeParticipantPoints(b);
-    const hasPriorA = prior && Object.prototype.hasOwnProperty.call(prior, 'teamAScore');
-    const hasPriorB = prior && Object.prototype.hasOwnProperty.call(prior, 'teamBScore');
 
-    if (hasPriorA) row.teamAScore = prior.teamAScore;
-    else if (week <= completedThroughWeek && scoreA != null) row.teamAScore = scoreA;
-
-    if (hasPriorB) row.teamBScore = prior.teamBScore;
-    else if (week <= completedThroughWeek && scoreB != null) row.teamBScore = scoreB;
+    // A saved score follows its roster if Sleeper reverses A/B ordering.
+    // Only use the current Sleeper total when that roster has no saved score.
+    if (!Object.prototype.hasOwnProperty.call(row, 'teamAScore') && week <= completedThroughWeek && scoreA != null) {
+      row.teamAScore = scoreA;
+    }
+    if (!Object.prototype.hasOwnProperty.call(row, 'teamBScore') && week <= completedThroughWeek && scoreB != null) {
+      row.teamBScore = scoreB;
+    }
 
     for (const entry of [a, b]) {
       if (computeParticipantPoints(entry) != null) teamTotalsFromSleeper++;
@@ -135,7 +140,9 @@ export function buildWeekRows(raw, {
   const rebuiltMatchups = rows.length;
   const rebuiltMatchupIds = new Set(rows.map((row) => String(row.matchup_id)));
   for (const previousRow of previousRows) {
-    if (!rebuiltMatchupIds.has(String(previousRow.matchup_id))) rows.push(previousRow);
+    if (!rebuiltMatchupIds.has(String(previousRow.matchup_id))) {
+      rows.push(withUnvalidatedMatchup(previousRow));
+    }
   }
 
   return { rows, rebuiltMatchups, teamTotalsFromSleeper, teamTotalsMissing };
@@ -318,7 +325,7 @@ async function generateSeasonJson(season) {
     const previousWeekRows = Array.isArray(previous[String(week)]) ? previous[String(week)] : [];
     if (!Array.isArray(raw) || !raw.length) {
       if (previousWeekRows.length) {
-        weeks[String(week)] = previousWeekRows;
+        weeks[String(week)] = previousWeekRows.map(withUnvalidatedMatchup);
         totalMatchups += previousWeekRows.length;
       }
       continue;

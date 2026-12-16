@@ -32,7 +32,7 @@
           loadSeasonMatchups(season.season)
         ]);
         const format = getSeasonFormat(season.season, league?.settings || {});
-        const completedThroughWeek = getCompletedWeekForLeague(league, format?.playoffEnd || 25);
+        const completedThroughWeek = getCompletedWeekForLeague(league, format?.playoffEnd ?? null);
         const report = auditSeasonSnapshot({
           season: season.season,
           snapshot,

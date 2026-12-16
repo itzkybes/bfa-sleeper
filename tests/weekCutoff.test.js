@@ -42,3 +42,12 @@ test('missing or invalid last-scored markers conservatively expose no weeks', ()
   assert.equal(getCompletedWeekForLeague({ status: 'in_season', settings: { last_scored_leg: 0 } }, 21), 0);
   assert.equal(getCompletedWeekForLeague({ status: 'in_season', settings: { last_scored_leg: 'unknown' } }, 21), 0);
 });
+
+
+test('missing format end falls back to Sleeper last-scored marker, not a fixed week count', () => {
+  assert.equal(getCompletedWeekForLeague({
+    status: 'complete',
+    settings: { last_scored_leg: 22 },
+  }), 22);
+  assert.equal(getCompletedWeekForLeague({ status: 'complete', settings: {} }), 0);
+});

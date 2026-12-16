@@ -40,8 +40,10 @@ export async function computeMatchupsForLeagueWeek(leagueId, week, rosterMap = n
 
   const leagueMeta = await getLeague(leagueId, 0).catch(() => null);
   const leagueSeason = leagueMeta?.season ? String(leagueMeta.season) : null;
-  const seasonFormat =
-    getSeasonFormat(leagueSeason, leagueMeta?.settings) ?? getSeasonFormat(2026);
+  const seasonFormat = getSeasonFormat(leagueSeason, leagueMeta?.settings);
+  if (!seasonFormat) {
+    throw new Error('No season format is available for ' + (leagueSeason || 'this league') + '. Add its schedule and playoff settings before loading matchups.');
+  }
   const { playoffStart, playoffEnd } = seasonFormat;
   const completedThroughWeek = getCompletedWeekForLeague(leagueMeta, playoffEnd);
 
@@ -70,6 +72,7 @@ export async function computeMatchupsForLeagueWeek(leagueId, week, rosterMap = n
         matchup_id: m.matchup_id ?? null,
         week,
         season: leagueSeason,
+        validated: m.validated === true,
         teamA: m.teamA ? buildTeamFromStatic(m.teamA, m.teamAScore, rosterMap) : null,
         teamB: m.teamB ? buildTeamFromStatic(m.teamB, m.teamBScore, rosterMap) : null,
         participantsCount: (m.teamA ? 1 : 0) + (m.teamB ? 1 : 0),
@@ -109,6 +112,7 @@ export async function computeMatchupsForLeagueWeek(leagueId, week, rosterMap = n
         matchup_id: k,
         week,
         season: leagueSeason,
+        validated: false,
         teamA: buildTeamFromLive(aId, rosterMap, a),
         teamB: {
           rosterId: null,
@@ -126,6 +130,7 @@ export async function computeMatchupsForLeagueWeek(leagueId, week, rosterMap = n
         matchup_id: k,
         week,
         season: leagueSeason,
+        validated: false,
         teamA: buildTeamFromLive(String(a.roster_id ?? a.rosterId ?? ''), rosterMap, a),
         teamB: buildTeamFromLive(String(b.roster_id ?? b.rosterId ?? ''), rosterMap, b),
         participantsCount: 2,
@@ -135,6 +140,7 @@ export async function computeMatchupsForLeagueWeek(leagueId, week, rosterMap = n
         matchup_id: k,
         week,
         season: leagueSeason,
+        validated: false,
         combinedParticipants: entries.map((en) =>
           buildTeamFromLive(String(en.roster_id ?? en.rosterId ?? ''), rosterMap, en)
         ),

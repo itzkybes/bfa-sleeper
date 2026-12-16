@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getRecentTransactions } from './sleeper.js';
+import { getRecentTransactions, getSeasonWeekLimit } from './sleeper.js';
 
 test('recent transactions retain recent trades even when other activity is more frequent', async () => {
   const originalFetch = globalThis.fetch;
@@ -50,4 +50,16 @@ test('recent transactions retain recent trades even when other activity is more 
   } finally {
     globalThis.fetch = originalFetch;
   }
+});
+
+
+test('season week limit follows each configured historical and future format', () => {
+  assert.equal(getSeasonWeekLimit({ season: '2022', settings: { num_teams: 14 } }), 22);
+  assert.equal(getSeasonWeekLimit({ season: '2023', settings: { num_teams: 14 } }), 23);
+  assert.equal(getSeasonWeekLimit({ season: '2026', settings: { num_teams: 14 } }), 21);
+});
+
+test('unknown seasons use Sleeper last-scored marker instead of a fixed upper bound', () => {
+  assert.equal(getSeasonWeekLimit({ season: '2021', settings: { last_scored_leg: 27 } }), 27);
+  assert.equal(getSeasonWeekLimit({ season: '2021', settings: {} }), null);
 });

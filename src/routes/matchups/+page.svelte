@@ -166,10 +166,13 @@
     completedThroughWeek = snap.completedThroughWeek ?? null;
     playoffStart = snap.playoffStart;
     playoffEnd = snap.playoffEnd;
-    const maxWeek = snap.completedThroughWeek == null ? Infinity : snap.completedThroughWeek;
+    const configuredEnd = Number(snap.playoffEnd) || 0;
+    const maxWeek = Math.min(configuredEnd, snap.completedThroughWeek == null ? configuredEnd : snap.completedThroughWeek);
+    const regularWeekCount = Math.max(0, Math.min(playoffStart - 1, maxWeek));
+    const playoffWeekCount = Math.max(0, Math.min(configuredEnd, maxWeek) - playoffStart + 1);
     weekOptions = {
-      regular: Array.from({ length: Math.max(0, Math.min(playoffStart - 1, maxWeek)) }, (_, i) => i + 1),
-      playoffs: Array.from({ length: Math.max(0, Math.min(3, maxWeek - playoffStart + 1)) }, (_, i) => playoffStart + i)
+      regular: Array.from({ length: regularWeekCount }, (_, i) => i + 1),
+      playoffs: Array.from({ length: playoffWeekCount }, (_, i) => playoffStart + i)
     };
   }
 
@@ -253,9 +256,11 @@
    * in the cache, and limits to 4 in-flight requests at a time so we
    * don't hammer the Sleeper CDN.
    */
-  async function prefetchSeason(leagueId, playoffStartLocal) {
+  async function prefetchSeason(leagueId, playoffEndLocal) {
     if (!leagueId) return;
-    const weeks = Array.from({ length: (playoffStartLocal || 19) - 1 + 3 }, (_, i) => i + 1);
+    const finalWeek = Number(playoffEndLocal);
+    if (!Number.isInteger(finalWeek) || finalWeek < 1) return;
+    const weeks = Array.from({ length: finalWeek }, (_, i) => i + 1);
     const queue = weeks.filter((w) => !weekCache[cacheKey(leagueId, w)]);
     const CONCURRENCY = 4;
     async function worker() {
@@ -281,20 +286,18 @@
     await Promise.all(Array.from({ length: CONCURRENCY }, worker));
   }
 
-  function onSeasonChange(e) {
+  async function onSeasonChange(e) {
     const val = e.target.value;
     const found = seasons.find(s => String(s.season) === val || String(s.league_id) === val);
     if (!found) return;
     selectedSeason = found.season ?? found.league_id;
     selectedLeagueId = found.league_id;
+    selectedWeek = 1;
     completedThroughWeek = null;
     goto(`?season=${encodeURIComponent(val)}&week=${selectedWeek}`, { replaceState: true });
-    loadMatchups();
-    // Kick off a background prefetch for the new season - week 1 is in
-    // flight via loadMatchups() above, and the rest will follow with
-    // 4-wide concurrency. Subsequent week switches in this season will be
-    // instant once the prefetch settles (~2-3s on Sleeper's CDN).
-    prefetchSeason(selectedLeagueId, playoffStart);
+    await loadMatchups();
+    // Prefetch the configured week range for the newly selected season.
+    await prefetchSeason(selectedLeagueId, playoffEnd);
   }
 
   function onWeekChange(e) {
@@ -311,7 +314,7 @@
     playersMap = await playersPromise;
     // Start prefetching every other week in the background. We have to
     // wait for `loadMatchups` so we know `playoffStart` for the season.
-    prefetchSeason(selectedLeagueId, playoffStart);
+    prefetchSeason(selectedLeagueId, playoffEnd);
   });
 </script>
 

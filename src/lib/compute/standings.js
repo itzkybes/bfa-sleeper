@@ -39,8 +39,6 @@ import { getCompletedWeekForLeague } from './weekCutoff';
 import { filterPlayoffMatchups } from './playoffEligibility';
 
 // Sleeper "season" runs for ~24 weeks; we scan a couple extra for safety.
-const MAX_WEEKS = 25;
-
 // ─────────────────────────────────────────────────────────────────────────
 // Static-JSON → live-entry adapter
 // ─────────────────────────────────────────────────────────────────────────
@@ -111,8 +109,10 @@ function synthesizeWeekFromStatic(week, weekRows) {
  *     playoffStandings: [...],   // same but only counting playoff weeks
  *     finalStandings: [...],     // 1st → last derived from the brackets
  *     bracketChampionId: resolvedChampionId,         // roster_id of the champion (or null)
- *     bracketComplete,           // true if a real championship game has a winner
- *     championshipGame,          // { week, rosterIds, ... } for Finals MVP
+ *     championDecided,            // true once the championship result is known
+ *     placementsComplete,         // true once the required final-placement games are resolved
+ *     bracketComplete,             // true only when champion and placements are final
+ *     championshipGame,            // { week, rosterIds, ... } for Finals MVP
  *     rosterMap,                 // { rosterId: {team_name, owner_name, avatars} }
  *     playoffStart, playoffEnd,  // week numbers
  *     playoffTeams,              // # of teams in the playoff bracket
@@ -138,8 +138,10 @@ export async function computeStandingsForLeague(leagueId) {
   // 2. League-level config.
   const leagueSeason = leagueMeta?.season ? String(leagueMeta.season) : null;
   const leagueName = leagueMeta?.name ?? null;
-  const seasonFormat =
-    getSeasonFormat(leagueSeason, leagueMeta?.settings) ?? getSeasonFormat(2026);
+  const seasonFormat = getSeasonFormat(leagueSeason, leagueMeta?.settings);
+  if (!seasonFormat) {
+    throw new Error('No season format is available for ' + (leagueSeason || 'this league') + '. Add its schedule and playoff settings before calculating standings.');
+  }
   const { playoffStart, playoffEnd, playoffTeams, toiletBowlTeams, regularSeasonWeeks, playoffWeeks } =
     seasonFormat;
   const completedThroughWeek = getCompletedWeekForLeague(leagueMeta, playoffEnd);
@@ -180,7 +182,7 @@ export async function computeStandingsForLeague(leagueId) {
 
   // 5. Adapt every available week in the saved snapshot. Missing weeks stay unavailable.
   const weekFetches = [];
-  for (let week = 1; week <= MAX_WEEKS; week++) {
+  for (let week = 1; week <= playoffEnd; week++) {
     const staticRows = seasonMatchups?.[String(week)];
     weekFetches.push(
       Promise.resolve({
@@ -343,12 +345,15 @@ export async function computeStandingsForLeague(leagueId) {
   const {
     finalRanking: bracketFinalRanking,
     champion: bracketChampionId,
+    championDecided,
+    placementsComplete,
     bracketComplete,
   } = resolveFinalStandingsFromBrackets(
     winnersBracket,
     losersBracket,
     regularStandings,
-    playoffTeams
+    playoffTeams,
+    { toiletBowlTeams, playoffWeeks, isSupported: seasonFormat.isSupported }
   );
   let resolvedChampionId = bracketChampionId;
   if (!resolvedChampionId && leagueSeason && HARDCODED_CHAMPIONS[leagueSeason]) {
@@ -419,8 +424,12 @@ export async function computeStandingsForLeague(leagueId) {
     playoffStandings,
     finalStandings,
     bracketChampionId: resolvedChampionId,
+    championDecided,
+    placementsComplete,
     bracketComplete,
-    championshipGame: getChampionshipGame(winnersBracket, playoffStart),
+    championshipGame: seasonFormat.isSupported
+      ? getChampionshipGame(winnersBracket, playoffStart, playoffWeeks)
+      : null,
     rosterMap,
     playoffStart,
     playoffEnd,
@@ -428,6 +437,8 @@ export async function computeStandingsForLeague(leagueId) {
     toiletBowlTeams,
     regularSeasonWeeks,
     playoffWeeks,
+    seasonFormatSupported: seasonFormat.isSupported,
+    seasonFormatErrors: seasonFormat.configurationErrors,
     completedThroughWeek,
     winnersBracket,
     losersBracket,
