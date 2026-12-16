@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { getLeague, getSeasonsChain, pickActiveLeague, BASE_LEAGUE_ID } from '$lib/api';
   import { getSeasonFormat } from '$lib/compute/seasonFormat';
+  import { getLeagueRuleSections } from '$lib/compute/leagueRules';
   import { labelForScoringKey, groupForScoringKey, GROUP_ORDER, GROUP_LABELS } from '$lib/utils/scoringLabels';
   import SkeletonLoader from '$lib/components/SkeletonLoader.svelte';
   import ErrorBoundary from '$lib/components/ErrorBoundary.svelte';
@@ -17,7 +18,7 @@
   $: selectedSeason = seasons.find((season) => String(season.league_id) === String(selectedSeasonId)) || null;
   $: seasonYear = Number(selectedSeason?.season || league?.season);
   $: seasonFormat = getSeasonFormat(seasonYear, league?.settings || {});
-  $: houseRules = buildHouseRules(seasonYear, seasonFormat);
+  $: houseRules = getLeagueRuleSections({ season: seasonYear, format: seasonFormat, league });
 
   async function loadSelectedSeason() {
     if (!selectedSeasonId) return;
@@ -93,80 +94,6 @@
     return number.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
   }
 
-  function buildHouseRules(year, format) {
-    const season = Number.isInteger(year) ? year : 2026;
-    const previousKeeperYear = season < 2022 ? 2022 : 2022 + Math.floor((season - 2022) / 3) * 3;
-    const nextKeeperYear = previousKeeperYear === season ? season + 3 : previousKeeperYear + 3;
-    const isKeeperYear = season >= 2022 && (season - 2022) % 3 === 0;
-    const regularWeeks = format?.regularSeasonWeeks ?? 18;
-    const playoffTeams = format?.playoffTeams ?? 8;
-    const toiletTeams = format?.toiletBowlTeams ?? 6;
-    return [
-      {
-        title: 'League Format',
-        bullets: [
-          '14-team head-to-head NBA fantasy league.',
-          'Each weekly matchup compares the total points from each team’s selected starting lineup.',
-          'Owners use Sleeper’s game-selection feature to choose which player game counts toward the weekly total.',
-          'The selected season uses a ' + regularWeeks + '-week regular season.'
-        ]
-      },
-      {
-        title: 'Roster Construction',
-        bullets: [
-          'Starters: PG · SG · G · SF · PF · F · C · UTIL · UTIL.',
-          'Bench: 4 slots; IR: 2 slots; Taxi: 2 slots.',
-          'Taxi is intended for younger players, although veterans are permitted.'
-        ]
-      },
-      {
-        title: 'Draft & Keeper Format',
-        bullets: [
-          'The draft is asynchronous with a 24-hour pick timer.',
-          'Draft order follows reverse final standings: last place picks first and the league champion picks last.',
-          'The first keeper draft was in 2022; full keeper drafts recur every three seasons (2022, 2025, 2028, and so on).',
-          'At a keeper draft, each team keeps five players plus qualifying rookies drafted since the previous keeper draft.',
-          isKeeperYear ? 'Season ' + season + ' is a keeper-draft cycle year.' : 'The next scheduled keeper-draft cycle is ' + nextKeeperYear + '.',
-          'Draft picks may be traded.'
-        ]
-      },
-      {
-        title: 'Waivers & Free Agency',
-        bullets: [
-          'Each owner starts the season with $50 FAAB.',
-          'Waivers run daily at 9:00 PM with a two-day clearing period.',
-          'Outside waivers, players are added first-come, first-served as free agents.',
-          'FAAB may be included in trade packages.'
-        ]
-      },
-      {
-        title: 'Trades',
-        bullets: [
-          'The trade deadline is the end of the regular season (Week ' + regularWeeks + ' for this season format).',
-          'Trades process once both sides accept in Sleeper; there is no routine commissioner review.',
-          'The same player cannot be traded between the same two teams more than once in a season or offseason.',
-          'Collusion is grounds for league action; report concerns to the commissioner.'
-        ]
-      },
-      {
-        title: 'Playoffs & Toilet Bowl',
-        bullets: [
-          'The top ' + playoffTeams + ' teams qualify for the championship playoffs; ties are broken by points for.',
-          'The playoffs run for three weeks, with one week per round and the championship in the final round.',
-          'The remaining ' + toiletTeams + ' teams compete in the Toilet Bowl for final non-playoff placement.',
-          'Toilet Bowl matchup scores use each team’s best possible lineup.'
-        ]
-      },
-      {
-        title: 'Score Overrides & Historical Data',
-        bullets: [
-          'Sleeper’s scoring engine is the source of truth during the live season.',
-          'For finalized seasons on this site, a manual correction is stored in the season snapshot at /static/season_matchups/{year}.json.',
-          'The site preserves manual BFA score overrides when season matchup snapshots are regenerated.'
-        ]
-      }
-    ];
-  }
 
   onMount(loadData);
 </script>
@@ -196,10 +123,25 @@
         {#if seasonFormat}
           <span>{seasonFormat.regularSeasonWeeks} regular weeks</span>
           <span>{seasonFormat.playoffTeams} playoff teams</span>
-          <span>{seasonFormat.toiletBowlTeams} Toilet Bowl teams</span>
+          <span>{seasonFormat.toiletBowlTeams ?? 'Unconfigured'} Toilet Bowl teams</span>
+          <span>{seasonFormat.playoffWeeks} playoff weeks</span>
         {/if}
       </div>
     </section>
+
+    {#if seasonFormat && !seasonFormat.isSupported}
+      <section class="block format-warning" data-testid="rules-format-warning">
+        <div class="block-head">
+          <h2 class="block-title">Season format needs review</h2>
+        </div>
+        <p>The selected season does not match a bracket format this site can safely resolve. The schedule details below reflect the available league settings, but final placement calculations should not be treated as confirmed.</p>
+        <ul class="rules-list">
+          {#each seasonFormat.configurationErrors as message}
+            <li>{message}</li>
+          {/each}
+        </ul>
+      </section>
+    {/if}
 
     {#if rosterSlots.length}
       <section class="block" data-testid="rules-roster">
@@ -265,7 +207,7 @@
       </section>
     {/each}
 
-    <p class="rules-note">Choosing a season updates the length of the regular season and the number of playoff and Toilet Bowl teams. Keeper rules apply every season. The same goes for trade and waiver rules.</p>
+    <p class="rules-note">Season-specific schedule and roster details come from Sleeper. BFA commissioner rules are maintained separately and shown alongside those settings.</p>
   {/if}
 </div>
 
@@ -279,6 +221,8 @@
   .season-toolbar select { background: var(--surface-2); color: var(--text-primary); border: 1px solid var(--border-subtle); border-radius: var(--r-sm); padding: .65rem .8rem; }
   .season-summary { display: flex; flex-wrap: wrap; gap: .5rem; }
   .season-summary span { background: var(--surface-2); border: 1px solid var(--border-subtle); border-radius: 999px; padding: .4rem .65rem; color: var(--text-secondary); font-size: .72rem; font-weight: 750; }
+  .format-warning { border-color: var(--loss); }
+  .format-warning p { color: var(--text-secondary); line-height: 1.55; }
   .block { background: var(--surface-1); border: 1px solid var(--border-subtle); border-radius: var(--r-sm); margin-bottom: 1rem; padding: 1.35rem; }
   .block-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; padding-bottom: .8rem; border-bottom: 1px solid var(--border-subtle); }
   .block-title { font-family: var(--font-display); font-size: 1.3rem; letter-spacing: .04em; text-transform: uppercase; color: var(--text-primary); margin: 0; }
