@@ -1,6 +1,6 @@
 import { getSeasonFormat } from './seasonFormat.js';
 import { addAdvancedOwnerStats } from './ownerHubAdvancedStats.js';
-import { starterPointsByPid, hasAuthoritativeTeamScore } from './scoring.js';
+import { starterPointsByPid, hasAuthoritativeTeamScore, computeParticipantPoints } from './scoring.js';
 
   /**
    * Roll up every season's standings into a per-owner career snapshot:
@@ -128,8 +128,8 @@ export function buildOwnerHubs(allSeasonResults, chain, playersMap = {}) {
         // field. Toilet Bowl matchups remain in collectedMatchups for display.
         const entries = isPlayoff ? (playoffMatchups[wkStr] || []) : (collected[wkStr] || []);
         const validScores = entries
-          .map((entry) => Number(entry.__final_score ?? entry.points))
-          .filter(Number.isFinite);
+          .filter(hasAuthoritativeTeamScore)
+          .map(computeParticipantPoints);
         // A partial week cannot establish the league low because a missing
         // team score could be lower than every score currently available.
         const lowestLeagueScore = validScores.length === entries.length && entries.length
@@ -147,7 +147,7 @@ export function buildOwnerHubs(allSeasonResults, chain, playersMap = {}) {
           const meta = rmap[rid] || {};
           const hub = ensure(meta.owner_username || meta.owner_name);
           if (!hub) continue;
-          const pts = Number(e.__final_score ?? e.points ?? 0);
+          const pts = hasAuthoritativeTeamScore(e) ? computeParticipantPoints(e) : 0;
           if (isRegular && lowestLeagueScore != null && Math.abs(pts - lowestLeagueScore) < 1e-9) hub.leagueLowestWeeks += 1;
 
           // Regular-season-only metrics: highest/lowest week + blowouts.
@@ -167,7 +167,7 @@ export function buildOwnerHubs(allSeasonResults, chain, playersMap = {}) {
             // A missing opponent total must not become an artificial 0-point
             // result or inflate the largest win/loss margin.
             if (opp && hasAuthoritativeTeamScore(opp)) {
-              const oppPts = Number(opp.__final_score ?? opp.custom_points ?? opp.points);
+              const oppPts = computeParticipantPoints(opp);
               const margin = pts - oppPts;
               if (margin > 0 && (!hub.biggestBlowoutWin || margin > hub.biggestBlowoutWin.margin)) {
                 hub.biggestBlowoutWin = {
