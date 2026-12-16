@@ -1,6 +1,6 @@
 import { getSeasonFormat } from './seasonFormat.js';
 import { addAdvancedOwnerStats } from './ownerHubAdvancedStats.js';
-import { starterPointsByPid } from './scoring.js';
+import { starterPointsByPid, hasAuthoritativeTeamScore } from './scoring.js';
 
   /**
    * Roll up every season's standings into a per-owner career snapshot:
@@ -151,7 +151,7 @@ export function buildOwnerHubs(allSeasonResults, chain, playersMap = {}) {
           if (isRegular && lowestLeagueScore != null && Math.abs(pts - lowestLeagueScore) < 1e-9) hub.leagueLowestWeeks += 1;
 
           // Regular-season-only metrics: highest/lowest week + blowouts.
-          if (isRegular && pts > 0) {
+          if (isRegular && hasAuthoritativeTeamScore(e)) {
             const opp = (byMatch[String(e.matchup_id)] || []).find((o) => (o.roster_id ?? o.rosterId) !== rid);
             const oppMeta = opp ? (rmap[opp.roster_id ?? opp.rosterId] || {}) : {};
             if (!hub.highestWeek || pts > hub.highestWeek.points) {
@@ -164,8 +164,10 @@ export function buildOwnerHubs(allSeasonResults, chain, playersMap = {}) {
             if (!hub.lowestWeek || pts < hub.lowestWeek.points) {
               hub.lowestWeek = { points: pts, week: wk, season: seasonLabel };
             }
-            if (opp) {
-              const oppPts = Number(opp.__final_score ?? opp.points ?? 0);
+            // A missing opponent total must not become an artificial 0-point
+            // result or inflate the largest win/loss margin.
+            if (opp && hasAuthoritativeTeamScore(opp)) {
+              const oppPts = Number(opp.__final_score ?? opp.custom_points ?? opp.points);
               const margin = pts - oppPts;
               if (margin > 0 && (!hub.biggestBlowoutWin || margin > hub.biggestBlowoutWin.margin)) {
                 hub.biggestBlowoutWin = {
