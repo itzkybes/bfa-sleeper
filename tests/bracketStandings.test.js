@@ -216,3 +216,16 @@ test('six-team playoffs with eight-team Toilet Bowl resolve against separate fie
   );
   assert.equal(result.bracketComplete, true);
 });
+
+
+test('null Toilet Bowl format falls back to the number of remaining league teams', () => {
+  const { bracketComplete, champion } = resolveFinalStandingsFromBrackets(
+    makeCompletedWinnersBracket(),
+    makeCompletedSixTeamToiletBowl(),
+    makeRegularStandings(),
+    8,
+    { toiletBowlTeams: null, playoffWeeks: 3 }
+  );
+  assert.equal(bracketComplete, true);
+  assert.equal(champion, '1');
+});

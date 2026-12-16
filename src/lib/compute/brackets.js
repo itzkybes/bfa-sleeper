@@ -202,10 +202,10 @@ function assignEightTeamToiletBowlPlacements(losersBracket, context) {
 /**
  * Resolve every roster to one unique final position.
  *
- * Final championship placements come only from round-three deciding games.
- * For the six-team Toilet Bowl, round two decides 9th/10th and round three
- * decides 11th/12th and 13th/14th. The 2022 eight-team Toilet Bowl decides
- * 7th through 14th in its final round.
+ * Final championship placements come from the configured final round.
+ * The supported BFA formats have either six or eight playoff teams and six
+ * or eight Toilet Bowl teams. Their placement rules are selected from those
+ * configured field sizes, not inferred from one another.
  *
  * Any uncompleted or unavailable placement falls back to regular-season
  * order, while preserving completed placements and guaranteeing unique ranks.
@@ -231,14 +231,16 @@ export function resolveFinalStandingsFromBrackets(
   const assignments = new Map();
   const usedRanks = new Set();
   const usedRosters = new Set();
-  const playoffCount = Number.isInteger(Number(playoffTeamCount)) && Number(playoffTeamCount) > 0
+  const playoffCount = playoffTeamCount != null &&
+    Number.isInteger(Number(playoffTeamCount)) && Number(playoffTeamCount) > 0
     ? Number(playoffTeamCount)
     : 8;
   const playoffRounds = Number.isInteger(Number(bracketFormat.playoffWeeks)) && Number(bracketFormat.playoffWeeks) > 0
     ? Number(bracketFormat.playoffWeeks)
     : DEFAULT_PLAYOFF_ROUNDS;
   const inferredToiletBowlCount = Math.max(0, totalRosters - playoffCount);
-  const toiletBowlCount = Number.isInteger(Number(bracketFormat.toiletBowlTeams)) && Number(bracketFormat.toiletBowlTeams) >= 0
+  const toiletBowlCount = bracketFormat.toiletBowlTeams != null &&
+    Number.isInteger(Number(bracketFormat.toiletBowlTeams)) && Number(bracketFormat.toiletBowlTeams) >= 0
     ? Number(bracketFormat.toiletBowlTeams)
     : inferredToiletBowlCount;
   const context = {
@@ -327,7 +329,7 @@ export function resolveFinalStandingsFromBrackets(
 }
 
 /**
- * Return the actual round-three championship matchup for Finals MVP.
+ * Return the actual configured final-round championship matchup for Finals MVP.
  * A completed semifinal is never treated as the championship game.
  */
 export function getChampionshipGame(winnersBracket, playoffStart, playoffWeeks = DEFAULT_PLAYOFF_ROUNDS) {

@@ -111,8 +111,10 @@ function synthesizeWeekFromStatic(week, weekRows) {
  *     playoffStandings: [...],   // same but only counting playoff weeks
  *     finalStandings: [...],     // 1st → last derived from the brackets
  *     bracketChampionId: resolvedChampionId,         // roster_id of the champion (or null)
- *     bracketComplete,           // true if a real championship game has a winner
- *     championshipGame,          // { week, rosterIds, ... } for Finals MVP
+ *     championDecided,            // true once the championship result is known
+ *     placementsComplete,         // true once the required final-placement games are resolved
+ *     bracketComplete,             // true only when champion and placements are final
+ *     championshipGame,            // { week, rosterIds, ... } for Finals MVP
  *     rosterMap,                 // { rosterId: {team_name, owner_name, avatars} }
  *     playoffStart, playoffEnd,  // week numbers
  *     playoffTeams,              // # of teams in the playoff bracket
