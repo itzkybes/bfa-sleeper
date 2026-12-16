@@ -118,6 +118,16 @@ test('complete score coverage requires every expected roster exactly once', () =
     { roster_id: '1', points: 90 },
     { roster_id: '2', points: 80 },
   ], expected), false);
+  assert.equal(hasCompleteTeamScoreCoverage([
+    { roster_id: '1', points: 100 },
+    { roster_id: '1' },
+    { roster_id: '2', points: 80 },
+  ], expected), false);
+  assert.equal(hasCompleteTeamScoreCoverage([
+    { roster_id: '1', points: 100 },
+    { roster_id: '2', points: 90 },
+    { roster_id: '3', points: 80 },
+  ], expected), false);
   assert.equal(hasCompleteTeamScoreCoverage([], expected), false);
 });
 
