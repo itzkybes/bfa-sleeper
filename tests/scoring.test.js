@@ -29,7 +29,7 @@ test('aggregatePlayerPoints ignores noncanonical starter aliases and raw player 
   assert.deepEqual(result, {});
 });
 
-import { computeParticipantPoints } from '../src/lib/compute/scoring.js';
+import { computeParticipantPoints, hasAuthoritativeTeamScore } from '../src/lib/compute/scoring.js';
 
 test('computeParticipantPoints prefers Sleeper team points over a starter sum', () => {
   const result = computeParticipantPoints({
@@ -81,4 +81,13 @@ test('computeParticipantPoints does not build team totals from starter scores', 
     starters: ['starter-a'],
     starter_points: [20],
   }), 0);
+});
+
+
+test('authoritative team-score validation accepts zero and rejects missing values', () => {
+  assert.equal(hasAuthoritativeTeamScore({ points: 0 }), true);
+  assert.equal(hasAuthoritativeTeamScore({ custom_points: 0, points: 12 }), true);
+  assert.equal(hasAuthoritativeTeamScore({ starters: ['a'], starters_points: [25] }), false);
+  assert.equal(hasAuthoritativeTeamScore({}), false);
+  assert.equal(hasAuthoritativeTeamScore({ points: 'unknown' }), false);
 });
