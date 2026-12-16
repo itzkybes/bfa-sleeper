@@ -2,6 +2,8 @@ name: Sync season matchup files
 
 on:
   push:
+    branches:
+      - main
     paths:
       - ".github/workflows/sync-season-matchups.yml"
       - "scripts/regenerate-season-matchups.mjs"
