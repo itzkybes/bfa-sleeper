@@ -464,10 +464,6 @@
   }
   .site-header { border-bottom-width: 3px; }
   .hamburger { align-items: center; flex-direction: column; justify-content: center; gap: 5px; padding: 0; width: 42px; height: 42px; }
-  .hamburger .bar { width: 22px; height: 2px; border-radius: 2px; }
-  .hamburger .bar.open:nth-of-type(1) { transform: translateY(7px) rotate(45deg); }
-  .hamburger .bar.open:nth-of-type(2) { opacity: 0; }
-  .hamburger .bar.open:nth-of-type(3) { transform: translateY(-7px) rotate(-45deg); }
   @media (max-width: 1100px) {
     .nav-desktop { display: none; }
     .hamburger { display: inline-flex; }
