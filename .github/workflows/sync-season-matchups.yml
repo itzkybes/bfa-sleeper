@@ -24,12 +24,6 @@ on:
         description: "Comma-separated seasons for full-season mode; leave blank to regenerate every discovered season"
         required: false
         type: string
-  push:
-    branches:
-      - main
-    paths:
-      - scripts/regenerate-season-matchups.mjs
-      - .github/workflows/sync-season-matchups.yml
   # GitHub cron uses UTC. These two triggers cover 4:00 a.m. America/New_York
   # in both standard time (09:00 UTC) and daylight time (08:00 UTC).
   schedule:
