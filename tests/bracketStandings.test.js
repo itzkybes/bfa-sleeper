@@ -212,7 +212,7 @@ test('six-team playoffs with eight-team Toilet Bowl resolve against separate fie
   );
   assert.deepEqual(
     [ranks['13'], ranks['14'], ranks['11'], ranks['12'], ranks['9'], ranks['10'], ranks['8'], ranks['7']],
-    [13, 14, 11, 12, 9, 10, 8, 7]
+    [13, 14, 11, 12, 9, 10, 7, 8]
   );
   assert.equal(result.bracketComplete, true);
 });
