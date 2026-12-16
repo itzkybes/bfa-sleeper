@@ -299,10 +299,7 @@ async function generateSeasonJson(season) {
   const rosterMap = buildRosterMap(rosters, users);
   const format = getSeasonFormat(year, { playoff_week_start: season.playoff_week_start, playoff_teams: season.playoff_teams });
   if (!format) throw new Error(`No BFA season format or valid Sleeper playoff settings found for ${year}`);
-  const currentLeg = Number(season.current_leg);
-  const completedThroughWeek = season.status === 'complete'
-    ? format.playoffEnd
-    : Number.isInteger(currentLeg) && currentLeg > 1 ? Math.min(currentLeg - 1, format.playoffEnd) : 0;
+  const completedThroughWeek = getLatestFinalizedWeek(season, format);
   const weeks = {};
   let totalMatchups = 0;
   // Fetch only weeks within the season format, concurrently, so stray
