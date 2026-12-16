@@ -29,14 +29,16 @@ export function hasCompleteTeamScoreCoverage(entries, expectedRosterIds) {
     return false;
   }
   const expected = new Set(expectedRosterIds.map(String));
+  if (expected.size !== expectedRosterIds.length) return false;
+  const seen = new Set();
   const scored = new Set();
   for (const entry of entries) {
-    if (!hasAuthoritativeTeamScore(entry)) continue;
     const rosterId = entry?.roster_id ?? entry?.rosterId;
     if (rosterId == null) continue;
     const key = String(rosterId);
-    if (scored.has(key)) return false;
-    scored.add(key);
+    if (!expected.has(key) || seen.has(key)) return false;
+    seen.add(key);
+    if (hasAuthoritativeTeamScore(entry)) scored.add(key);
   }
   return scored.size === expected.size && [...expected].every((rosterId) => scored.has(rosterId));
 }
