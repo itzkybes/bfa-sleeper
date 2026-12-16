@@ -123,7 +123,7 @@ export function getLeagueRuleSections({ season, format, league } = {}) {
   if (format?.isSupported) {
     playoffBullets.push(
       `The top ${format.playoffTeams} teams qualify for the championship playoffs; ties are broken by ${playoffs.tiebreaker}.`,
-      `The playoffs run for ${format.playoffWeeks} weeks, with ${playoffs.weeksPerRound} week per round and the championship in the final round.`,
+      `The playoffs run for ${format.playoffWeeks} weeks, with ${playoffs.weeksPerRound === 1 ? 'one week' : `${playoffs.weeksPerRound} weeks`} per round and the championship in the final round.`,
       `The remaining ${format.toiletBowlTeams} teams compete in the Toilet Bowl for final non-playoff placement.`
     );
   } else {
