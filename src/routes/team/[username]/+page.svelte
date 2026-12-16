@@ -348,7 +348,7 @@
               <tr>
                 <th>Opponent</th>
                 <th class="col-num" title="Games played all-time">GP</th>
-                <th class="col-num" title="Wins-Losses(-Ties) head-to-head">Record</th>
+                <th class="col-num" title="Wins-Losses head-to-head">Record</th>
                 <th class="col-num" title="Win percentage vs this opponent">Win %</th>
                 <th class="col-num" title="Total points scored against this opponent">PF</th>
                 <th class="col-num" title="Total points allowed to this opponent">PA</th>
@@ -374,7 +374,7 @@
                   <td class="col-num"><span class="num">{o.gp}</span></td>
                   <td class="col-num">
                     <span class="num" class:positive={o.w > o.l} class:negative={o.w < o.l}>
-                      {o.w}-{o.l}{#if o.t}-{o.t}{/if}
+                      {o.w}-{o.l}
                     </span>
                   </td>
                   <td class="col-num"><span class="num">{(o.winPct * 100).toFixed(1)}%</span></td>
@@ -383,7 +383,7 @@
                   <td class="col-num">
                     <div class="last3">
                       {#each o.last3 as r}
-                        <span class={`pellet ${r === 'W' ? 'w' : r === 'L' ? 'l' : 't'}`}>{r}</span>
+                        {#if r === 'W' || r === 'L'}<span class={`pellet ${r === 'W' ? 'w' : 'l'}`}>{r}</span>{/if}
                       {/each}
                     </div>
                   </td>
@@ -418,7 +418,7 @@
                   <th class="col-num" title="This team's points scored that week">My Score</th>
                   <th class="col-num" title="Opponent's points scored that week">Opp Score</th>
                   <th class="col-num" title="My Score minus Opp Score">Margin</th>
-                  <th class="col-num" title="Win / Loss / Tie">Result</th>
+                  <th class="col-num" title="Win / Loss">Result</th>
                 </tr>
               </thead>
               <tbody>

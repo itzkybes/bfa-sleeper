@@ -27,7 +27,7 @@ export function buildOwnerHubs(allSeasonResults, chain, playersMap = {}) {
           owner_username: uname,
           championships: 0, playoffAppearances: 0, finalsAppearances: 0,
           seasonsPlayed: 0,
-          careerWins: 0, careerLosses: 0, careerTies: 0, careerPF: 0, careerPA: 0,
+          careerWins: 0, careerLosses: 0, careerPF: 0,
           seasonHistory: [],
           bestFinish: null, bestFinishSeason: null,
           bestSeasonPF: 0, bestSeasonPFSeason: null,
@@ -53,6 +53,11 @@ export function buildOwnerHubs(allSeasonResults, chain, playersMap = {}) {
       if (!r || !r.regularStandings) continue;
       const seasonLabel = s?.season ?? r.leagueSeason ?? s?.league_id;
       const rmap = r.rosterMap || {};
+      const hasCompletedWeek = r.completedThroughWeek == null || Number(r.completedThroughWeek) > 0;
+      const hasPlayedSeason = hasCompletedWeek && r.regularStandings.some((row) =>
+        Number(row.wins || 0) + Number(row.losses || 0) > 0 || Number(row.pf || 0) > 0
+      );
+      if (!hasPlayedSeason) continue;
 
       for (const reg of r.regularStandings) {
         const meta = rmap[reg.rosterId] || {};
@@ -65,22 +70,19 @@ export function buildOwnerHubs(allSeasonResults, chain, playersMap = {}) {
         }
         const wins = Number(reg.wins ?? 0);
         const losses = Number(reg.losses ?? 0);
-        const ties = Number(reg.ties ?? 0);
         const pf = Number(reg.pf ?? 0);
         const pa = Number(reg.pa ?? 0);
         const seasonKey = String(seasonLabel);
         const seasonRows = seasonRowsByOwner[k];
         if (!seasonRows[seasonKey]) {
-          seasonRows[seasonKey] = { season: seasonLabel, wins: 0, losses: 0, ties: 0, pf: 0, pa: 0, finish: null };
+          seasonRows[seasonKey] = { season: seasonLabel, wins: 0, losses: 0, pf: 0, pa: 0, finish: null };
         }
         seasonRows[seasonKey].wins += wins;
         seasonRows[seasonKey].losses += losses;
-        seasonRows[seasonKey].ties += ties;
         seasonRows[seasonKey].pf += pf;
         seasonRows[seasonKey].pa += pa;
         hub.careerWins += wins;
         hub.careerLosses += losses;
-        hub.careerTies += ties;
         hub.careerPF += pf;
         hub.careerPA += pa;
         if (pf > hub.bestSeasonPF) { hub.bestSeasonPF = pf; hub.bestSeasonPFSeason = seasonLabel; }
@@ -96,12 +98,19 @@ export function buildOwnerHubs(allSeasonResults, chain, playersMap = {}) {
         if (hub.lastSeason == null || Number(seasonLabel) > Number(hub.lastSeason)) hub.lastSeason = seasonLabel;
       }
 
+      // A historical champion fallback is reliable for the title itself even
+      // when the old bracket endpoint is incomplete. Do not infer other
+      // placement records until the full bracket is complete.
+      if (r.bracketChampionId) {
+        const championMeta = rmap[String(r.bracketChampionId)] || {};
+        const championHub = ensure(championMeta.owner_username || championMeta.owner_name);
+        if (championHub) championHub.championships += 1;
+      }
       if (Array.isArray(r.finalStandings) && r.bracketComplete) {
         for (const fs of r.finalStandings) {
           const meta = rmap[fs.rosterId] || {};
           const hub = ensure(meta.owner_username || meta.owner_name);
           if (!hub) continue;
-          if (fs.isChampion) hub.championships += 1;
           if (fs.isPlayoff) hub.playoffAppearances += 1;
           if (fs.rank === 1 || fs.rank === 2) hub.finalsAppearances += 1;
           const seasonRow = seasonRowsByOwner[String(hub.owner_username).toLowerCase()]?.[String(seasonLabel)];
@@ -227,9 +236,9 @@ export function buildOwnerHubs(allSeasonResults, chain, playersMap = {}) {
 
     for (const k of Object.keys(hubs)) {
       const h = hubs[k];
-      const games = h.careerWins + h.careerLosses + h.careerTies;
+      const games = h.careerWins + h.careerLosses;
       h.gamesPlayed = games;
-      h.winPct = games ? (h.careerWins + h.careerTies * 0.5) / games : 0;
+      h.winPct = games ? h.careerWins / games : 0;
       h.avgPF = games ? h.careerPF / games : 0;
       h.avgPA = games ? h.careerPA / games : 0;
       h.pointDifferential = h.careerPF - h.careerPA;

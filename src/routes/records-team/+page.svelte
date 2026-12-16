@@ -49,7 +49,7 @@
       singleSeasonRecords = standingsResults.flatMap((result) => {
         if (!result?.bracketComplete) return [];
         return (result.regularStandings || []).map((row) => {
-          const games = (row.wins || 0) + (row.losses || 0) + (row.ties || 0);
+          const games = (row.wins || 0) + (row.losses || 0);
           return {
             season: result.season,
             rosterId: row.rosterId,
@@ -58,7 +58,7 @@
             avatar: row.avatar || result.rosterMap?.[row.rosterId]?.team_avatar || result.rosterMap?.[row.rosterId]?.owner_avatar || null,
             wins: row.wins || 0,
             losses: row.losses || 0,
-            winPct: games ? (((row.wins || 0) + (row.ties || 0) * 0.5) / games) * 100 : 0,
+            winPct: games ? ((row.wins || 0) / games) * 100 : 0,
             pf: row.pf || 0,
             pa: row.pa || 0,
             diff: (row.pf || 0) - (row.pa || 0)
@@ -79,7 +79,7 @@
             owner_name: row.owner_name,
             owner_username: meta?.owner_username || null,
             avatar: row.avatar || null,
-            wins: 0, losses: 0, ties: 0,
+            wins: 0, losses: 0,
             pf: 0, pa: 0,
             maxWinStreak: 0, maxLoseStreak: 0,
             championships: 0,
@@ -94,7 +94,6 @@
         if (row.owner_name) agg[key].owner_name = row.owner_name;
         agg[key].wins += row.wins || 0;
         agg[key].losses += row.losses || 0;
-        agg[key].ties += row.ties || 0;
         agg[key].pf = Math.round((agg[key].pf + (row.pf || 0)) * 100) / 100;
         agg[key].pa = Math.round((agg[key].pa + (row.pa || 0)) * 100) / 100;
         if ((row.maxWinStreak || 0) > agg[key].maxWinStreak) agg[key].maxWinStreak = row.maxWinStreak;
@@ -125,7 +124,7 @@
               owner_name: row.owner_name || meta.owner_name || '',
               owner_username: meta.owner_username || null,
               avatar: row.avatar || meta.team_avatar || meta.owner_avatar || null,
-              wins: 0, losses: 0, ties: 0,
+              wins: 0, losses: 0,
               pf: 0, pa: 0,
               maxWinStreak: 0, maxLoseStreak: 0,
               championships: 0,
@@ -146,8 +145,8 @@
 
       aggregatedRegular = Object.values(regAgg).map((row) => {
         row.seasons = [...new Set(row.seasons)];
-        row.games = row.wins + row.losses + row.ties;
-        row.winPct = row.games ? ((row.wins + row.ties * 0.5) / row.games) * 100 : 0;
+        row.games = row.wins + row.losses;
+        row.winPct = row.games ? (row.wins / row.games) * 100 : 0;
         row.avgPF = row.games ? row.pf / row.games : 0;
         return row;
       }).sort((a, b) => (b.wins - a.wins) || (b.pf - a.pf));
@@ -234,7 +233,7 @@
       }
 
       // Lowest team total in each regular-season week across the entire league.
-      // Tied lowest scores all count as a league low.
+      // Every team sharing the lowest score is counted.
       for (const result of standingsResults) {
         if (!result) continue;
         const rmap = result.rosterMap || {}, collected = result.collectedMatchups || {};

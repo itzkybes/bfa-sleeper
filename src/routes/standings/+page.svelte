@@ -41,7 +41,7 @@
     return [...champs, ...others];
   })();
 
-  // Count the weeks each roster tied for the lowest team score league-wide.
+  // Count the weeks each roster finished with the lowest team score league-wide.
   // This is scoped to the selected season and regular-season weeks only.
   $: leagueLowWeeksByRoster = (() => {
     const counts = {};
@@ -167,8 +167,8 @@
   }
 
   function winPercentage(row) {
-    const games = (row.wins || 0) + (row.losses || 0) + (row.ties || 0);
-    return games ? (((row.wins || 0) + (row.ties || 0) * 0.5) / games) * 100 : 0;
+    const games = (row.wins || 0) + (row.losses || 0);
+    return games ? ((row.wins || 0) / games) * 100 : 0;
   }
 
   function onSeasonChange(e) {
@@ -250,7 +250,7 @@
       <div class="block-head">
         <h2 id="reg-h" class="block-title">Regular Season</h2>
         <span class="block-sub">
-          Playoff cutoff marked below · Wins first, points for breaks ties
+          Playoff cutoff marked below · Ranked by wins, then points for
         </span>
       </div>
       {#if selectedResult?.regularStandings?.length}
@@ -263,9 +263,9 @@
                 <th>Team</th>
                 <th class="col-num" title="Regular-season wins">Wins</th>
                 <th class="col-num" title="Regular-season losses">Losses</th>
-                <th class="col-num" title="Regular-season win percentage; ties count as half a win">Win %</th>
+                <th class="col-num" title="Regular-season win percentage">Win %</th>
                 <th class="col-num" title="Longest consecutive wins this season">Best Streak</th>
-                <th class="col-num" title="Number of regular-season weeks this team tied for the lowest points total in the league">League Weekly Lows</th>
+                <th class="col-num" title="Number of regular-season weeks this team had the lowest points total in the league">League Weekly Lows</th>
                 <th class="col-num" title="Longest consecutive losses this season">Worst Streak</th>
                 <th class="col-num" title="Total points scored by this team">Points For</th>
                 <th class="col-num" title="Total points scored against this team">Points Against</th>
