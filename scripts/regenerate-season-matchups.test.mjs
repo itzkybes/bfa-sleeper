@@ -54,7 +54,7 @@ test('custom_points takes precedence over points and points is the fallback', ()
   assert.equal(rows[0].teamBScore, 88.75);
 });
 
-test('saved scores are preserved but regenerated matchups always need manual validation', () => {
+test('legacy prior rows without roster identities do not transfer scores to new teams', () => {
   const previousRows = [{
     matchup_id: 1,
     teamAScore: 262.18,
@@ -67,8 +67,8 @@ test('saved scores are preserved but regenerated matchups always need manual val
   ];
 
   const { rows } = generate(raw, { previousRows });
-  assert.equal(rows[0].teamAScore, 262.18);
-  assert.equal(rows[0].teamBScore, 77.77);
+  assert.equal(rows[0].teamAScore, undefined);
+  assert.equal(rows[0].teamBScore, undefined);
   assert.equal(rows[0].validated, false);
 });
 
@@ -161,4 +161,44 @@ test('scheduled sync falls back to the newest discovered season when none is act
 
   assert.equal(selectCurrentSeason(seasons)?.league_id, 'upcoming');
   assert.equal(selectCurrentSeason([]), null);
+});
+
+
+test('saved scores follow roster IDs when Sleeper reverses matchup sides', () => {
+  const previousRows = [{
+    matchup_id: 1,
+    teamA: { rosterId: '1' },
+    teamB: { rosterId: '2' },
+    teamAScore: 262.18,
+    teamBScore: 251.95,
+    validated: true,
+  }];
+  const raw = [
+    makeEntry('2', { points: 88.75 }),
+    makeEntry('1', { points: 105.25 }),
+  ];
+
+  const { rows } = generate(raw, { previousRows });
+  assert.equal(rows[0].teamA.rosterId, '2');
+  assert.equal(rows[0].teamB.rosterId, '1');
+  assert.equal(rows[0].teamAScore, 251.95);
+  assert.equal(rows[0].teamBScore, 262.18);
+  assert.equal(rows[0].validated, false);
+});
+
+test('saved score is not copied when the prior roster identity does not match', () => {
+  const previousRows = [{
+    matchup_id: 1,
+    teamA: { rosterId: 'old-a' },
+    teamB: { rosterId: 'old-b' },
+    teamAScore: 262.18,
+    teamBScore: 251.95,
+  }];
+  const { rows } = generate([
+    makeEntry('1', { points: 105.25 }),
+    makeEntry('2', { points: 88.75 }),
+  ], { previousRows });
+
+  assert.equal(rows[0].teamAScore, 105.25);
+  assert.equal(rows[0].teamBScore, 88.75);
 });
