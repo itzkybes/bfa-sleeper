@@ -8,8 +8,10 @@ import { safeNum } from '../api/sleeper.js';
 /** Read the first valid team-level total from highest to lowest priority. */
 export function readAuthoritativeTeamScore(...values) {
   for (const value of values) {
-    if (value == null || value === '') continue;
-    const number = Number(value);
+    if (value == null || typeof value === 'boolean') continue;
+    const normalized = typeof value === 'string' ? value.trim() : value;
+    if (normalized === '') continue;
+    const number = Number(normalized);
     if (Number.isFinite(number)) return Math.round(number * 100) / 100;
   }
   return null;
