@@ -22,9 +22,8 @@
  *
  * Full-season mode is a manual operation. The scheduled workflow uses
  * --current-week; --week <year> <week> refreshes one completed week on demand.
- * The scheduled generator deliberately refreshes a completed week only after
- * one additional full fantasy week has passed. Manual --week runs use the same
- * finalization buffer.
+ * The scheduled generator refreshes the most recently completed week after
+ * the BFA week rolls over. Manual --week runs use the same completion check.
  */
 
 import fs from 'node:fs/promises';
@@ -143,17 +142,16 @@ export function buildWeekRows(raw, {
 }
 
 /**
- * Return the newest week that has had a full additional week to settle.
- * If Sleeper is currently on week N, week N-1 just ended and is intentionally
- * held back; the weekly job refreshes through N-2 instead.
+ * Return the newest completed week.
+ * If Sleeper is currently on week N, week N-1 has finished and can be refreshed.
  */
 export function getLatestFinalizedWeek(season, format) {
   if (!season || !format) return 0;
   if (season.status === 'complete') return format.playoffEnd;
 
   const currentLeg = Number(season.current_leg);
-  if (!Number.isInteger(currentLeg) || currentLeg < 3) return 0;
-  return Math.max(0, Math.min(currentLeg - 2, format.playoffEnd));
+  if (!Number.isInteger(currentLeg) || currentLeg < 2) return 0;
+  return Math.max(0, Math.min(currentLeg - 1, format.playoffEnd));
 }
 
 async function get(url) {
@@ -360,7 +358,7 @@ async function syncCompletedWeek(season, week) {
   if (week > finalizedThroughWeek) {
     throw new Error(
       `Week ${week} is not ready for refresh in season ${season.season}; ` +
-      `Sleeper's one-week finalization buffer currently allows through week ${finalizedThroughWeek}.`
+      `Sleeper currently reports completed weeks through week ${finalizedThroughWeek}.`
     );
   }
 
@@ -421,10 +419,10 @@ async function syncCurrentCompletedWeek(season) {
 
   const week = getLatestFinalizedWeek(season, format);
   if (week < 1) {
-    console.log(`No weekly refresh yet; the one-week finalization buffer has not elapsed (Sleeper current leg: ${season.current_leg ?? 'unknown'}).`);
+    console.log(`No completed week is available yet (Sleeper current leg: ${season.current_leg ?? 'unknown'}).`);
     return;
   }
-  console.log(`  Finalization buffer: waiting one full fantasy week; refreshing week ${week}.`);
+  console.log(`  Refreshing the latest completed week: ${week}.`);
   return syncCompletedWeek(season, week);
 }
 
