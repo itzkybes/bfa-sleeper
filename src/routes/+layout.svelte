@@ -20,7 +20,7 @@
   <slot />
 </main>
 
-<footer class="site-footer" role="contentinfo">
+<footer class="site-footer">
   <div class="wrap footer-inner">
     <div class="footer-brand">
       <a href="/" class="footer-mark-link" aria-label="Badger Fantasy Association home">
