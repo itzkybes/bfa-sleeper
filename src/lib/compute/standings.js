@@ -417,7 +417,7 @@ export async function computeStandingsForLeague(leagueId) {
     regularStandings,
     playoffStandings,
     finalStandings,
-    bracketChampionId,
+    bracketChampionId: resolvedChampionId,
     bracketComplete,
     championshipGame: getChampionshipGame(winnersBracket, playoffStart),
     rosterMap,

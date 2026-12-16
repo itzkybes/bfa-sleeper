@@ -152,8 +152,8 @@
       }).sort((a, b) => (b.wins - a.wins) || (b.pf - a.pf));
       aggregatedPlayoff = Object.values(poAgg).map((row) => {
         row.seasons = [...new Set(row.seasons)];
-        row.games = row.wins + row.losses + row.ties;
-        row.winPct = row.games ? ((row.wins + row.ties * 0.5) / row.games) * 100 : 0;
+        row.games = row.wins + row.losses;
+        row.winPct = row.games ? (row.wins / row.games) * 100 : 0;
         return row;
       }).sort((a, b) => {
         if ((b.championships || 0) !== (a.championships || 0)) return (b.championships || 0) - (a.championships || 0);
@@ -416,7 +416,7 @@
         <div class="table-wrap">
           <table class="bfa-table career-totals-table">
             <colgroup><col style="width:27%" /><col style="width:7%" /><col style="width:7%" /><col style="width:8%" /><col style="width:8%" /><col style="width:8%" /><col style="width:10%" /><col style="width:10%" /><col style="width:8%" /><col style="width:7%" /></colgroup>
-            <thead><tr><th>Team</th><th class="col-num" title="All-time regular-season wins">W</th><th class="col-num" title="All-time regular-season losses">L</th><th class="col-num" title="Win percentage, with ties counting as half a win">Win %</th><th class="col-num" title="Best win streak ever, in any season">Best Streak</th><th class="col-num" title="Worst losing streak ever, in any season">Worst Streak</th><th class="col-num" title="All-time points scored">Points For</th><th class="col-num" title="All-time points allowed">Points Against</th><th class="col-num" title="Average points scored per game">PF / Game</th><th class="col-num" title="Number of seasons played">Seasons</th></tr></thead>
+            <thead><tr><th>Team</th><th class="col-num" title="All-time regular-season wins">W</th><th class="col-num" title="All-time regular-season losses">L</th><th class="col-num" title="Win percentage">Win %</th><th class="col-num" title="Best win streak ever, in any season">Best Streak</th><th class="col-num" title="Worst losing streak ever, in any season">Worst Streak</th><th class="col-num" title="All-time points scored">Points For</th><th class="col-num" title="All-time points allowed">Points Against</th><th class="col-num" title="Average points scored per game">PF / Game</th><th class="col-num" title="Number of seasons played">Seasons</th></tr></thead>
             <tbody>
               {#each aggregatedRegular as row, idx (row.key)}
                 <tr>
@@ -500,7 +500,7 @@
     </section>
 
     <section class="block">
-      <div class="block-head"><h2 class="block-title">Most Weekly League Lows</h2><span class="block-sub">How often each team finished with the lowest score in a regular-season week. Ties count.</span></div>
+      <div class="block-head"><h2 class="block-title">Most Weekly League Lows</h2><span class="block-sub">How often each team finished with the lowest score in a regular-season week.</span></div>
       {#if lowestWeeklyTotals.length}
         <div class="table-wrap low-weeks-wrap"><table class="bfa-table low-weeks-table">
           <colgroup><col class="lw-rank-col" /><col class="lw-team-col" /><col class="lw-count-col" /><col class="lw-weeks-col" /></colgroup>

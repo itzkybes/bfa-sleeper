@@ -217,8 +217,8 @@ test('Owner Hub adds career efficiency and season-by-season totals', () => {
       leagueSeason: '2025',
       bracketComplete: true,
       regularStandings: [
-        { rosterId: '1', wins: 8, losses: 2, ties: 1, pf: 1100, pa: 1000 },
-        { rosterId: '2', wins: 4, losses: 6, ties: 0, pf: 900, pa: 950 },
+        { rosterId: '1', wins: 8, losses: 2, pf: 1100, pa: 1000 },
+        { rosterId: '2', wins: 4, losses: 6, pf: 900, pa: 950 },
       ],
       finalStandings: [
         { rosterId: '1', rank: 2, isChampion: false, isPlayoff: true },
@@ -234,15 +234,14 @@ test('Owner Hub adds career efficiency and season-by-season totals', () => {
   );
 
   const owner = result['owner-one'];
-  assert.equal(owner.careerTies, 1);
-  assert.equal(owner.gamesPlayed, 11);
-  assert.equal(owner.winPct, 8.5 / 11);
+  assert.equal(owner.gamesPlayed, 10);
+  assert.equal(owner.winPct, 0.8);
   assert.equal(owner.avgPF, 100);
   assert.equal(owner.avgPA, 1000 / 11);
   assert.equal(owner.pointDifferential, 100);
   assert.equal(owner.avgMargin, 100 / 11);
   assert.deepEqual(owner.seasonHistory, [{
-    season: '2025', wins: 8, losses: 2, ties: 1, pf: 1100, pa: 1000, finish: 2,
+    season: '2025', wins: 8, losses: 2, pf: 1100, pa: 1000, finish: 2,
   }]);
 });
 
@@ -255,12 +254,12 @@ test('Owner Hub calculates rivalries, playoff record, scoring consistency, and l
       playoffEnd: 22,
       bracketComplete: true,
       regularStandings: [
-        { rosterId: '1', wins: 2, losses: 0, ties: 0, pf: 200, pa: 180 },
-        { rosterId: '2', wins: 1, losses: 1, ties: 0, pf: 180, pa: 200 },
+        { rosterId: '1', wins: 2, losses: 0, pf: 200, pa: 180 },
+        { rosterId: '2', wins: 1, losses: 1, pf: 180, pa: 200 },
       ],
       playoffStandings: [
-        { rosterId: '1', wins: 2, losses: 1, ties: 0 },
-        { rosterId: '2', wins: 1, losses: 2, ties: 0 },
+        { rosterId: '1', wins: 2, losses: 1 },
+        { rosterId: '2', wins: 1, losses: 2 },
       ],
       finalStandings: [
         { rosterId: '1', rank: 1, isChampion: true, isPlayoff: true },
@@ -280,7 +279,7 @@ test('Owner Hub calculates rivalries, playoff record, scoring consistency, and l
   );
 
   const owner = result['owner-one'];
-  assert.deepEqual(owner.playoffRecord, { wins: 2, losses: 1, ties: 0 });
+  assert.deepEqual(owner.playoffRecord, { wins: 2, losses: 1 });
   assert.equal(owner.headToHeadRecords[0].owner, 'owner-two');
   assert.equal(owner.headToHeadRecords[0].wins, 1);
   assert.equal(owner.headToHeadRecords[0].losses, 1);
@@ -364,4 +363,59 @@ test('Owner Hub does not assign a league low from a partially scored week', () =
   assert.equal(result['owner-two'].leagueLowestWeeks, 0);
   assert.equal(result['owner-one'].biggestBlowoutWin, null);
   assert.equal(result['owner-one'].biggestBlowoutLoss, null);
+});
+
+test('Owner Hub does not count an unplayed pre-draft season', () => {
+  const result = buildOwnerHubs(
+    [{
+      leagueSeason: '2027',
+      completedThroughWeek: 0,
+      regularStandings: [
+        { rosterId: '1', wins: 0, losses: 0, pf: 0, pa: 0 },
+        { rosterId: '2', wins: 0, losses: 0, pf: 0, pa: 0 },
+      ],
+      rosterMap: {
+        1: { owner_username: 'owner-one' },
+        2: { owner_username: 'owner-two' },
+      },
+      finalStandings: [
+        { rosterId: '1', rank: 1, isChampion: true, isPlayoff: true },
+      ],
+      bracketComplete: false,
+      bracketChampionId: null,
+      collectedMatchups: {},
+    }],
+    [{ season: '2027' }]
+  );
+
+  assert.deepEqual(result, {});
+});
+
+test('Owner Hub counts a historical fallback champion without treating provisional placements as final', () => {
+  const result = buildOwnerHubs(
+    [{
+      leagueSeason: '2022',
+      completedThroughWeek: 19,
+      regularStandings: [
+        { rosterId: '1', wins: 12, losses: 7, pf: 2000, pa: 1900 },
+        { rosterId: '2', wins: 11, losses: 8, pf: 1950, pa: 1920 },
+      ],
+      rosterMap: {
+        1: { owner_username: 'riguy506' },
+        2: { owner_username: 'other-owner' },
+      },
+      finalStandings: [
+        { rosterId: '1', rank: 1, isChampion: true, isPlayoff: true },
+        { rosterId: '2', rank: 2, isChampion: false, isPlayoff: true },
+      ],
+      bracketComplete: false,
+      bracketChampionId: '1',
+      collectedMatchups: {},
+    }],
+    [{ season: '2022' }]
+  );
+
+  assert.equal(result.riguy506.championships, 1);
+  assert.equal(result.riguy506.bestFinish, null);
+  assert.equal(result.riguy506.playoffAppearances, 0);
 });
