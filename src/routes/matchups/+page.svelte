@@ -292,6 +292,7 @@
     if (!found) return;
     selectedSeason = found.season ?? found.league_id;
     selectedLeagueId = found.league_id;
+    selectedWeek = 1;
     completedThroughWeek = null;
     goto(`?season=${encodeURIComponent(val)}&week=${selectedWeek}`, { replaceState: true });
     await loadMatchups();

@@ -380,14 +380,9 @@ export function pickActiveLeague(chain) {
 }
 
 /**
- * Find the most recent fantasy week with non-trivial scoring for a given
- * league. We first read `settings.last_scored_leg` from league metadata
- * (Sleeper's own canonical answer to "which week was last scored"), and
- * fall back to walking weeks 25 → 1 finding the first week whose average
- * points across all entries exceeds `minAvg` (a heuristic to skip empty
- * future weeks and consolation-bracket dust).
- *
- * Returns `{ week, avgPoints }` or `null` if nothing matches.
+ * The maximum scheduled week for a league's selected season. Prefer the
+ * season-format configuration; when that is not available, use Sleeper's
+ * last-scored marker instead of guessing a universal week limit.
  */
 export function getSeasonWeekLimit(leagueMeta) {
   if (!leagueMeta) return null;
