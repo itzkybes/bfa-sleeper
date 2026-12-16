@@ -3,6 +3,7 @@
   import { onMount } from 'svelte';
   import { getSeasonsChain, BASE_LEAGUE_ID } from '$lib/api';
   import { computeStandingsForLeague, computeParticipantPoints } from '$lib/compute';
+  import { hasAuthoritativeTeamScore } from '$lib/compute/scoring';
   import SkeletonLoader from '$lib/components/SkeletonLoader.svelte';
   import ErrorBoundary from '$lib/components/ErrorBoundary.svelte';
   import { avatarOrPlaceholder } from '$lib/utils/format';
@@ -182,6 +183,7 @@
           for (const entries of Object.values(byM)) {
             if (entries.length !== 2) continue;
             const [a, b] = entries;
+            if (!hasAuthoritativeTeamScore(a) || !hasAuthoritativeTeamScore(b)) continue;
             const aPts = computeParticipantPoints(a);
             const bPts = computeParticipantPoints(b);
             if (aPts === bPts) continue;
@@ -237,8 +239,8 @@
         for (const wk of Object.keys(collected)) {
           const week = Number(wk);
           if (!Number.isFinite(week) || week < 1 || week >= playoffStart) continue;
-          const entries = (collected[wk] || []).filter((entry) => Number.isFinite(Number(entry.__final_score ?? entry.points)));
-          if (!entries.length) continue;
+          const entries = collected[wk] || [];
+          if (!entries.length || entries.some((entry) => !hasAuthoritativeTeamScore(entry))) continue;
           const lowest = Math.min(...entries.map((entry) => Number(entry.__final_score ?? entry.points)));
           for (const entry of entries) {
             const points = Number(entry.__final_score ?? entry.points);
@@ -268,7 +270,9 @@
           const week = Number(weekText);
           if (!Number.isInteger(week) || week < 1 || week > playoffEnd) continue;
           const phaseEntries = week >= playoffStart ? (playoffMatchups[weekText] || []) : entries;
-          for (const entry of phaseEntries || []) {
+          if (!Array.isArray(phaseEntries) || !phaseEntries.length ||
+              phaseEntries.some((entry) => !hasAuthoritativeTeamScore(entry))) continue;
+          for (const entry of phaseEntries) {
             const rawPoints = Number(entry.__final_score ?? entry.points);
             if (!Number.isFinite(rawPoints)) continue;
             const rid = String(entry.roster_id ?? entry.rosterId ?? '');
