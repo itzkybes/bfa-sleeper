@@ -17,7 +17,7 @@
   import { onMount } from 'svelte';
   import { getSeasonsChain, BASE_LEAGUE_ID, pickActiveLeague } from '$lib/api';
   import { computeStandingsForLeague, buildWeeklyScoringTrends, buildRecentVsSeasonComparison, buildLeagueScoringHistory, buildStandingsMovementSeries } from '$lib/compute';
-  import { computeParticipantPoints } from '$lib/compute/scoring';
+  import { computeParticipantPoints, hasAuthoritativeTeamScore } from '$lib/compute/scoring';
   import SkeletonLoader from '$lib/components/SkeletonLoader.svelte';
   import ErrorBoundary from '$lib/components/ErrorBoundary.svelte';
   import Sparkline from '$lib/components/Sparkline.svelte';
@@ -83,6 +83,7 @@
         const pair = byMid[k];
         if (pair.length < 2) continue;
         const [a, b] = pair;
+        if (!hasAuthoritativeTeamScore(a) || !hasAuthoritativeTeamScore(b)) continue;
         const aRid = String(a.roster_id ?? a.rosterId ?? '');
         const bRid = String(b.roster_id ?? b.rosterId ?? '');
         // Use the shared scorer so completed static seasons honor their
