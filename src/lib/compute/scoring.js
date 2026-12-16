@@ -44,10 +44,8 @@ export function computeParticipantPoints(entry) {
 
 /**
  * Build a `{ pid: points }` map of STARTER scoring from a raw Sleeper
- * matchup entry. Sleeper has shipped several representations of starter
- * points over the years (`starters_points` as array, `starter_points`,
- * `startersPoints`, `starterPoints`) — this helper checks them in order
- * and zips with `entry.starters` to produce a stable map.
+ * matchup entry. The canonical `starters_points` array is zipped
+ * with `entry.starters` to produce a stable player-to-score map.
  *
  * Returns `null` if the entry doesn't have BOTH a `starters` array AND
  * a matching starters_points array. The caller MUST treat null as
