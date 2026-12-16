@@ -103,3 +103,18 @@ test('validateSeasonFormat catches invalid direct format objects', () => {
     playoffWeeks: 3, winnersRoundTwoPlacementStyle: 'finish-place', leagueTeams: 16,
   }).isSupported, false);
 });
+
+
+test('invalid explicit Sleeper settings cannot silently fall back to valid defaults', () => {
+  for (const settings of [
+    { playoff_week_start: 0 },
+    { playoff_teams: 0 },
+    { playoff_weeks: 0 },
+    { toilet_bowl_teams: 'invalid' },
+    { num_teams: -2 },
+  ]) {
+    const format = getSeasonFormat(2026, settings);
+    assert.equal(format.isSupported, false);
+    assert.ok(format.configurationErrors.length > 0);
+  }
+});

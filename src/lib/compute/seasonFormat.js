@@ -103,5 +103,14 @@ export function getSeasonFormat(season, sleeperSettings = {}) {
     playoffEnd: playoffStart + playoffWeeks - 1,
     leagueTeams,
   };
-  return { ...normalized, ...validateSeasonFormat(normalized) };
+  const validation = validateSeasonFormat(normalized);
+  const settingErrors = [];
+  const supplied = (key) => sleeperSettings?.[key] != null && sleeperSettings[key] !== '';
+  if (supplied('playoff_week_start') && !settingsStart) settingErrors.push('Sleeper playoff_week_start must be a positive whole number.');
+  if (supplied('playoff_teams') && !settingsPlayoffTeams) settingErrors.push('Sleeper playoff_teams must be a positive whole number.');
+  if ((supplied('playoff_weeks') || supplied('playoff_rounds')) && !settingsPlayoffWeeks) settingErrors.push('Sleeper playoff week count must be a positive whole number.');
+  if (supplied('toilet_bowl_teams') && explicitToiletTeams == null) settingErrors.push('Sleeper toilet_bowl_teams must be a non-negative whole number.');
+  if ((supplied('num_teams') || supplied('total_rosters')) && leagueTeams == null) settingErrors.push('Sleeper league team count must be a positive whole number.');
+  const configurationErrors = [...validation.configurationErrors, ...settingErrors];
+  return { ...normalized, isSupported: configurationErrors.length === 0, configurationErrors };
 }
