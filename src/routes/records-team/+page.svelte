@@ -167,8 +167,10 @@
         const rmap = result.rosterMap || {};
         const matchups = result.collectedMatchups || {};
         const playoffMatchups = result.playoffMatchups || {};
-        const playoffStart = Number(result.playoffStart) || 19;
-        const playoffEnd = Number(result.playoffEnd) || playoffStart + 2;
+        const playoffStart = Number(result.playoffStart);
+        const playoffEnd = Number(result.playoffEnd);
+        if (!Number.isInteger(playoffStart) || playoffStart < 1 ||
+            !Number.isInteger(playoffEnd) || playoffEnd < playoffStart) continue;
         for (const wk of Object.keys(matchups)) {
           const week = Number(wk);
           const weekEntries = week >= playoffStart && week <= playoffEnd
@@ -265,8 +267,10 @@
       for (const result of standingsResults) {
         if (!result) continue;
         const rmap = result.rosterMap || {};
-        const playoffStart = Number(result.playoffStart) || 19;
-        const playoffEnd = Number(result.playoffEnd) || playoffStart + 2;
+        const playoffStart = Number(result.playoffStart);
+        const playoffEnd = Number(result.playoffEnd);
+        if (!Number.isInteger(playoffStart) || playoffStart < 1 ||
+            !Number.isInteger(playoffEnd) || playoffEnd < playoffStart) continue;
         const playoffMatchups = result.playoffMatchups || {};
         for (const [weekText, entries] of Object.entries(result.collectedMatchups || {})) {
           const week = Number(weekText);
