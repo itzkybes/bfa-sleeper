@@ -30,8 +30,11 @@ on:
     paths:
       - scripts/regenerate-season-matchups.mjs
       - .github/workflows/sync-season-matchups.yml
+  # GitHub cron uses UTC. These two triggers cover 4:00 a.m. America/New_York
+  # in both standard time (09:00 UTC) and daylight time (08:00 UTC).
   schedule:
-    - cron: "20 9 * * 1"
+    - cron: "0 8 * * 1"
+    - cron: "0 9 * * 1"
 
 permissions:
   contents: write
@@ -63,6 +66,13 @@ jobs:
           INPUT_WEEK: ${{ inputs.week }}
           INPUT_YEARS: ${{ inputs.years }}
         run: |
+          if [[ "$EVENT_NAME" == "schedule" ]]; then
+            LOCAL_HOUR="$(TZ=America/New_York date +%H)"
+            if [[ "$LOCAL_HOUR" != "04" ]]; then
+              echo "Skipping the UTC schedule that does not correspond to 4:00 a.m. Eastern."
+              exit 0
+            fi
+          fi
           if [[ "$EVENT_NAME" == "schedule" || "$EVENT_NAME" == "push" || "$OPERATION" == "current-week" ]]; then
             node scripts/regenerate-season-matchups.mjs --current-week
             echo "description=latest finalized week" >> "$GITHUB_OUTPUT"
