@@ -1,6 +1,6 @@
 <!-- src/routes/+page.svelte - Home: weekly recap, playoff picture, league activity, and BFA history -->
 <script>
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import {
     fetchWithCache,
     getSeasonsChain, BASE_LEAGUE_ID,
@@ -41,6 +41,13 @@
   let playoffPicture = null;
   let weeklySpotlight = null;
   let mvpRace = null;
+  let mvpVisibleCount = 5;
+  let homeOverviewGridElement;
+  let homeOverviewSideElement;
+  let mvpRacePanelElement;
+  let mvpRaceHeaderElement;
+  let mvpRaceListElement;
+  let mvpRaceNoteElement;
   let historyRows = [];
 
   $: playoffField = playoffPicture
@@ -234,6 +241,79 @@
     }
   }
 
+  function updateMvpVisibleCount() {
+    const players = mvpRace?.players || [];
+    if (!players.length) {
+      mvpVisibleCount = 0;
+      return;
+    }
+
+    // On narrow screens the two dashboard columns become a single stack, so
+    // keep the familiar compact five-player list rather than stretching it.
+    if (
+      typeof window === 'undefined' ||
+      window.matchMedia('(max-width: 720px)').matches
+    ) {
+      mvpVisibleCount = Math.min(5, players.length);
+      return;
+    }
+
+    const panel = mvpRacePanelElement;
+    const header = mvpRaceHeaderElement;
+    const list = mvpRaceListElement;
+    const note = mvpRaceNoteElement;
+    const rows = list ? [...list.querySelectorAll('.mvp-race-row')] : [];
+
+    if (!panel || !header || !list || !note || rows.length === 0) {
+      mvpVisibleCount = Math.min(5, players.length);
+      return;
+    }
+
+    const panelStyle = window.getComputedStyle(panel);
+    const headerStyle = window.getComputedStyle(header);
+    const noteStyle = window.getComputedStyle(note);
+    const listStyle = window.getComputedStyle(list);
+    const number = (value) => {
+      const parsed = Number.parseFloat(value);
+      return Number.isFinite(parsed) ? parsed : 0;
+    };
+
+    const panelPadding = number(panelStyle.paddingTop) + number(panelStyle.paddingBottom);
+    const headerSpace = header.getBoundingClientRect().height + number(headerStyle.marginBottom);
+    const noteSpace = note.getBoundingClientRect().height + number(noteStyle.marginTop);
+    const availableListHeight = panel.clientHeight - panelPadding - headerSpace - noteSpace;
+    const rowHeight = Math.max(...rows.map((row) => row.getBoundingClientRect().height));
+    const rowGap = number(listStyle.rowGap || listStyle.gap);
+    // A small safety allowance prevents the final row from touching or
+    // overlapping the note when a player/team label wraps onto two lines.
+    const safeRowHeight = rowHeight + 2;
+    const fittingRows = Math.floor(
+      (availableListHeight + rowGap) / (safeRowHeight + rowGap)
+    );
+
+    mvpVisibleCount = Math.max(1, Math.min(players.length, fittingRows));
+  }
+
+  onMount(() => {
+    const observer = typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver(() => updateMvpVisibleCount())
+      : null;
+
+    if (observer) {
+      [homeOverviewGridElement, homeOverviewSideElement, mvpRacePanelElement]
+        .filter(Boolean)
+        .forEach((element) => observer.observe(element));
+    }
+
+    window.addEventListener('resize', updateMvpVisibleCount);
+    updateMvpVisibleCount();
+
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', updateMvpVisibleCount);
+    };
+  });
+
   async function loadHomepageInsights() {
     insightsLoading = true;
     insightsError = null;
@@ -285,7 +365,8 @@
         locked: regularSeasonWeeks > 0 && completedThroughWeek >= regularSeasonWeeks
       };
 
-      mvpRace = buildCurrentSeasonMvpRace(activeStandings);
+      // Load enough contenders for the panel to reveal as many as fit.
+      mvpRace = buildCurrentSeasonMvpRace(activeStandings, 20);
       const teamWeekScores = buildTeamWeekScores(availableResults);
       const historicalRecords = buildHistoricalMatchupRecords(availableResults);
       historyRows = buildSameWeekHistory(
@@ -299,6 +380,8 @@
       console.error('[Home] insight load error:', err);
     } finally {
       insightsLoading = false;
+      await tick();
+      updateMvpVisibleCount();
     }
   }
 
@@ -471,7 +554,7 @@
 
 <div class="wrap home-dashboard-layout" data-testid="home-dashboard">
   <div class="home-dashboard-main">
-<section class="home-overview-grid" aria-label="Weekly league overview" data-testid="home-weekly-overview">
+<section class="home-overview-grid" aria-label="Weekly league overview" data-testid="home-weekly-overview" bind:this={homeOverviewGridElement}>
   <div class="home-overview-main">
   <section class="home-panel previous-matchups-panel" aria-labelledby="previous-matchups-heading" data-testid="previous-week-matchups">
     <div class="home-panel-head">
@@ -528,8 +611,8 @@
     {/if}
   </section>
 
-<section class="home-panel mvp-race-panel" aria-labelledby="mvp-race-heading" data-testid="home-mvp-race">
-    <div class="home-panel-head">
+<section class="home-panel mvp-race-panel" aria-labelledby="mvp-race-heading" data-testid="home-mvp-race" bind:this={mvpRacePanelElement}>
+    <div class="home-panel-head" bind:this={mvpRaceHeaderElement}>
       <div>
         <span class="home-eyebrow">{seasonLabel ? `Season ${seasonLabel}` : 'Current Season'}</span>
         <h2 id="mvp-race-heading">MVP Race</h2>
@@ -545,8 +628,8 @@
     {:else if insightsError}
       <div class="home-empty">The current-season MVP race is unavailable right now.</div>
     {:else if mvpRace?.players?.length}
-      <ol class="mvp-race-list">
-        {#each mvpRace.players as player (player.playerId)}
+      <ol class="mvp-race-list" bind:this={mvpRaceListElement}>
+        {#each mvpRace.players.slice(0, mvpVisibleCount) as player (player.playerId)}
           <li class="mvp-race-row" class:leader={player.rank === 1}>
             <span class="mvp-race-rank">{player.rank}</span>
             <img
@@ -572,7 +655,7 @@
           </li>
         {/each}
       </ol>
-      <p class="mvp-race-note">
+      <p class="mvp-race-note" bind:this={mvpRaceNoteElement}>
         {#if mvpRace.regularSeasonComplete}
           Final regular-season totals.
         {:else if mvpRace.throughWeek > 0}
@@ -587,7 +670,7 @@
   </section>
   </div>
 
-  <div class="home-overview-side">
+  <div class="home-overview-side" bind:this={homeOverviewSideElement}>
     <section class="home-panel playoff-picture-panel" aria-labelledby="playoff-picture-heading" data-testid="home-playoff-picture">
     <div class="home-panel-head">
       <div>
@@ -2339,7 +2422,7 @@
   .home-dashboard-main > .home-overview-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
+    align-items: stretch;
     column-gap: .8rem;
     row-gap: 0;
     margin: 0 !important;
@@ -2350,9 +2433,21 @@
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    align-self: start;
+    align-self: stretch;
+    height: 100%;
     min-width: 0;
     gap: .8rem;
+  }
+
+  /* The left column stretches to the right column's full height. The MVP
+     panel takes the remaining room after matchups, then fits rows to it. */
+  .home-overview-main > .mvp-race-panel {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  .mvp-race-panel .mvp-race-list {
+    flex: 0 0 auto;
   }
 
   .home-dashboard-main .home-overview-main > .home-panel,
@@ -2391,7 +2486,14 @@
 
     .home-overview-main,
     .home-overview-side {
+      align-self: start;
+      height: auto;
       gap: .65rem;
+    }
+
+    .home-overview-main > .mvp-race-panel {
+      flex: 0 0 auto;
+      min-height: 0;
     }
 
     .mvp-race-player-name {
