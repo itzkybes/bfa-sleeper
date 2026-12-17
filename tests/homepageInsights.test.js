@@ -4,6 +4,7 @@ import {
   getLatestFullyScoredWeek,
   buildWeeklySpotlight,
   buildTeamWeekScores,
+  buildHistoricalMatchupRecords,
   buildRecordWatch,
   buildSameWeekHistory
 } from '../src/lib/compute/homepageInsights.js';
@@ -82,4 +83,83 @@ test('same-week history compares prior seasons only and keeps each season high s
   ];
   const history = buildSameWeekHistory(scores, 8, '2026');
   assert.deepEqual(history.map((row) => [row.season, row.points]), [['2025', 290], ['2024', 300]]);
+});
+
+
+test('historical records include player and matchup scorelines while excluding Toilet Bowl games', () => {
+  const matchupEntry = (rosterId, points, playerId, playerPoints, matchupId, teamName) => ({
+    ...entry(rosterId, points, [playerId], [playerPoints]),
+    matchup_id: matchupId,
+    __team_name: teamName
+  });
+  const standings = [{
+    season: '2025',
+    playoffStart: 2,
+    playoffEnd: 2,
+    rosterMap: {
+      1: { team_name: 'Alpha' },
+      2: { team_name: 'Beta' },
+      3: { team_name: 'Gamma' },
+      4: { team_name: 'Delta' }
+    },
+    playoffRosterIds: ['1', '2'],
+    collectedMatchups: {
+      1: [
+        matchupEntry(1, 300, 'p1', 88, 1, 'Alpha'),
+        matchupEntry(2, 250, 'p2', 67, 1, 'Beta'),
+        matchupEntry(3, 310, 'p3', 99, 2, 'Gamma'),
+        matchupEntry(4, 240, 'p4', 60, 2, 'Delta')
+      ],
+      2: [
+        matchupEntry(1, 280, 'p1', 70, 3, 'Alpha'),
+        matchupEntry(2, 270, 'p2', 80, 3, 'Beta'),
+        matchupEntry(3, 400, 'toilet-player', 120, 4, 'Gamma'),
+        matchupEntry(4, 100, 'other-toilet-player', 55, 4, 'Delta')
+      ]
+    },
+    playoffMatchups: {
+      2: [
+        matchupEntry(1, 280, 'p1', 70, 3, 'Alpha'),
+        matchupEntry(2, 270, 'p2', 80, 3, 'Beta')
+      ]
+    }
+  }];
+
+  const historical = buildHistoricalMatchupRecords(standings);
+  assert.equal(historical.matchups.length, 3);
+  assert.equal(historical.matchups.some((row) => row.teamA.name === 'Gamma' && row.week === 2), false);
+  assert.equal(historical.highestPlayerScore.playerId, 'p3');
+  assert.equal(historical.highestPlayerScore.points, 99);
+
+  const scores = buildTeamWeekScores(standings);
+  const watch = buildRecordWatch(scores, '2025', historical);
+  assert.equal(watch.biggestWin.margin, 70);
+  assert.equal(watch.closestMatchup.margin, 10);
+  assert.equal(watch.highestScoringMatchup.totalPoints, 550);
+});
+
+test('same-week history shows the highest combined matchup score for each prior season', () => {
+  const historicalMatchups = [
+    {
+      key: '2025-8-1', season: '2025', week: 8, totalPoints: 510,
+      teamA: { name: 'One', points: 260 }, teamB: { name: 'Two', points: 250 }
+    },
+    {
+      key: '2025-8-2', season: '2025', week: 8, totalPoints: 540,
+      teamA: { name: 'Three', points: 300 }, teamB: { name: 'Four', points: 240 }
+    },
+    {
+      key: '2024-8-1', season: '2024', week: 8, totalPoints: 500,
+      teamA: { name: 'Five', points: 255 }, teamB: { name: 'Six', points: 245 }
+    },
+    {
+      key: '2024-7-1', season: '2024', week: 7, totalPoints: 600,
+      teamA: { name: 'Seven', points: 300 }, teamB: { name: 'Eight', points: 300 }
+    }
+  ];
+  const history = buildSameWeekHistory([], 8, '2026', historicalMatchups);
+  assert.deepEqual(history.map((row) => [row.season, row.totalPoints]), [
+    ['2025', 540],
+    ['2024', 500]
+  ]);
 });
