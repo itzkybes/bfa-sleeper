@@ -159,8 +159,138 @@ export function buildTeamWeekScores(standingsResults = []) {
   );
 }
 
-/** Compare the active season's best team score with the all-time BFA high. */
-export function buildRecordWatch(teamWeekScores = [], currentSeason = null) {
+
+/**
+ * Build all-time homepage records from complete saved BFA matchup snapshots.
+ * Regular-season matchups use the full league; playoff records use only the
+ * championship field, excluding all Toilet Bowl games.
+ */
+export function buildHistoricalMatchupRecords(standingsResults = []) {
+  const matchups = [];
+  const playerScores = [];
+
+  for (const result of Array.isArray(standingsResults) ? standingsResults : []) {
+    if (!result) continue;
+    const rosterMap = result.rosterMap || {};
+    const allRosterIds = Object.keys(rosterMap);
+    const playoffRosterIds = Array.isArray(result.playoffRosterIds)
+      ? result.playoffRosterIds.map(String)
+      : [];
+    const playoffStart = Number(result.playoffStart);
+    const playoffEnd = Number(result.playoffEnd);
+
+    if (
+      !Number.isInteger(playoffStart) ||
+      playoffStart < 1 ||
+      !Number.isInteger(playoffEnd) ||
+      playoffEnd < playoffStart
+    ) continue;
+
+    for (const [weekText, regularEntries] of Object.entries(result.collectedMatchups || {})) {
+      const week = Number(weekText);
+      if (!Number.isInteger(week) || week < 1 || week > playoffEnd) continue;
+
+      const isPlayoffWeek = week >= playoffStart;
+      const entries = isPlayoffWeek
+        ? (result.playoffMatchups?.[weekText] || [])
+        : regularEntries;
+      const expectedRosterIds = isPlayoffWeek ? playoffRosterIds : allRosterIds;
+      if (
+        !expectedRosterIds.length ||
+        !hasCompleteTeamScoreCoverage(entries, expectedRosterIds)
+      ) continue;
+
+      const phase = isPlayoffWeek ? 'Playoffs' : 'Regular Season';
+
+      for (const entry of entries) {
+        const rosterId = String(entry.roster_id ?? entry.rosterId ?? '');
+        const meta = rosterMap[rosterId] || {};
+        const playerMap = starterPointsByPid(entry);
+        if (!playerMap) continue;
+
+        for (const [playerId, rawPoints] of Object.entries(playerMap)) {
+          const points = Number(rawPoints);
+          if (!playerId || !Number.isFinite(points) || points <= 0) continue;
+          playerScores.push({
+            playerId,
+            points: Math.round(points * 100) / 100,
+            rosterId,
+            teamName: meta.team_name || entry.__team_name || 'Unknown team',
+            ownerName: meta.owner_name || entry.__owner_name || '',
+            avatar: meta.team_avatar || meta.owner_avatar || null,
+            season: result.season,
+            week,
+            phase
+          });
+        }
+      }
+
+      const byMatchup = new Map();
+      for (const entry of entries) {
+        const matchupId = entry.matchup_id ?? entry.matchupId;
+        if (matchupId == null) continue;
+        const key = String(matchupId);
+        if (!byMatchup.has(key)) byMatchup.set(key, []);
+        byMatchup.get(key).push(entry);
+      }
+
+      for (const [matchupId, participants] of byMatchup) {
+        if (
+          participants.length !== 2 ||
+          participants.some((entry) => !hasAuthoritativeTeamScore(entry))
+        ) continue;
+
+        const toTeam = (entry) => {
+          const rosterId = String(entry.roster_id ?? entry.rosterId ?? '');
+          const meta = rosterMap[rosterId] || {};
+          return {
+            rosterId,
+            name: meta.team_name || entry.__team_name || 'Unknown team',
+            ownerName: meta.owner_name || entry.__owner_name || '',
+            avatar: meta.team_avatar || meta.owner_avatar || null,
+            points: computeParticipantPoints(entry)
+          };
+        };
+        const [teamA, teamB] = participants.map(toTeam);
+        const margin = Math.round(Math.abs(teamA.points - teamB.points) * 100) / 100;
+        const winner = teamA.points >= teamB.points ? teamA : teamB;
+        const loser = winner === teamA ? teamB : teamA;
+
+        matchups.push({
+          key: String(result.season) + '-' + week + '-' + matchupId,
+          season: result.season,
+          week,
+          phase,
+          teamA,
+          teamB,
+          winner,
+          loser,
+          margin,
+          totalPoints: Math.round((teamA.points + teamB.points) * 100) / 100
+        });
+      }
+    }
+  }
+
+  matchups.sort((a, b) =>
+    b.totalPoints - a.totalPoints ||
+    Number(b.season) - Number(a.season) ||
+    b.week - a.week
+  );
+  playerScores.sort((a, b) =>
+    b.points - a.points ||
+    Number(b.season) - Number(a.season) ||
+    b.week - a.week
+  );
+
+  return {
+    matchups,
+    highestPlayerScore: playerScores[0] || null
+  };
+}
+
+/** Compare the active season's team score with several all-time BFA records. */
+export function buildRecordWatch(teamWeekScores = [], currentSeason = null, historicalRecords = {}) {
   const sorted = (Array.isArray(teamWeekScores) ? teamWeekScores : [])
     .filter((row) => Number.isFinite(Number(row.points)))
     .slice()
@@ -170,10 +300,27 @@ export function buildRecordWatch(teamWeekScores = [], currentSeason = null) {
   const currentSeasonBest = sorted.find(
     (row) => String(row.season) === String(currentSeason)
   ) || null;
+  const matchups = Array.isArray(historicalRecords.matchups)
+    ? historicalRecords.matchups
+    : [];
+
+  const biggestWin = matchups.reduce(
+    (best, row) => (!best || row.margin > best.margin ? row : best),
+    null
+  );
+  const closestMatchup = matchups.reduce(
+    (best, row) => (!best || row.margin < best.margin ? row : best),
+    null
+  );
+  const highestScoringMatchup = matchups[0] || null;
 
   return {
     allTimeBest,
     currentSeasonBest,
+    biggestWin,
+    closestMatchup,
+    highestScoringMatchup,
+    highestPlayerScore: historicalRecords.highestPlayerScore || null,
     pointsToRecord: allTimeBest && currentSeasonBest
       ? Math.max(0, Math.round((allTimeBest.points - currentSeasonBest.points) * 100) / 100)
       : null
@@ -181,13 +328,32 @@ export function buildRecordWatch(teamWeekScores = [], currentSeason = null) {
 }
 
 /**
- * Week-based historical lookback. Season snapshots store fantasy week
- * numbers and scores, but not calendar dates, so this avoids inventing an
- * exact "on this date" event.
+ * Show the highest combined-score matchup from each previous season for the
+ * selected fantasy week. The optional fallback preserves compatibility with
+ * older snapshots that have team scores but no usable head-to-head rows.
  */
-export function buildSameWeekHistory(teamWeekScores = [], week = null, currentSeason = null) {
+export function buildSameWeekHistory(teamWeekScores = [], week = null, currentSeason = null, historicalMatchups = []) {
   const targetWeek = Number(week);
   if (!Number.isInteger(targetWeek) || targetWeek < 1) return [];
+
+  const matchupsBySeason = new Map();
+  for (const row of Array.isArray(historicalMatchups) ? historicalMatchups : []) {
+    if (
+      Number(row.week) !== targetWeek ||
+      String(row.season) === String(currentSeason)
+    ) continue;
+    const key = String(row.season);
+    const prior = matchupsBySeason.get(key);
+    if (!prior || Number(row.totalPoints) > Number(prior.totalPoints)) {
+      matchupsBySeason.set(key, row);
+    }
+  }
+
+  if (matchupsBySeason.size) {
+    return [...matchupsBySeason.values()].sort(
+      (a, b) => Number(b.season) - Number(a.season)
+    );
+  }
 
   const olderSeasons = new Map();
   for (const row of Array.isArray(teamWeekScores) ? teamWeekScores : []) {
