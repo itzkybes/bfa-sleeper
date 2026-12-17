@@ -5,6 +5,7 @@ import {
   buildWeeklySpotlight,
   buildTeamWeekScores,
   buildHistoricalMatchupRecords,
+  buildCurrentSeasonMvpRace,
   buildRecordWatch,
   buildSameWeekHistory
 } from '../src/lib/compute/homepageInsights.js';
@@ -191,3 +192,48 @@ test('same-week history fallback keeps prior season highs when matchup rows are 
     [['2025', 290], ['2024', 300]]
   );
 });
+
+test('current-season MVP race uses completed regular-season selected-starter totals only', () => {
+  const standings = {
+    completedThroughWeek: 2,
+    regularSeasonWeeks: 3,
+    playoffStart: 4,
+    rosterMap: {
+      1: { team_name: 'Alpha', team_avatar: 'alpha.png' },
+      2: { team_name: 'Beta', owner_avatar: 'beta.png' }
+    },
+    collectedMatchups: {
+      1: [
+        entry(1, 200, ['p1', 'p2'], [30, 5]),
+        entry(2, 150, ['p3'], [40])
+      ],
+      2: [
+        entry(1, 210, ['p1'], [20]),
+        entry(2, 160, ['p1', 'p3'], [15, 25])
+      ],
+      3: [
+        entry(1, 190, ['p2'], [100]),
+        entry(2, 180, ['p3'], [100])
+      ],
+      4: [
+        entry(1, 300, ['p2'], [900]),
+        entry(2, 280, ['p3'], [800])
+      ]
+    }
+  };
+
+  const race = buildCurrentSeasonMvpRace(standings);
+
+  assert.equal(race.throughWeek, 2);
+  assert.equal(race.regularSeasonWeeks, 3);
+  assert.equal(race.regularSeasonComplete, false);
+  assert.deepEqual(
+    race.players.map((player) => [player.rank, player.playerId, player.points]),
+    [[1, 'p1', 65], [2, 'p3', 65], [3, 'p2', 5]]
+  );
+  assert.equal(race.players[0].teamName, 'Alpha');
+  assert.equal(race.players[0].avatar, 'alpha.png');
+  assert.equal(race.players[1].teamName, 'Beta');
+  assert.equal(race.players[1].avatar, 'beta.png');
+});
+
