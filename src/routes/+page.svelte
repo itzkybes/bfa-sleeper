@@ -2278,4 +2278,34 @@
     }
   }
 
+
+
+  /* Give the homepage's major sections a clear, consistent separation. */
+  .home-dashboard-main > .home-overview-grid {
+    margin-bottom: .7rem;
+  }
+
+  .home-dashboard-main > .home-insights-grid {
+    margin-bottom: .7rem;
+  }
+
+  .home-dashboard-main > .home-history-section {
+    margin-top: 0;
+  }
+
+  .home-overview-side {
+    gap: .4rem;
+  }
+
+  @media (max-width: 720px) {
+    .home-dashboard-main > .home-overview-grid,
+    .home-dashboard-main > .home-insights-grid {
+      margin-bottom: .65rem;
+    }
+
+    .home-overview-side {
+      gap: .4rem;
+    }
+  }
+
 </style>
