@@ -3006,7 +3006,6 @@
     {
       "matchup_id": 1,
       "week": 8,
-      "validated": false,
       "teamA": {
         "rosterId": "6",
         "name": "Corey’s Shower",
@@ -3029,8 +3028,8 @@
           24.2,
           31.45,
           23.6,
-          73.15,
-          23.35,
+          41.9,
+          16.55,
           33.29
         ]
       },
@@ -3054,20 +3053,20 @@
           23,
           35.45,
           30.95,
-          30.74,
-          33.9,
+          29,
+          31.05,
           36.9,
-          44.85,
+          23.3,
           19.9
         ]
       },
+      "validated": false,
       "teamAScore": 276.54,
       "teamBScore": 271.29
     },
     {
       "matchup_id": 2,
       "week": 8,
-      "validated": false,
       "teamA": {
         "rosterId": "1",
         "name": "The Emperors",
@@ -3087,7 +3086,7 @@
           17.5,
           28.54,
           31.6,
-          24.3,
+          33.9,
           38.7,
           31.9,
           40.85,
@@ -3114,21 +3113,21 @@
           22.75,
           24.7,
           14.3,
-          41,
+          59.9,
           38.85,
           27.6,
-          0,
+          24.25,
           25.85,
           30.45
         ]
       },
+      "validated": false,
       "teamAScore": 246.94,
       "teamBScore": 225.5
     },
     {
       "matchup_id": 3,
       "week": 8,
-      "validated": false,
       "teamA": {
         "rosterId": "8",
         "name": "Team Lobster",
@@ -3152,7 +3151,7 @@
           28.95,
           19.2,
           23.3,
-          32.8,
+          32.75,
           23.25
         ]
       },
@@ -3176,20 +3175,20 @@
           22.6,
           35.79,
           26.65,
-          31,
+          34.45,
           19.93,
           28,
           28.9,
           31
         ]
       },
+      "validated": false,
       "teamAScore": 227.7,
       "teamBScore": 230.82
     },
     {
       "matchup_id": 4,
       "week": 8,
-      "validated": false,
       "teamA": {
         "rosterId": "4",
         "name": "The Mog Squad",
@@ -3206,13 +3205,13 @@
           "2304"
         ],
         "starters_points": [
-          40.65,
-          24.65,
+          35.3,
+          37.35,
           37.45,
-          21.88,
+          33.3,
           34.5,
           51.99,
-          28.7,
+          40.1,
           37.3,
           20.85
         ]
@@ -3237,20 +3236,20 @@
           36.2,
           27.9,
           21.85,
-          34.85,
-          21.95,
-          32.44,
+          39.75,
+          10.65,
+          26.25,
           5,
           0
         ]
       },
+      "validated": false,
       "teamAScore": 297.97,
       "teamBScore": 221.59
     },
     {
       "matchup_id": 5,
       "week": 8,
-      "validated": false,
       "teamA": {
         "rosterId": "11",
         "name": "WebbWarrior",
@@ -3270,7 +3269,7 @@
           15.75,
           38.25,
           25,
-          41.6,
+          41.55,
           30.3,
           22.9,
           11.75,
@@ -3296,22 +3295,22 @@
         "starters_points": [
           26.45,
           34.5,
-          26.85,
+          13.9,
           30.15,
-          23.15,
-          22.4,
+          39.45,
+          16.65,
           31.55,
           25.65,
           18.8
         ]
       },
+      "validated": false,
       "teamAScore": 203.3,
       "teamBScore": 239.5
     },
     {
       "matchup_id": 6,
       "week": 8,
-      "validated": false,
       "teamA": {
         "rosterId": "5",
         "name": "The Codfather",
@@ -3366,13 +3365,13 @@
           0
         ]
       },
+      "validated": false,
       "teamAScore": 236.98,
       "teamBScore": 159.54
     },
     {
       "matchup_id": 7,
       "week": 8,
-      "validated": false,
       "teamA": {
         "rosterId": "3",
         "name": "The Fraggle Rock 9",
@@ -3389,8 +3388,8 @@
           "0"
         ],
         "starters_points": [
-          17.45,
-          26.85,
+          45.65,
+          16.8,
           16.55,
           41.1,
           35.05,
@@ -3427,6 +3426,7 @@
           10.55
         ]
       },
+      "validated": false,
       "teamAScore": 192.5,
       "teamBScore": 187
     }
