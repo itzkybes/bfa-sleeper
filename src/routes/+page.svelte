@@ -2308,4 +2308,27 @@
     }
   }
 
+
+
+  /* Use a parent layout gap so separation cannot disappear through
+     margin overrides or collapsing between the dashboard sections. */
+  .home-dashboard-main {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+
+  .home-dashboard-main > .home-overview-grid,
+  .home-dashboard-main > .home-insights-grid,
+  .home-dashboard-main > .home-history-section {
+    margin: 0 !important;
+  }
+
+  @media (max-width: 720px) {
+    .home-dashboard-main {
+      gap: .85rem;
+    }
+  }
+
 </style>
