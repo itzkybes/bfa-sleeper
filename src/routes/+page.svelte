@@ -482,7 +482,9 @@
   </div>
 </section>
 
-<section class="wrap home-overview-grid" aria-label="Weekly league overview" data-testid="home-weekly-overview">
+<div class="wrap home-dashboard-layout" data-testid="home-dashboard">
+  <div class="home-dashboard-main">
+<section class="home-overview-grid" aria-label="Weekly league overview" data-testid="home-weekly-overview">
   <section class="home-panel previous-matchups-panel" aria-labelledby="previous-matchups-heading" data-testid="previous-week-matchups">
     <div class="home-panel-head">
       <div>
@@ -610,105 +612,8 @@
   </section>
 </section>
 
-<!-- Recent completed league activity across trades, waivers, and free-agent moves. -->
-<section class="wrap activity-section" aria-labelledby="activity-h" data-testid="recent-transactions">
-  <SectionHeader
-    eyebrow="League Activity"
-    title="League Activity"
-    description="The latest trades, claims, and roster moves."
-    titleId="activity-h"
-    meta={!transactionsLoading && visibleTransactions.length ? `${visibleTransactions.length} latest moves` : ''}
-  />
 
-  <div class="activity-filters" role="group" aria-label="Filter transactions">
-    <button class:active={activityFilter === 'all'} aria-pressed={activityFilter === 'all'} on:click={() => (activityFilter = 'all')}>All Activity <span class="filter-count">{activityCounts.all}</span></button>
-    <button class:active={activityFilter === 'trade'} aria-pressed={activityFilter === 'trade'} on:click={() => (activityFilter = 'trade')}>Trades <span class="filter-count">{activityCounts.trade}</span></button>
-    <button class:active={activityFilter === 'waiver'} aria-pressed={activityFilter === 'waiver'} on:click={() => (activityFilter = 'waiver')}>Waivers <span class="filter-count">{activityCounts.waiver}</span></button>
-    <button class:active={activityFilter === 'free_agent'} aria-pressed={activityFilter === 'free_agent'} on:click={() => (activityFilter = 'free_agent')}>Free Agents <span class="filter-count">{activityCounts.free_agent}</span></button>
-  </div>
-
-  {#if transactionsLoading}
-    <SkeletonLoader variant="row" count={3} />
-  {:else if !recentTransactions.length}
-    <div class="empty-card" data-testid="transactions-empty">No one has made a move yet.</div>
-  {:else if !visibleTransactions.length}
-    <div class="empty-card">Nothing to show here just yet.</div>
-  {:else}
-    <div class="activity-list" data-testid="transactions-list">
-      {#each visibleTransactions as transaction (transaction.id)}
-        <article class="activity-card rise" data-testid={'transaction-' + transaction.id}>
-          <header class="activity-card-head">
-            <div class="activity-tags">
-              <span class="activity-type" class:trade-type={transaction.type === 'trade'}>{transaction.typeLabel}</span>
-              <span class="activity-week">Week {transaction.week}</span>
-            </div>
-            <time class="activity-when" datetime={transaction.timestamp ? new Date(transaction.timestamp).toISOString() : undefined} title={formatTransactionDate(transaction.timestamp)}>{relativeTime(transaction.timestamp)}</time>
-          </header>
-          <div class="activity-sides" class:multi-side={transaction.sides.length > 1}>
-            {#each transaction.sides as side, i (side.rosterId)}
-              <div class="activity-side">
-                <div class="activity-team">
-                  <img
-                    class="activity-avatar"
-                    src={side.meta.team_avatar || side.meta.owner_avatar || ('https://ui-avatars.com/api/?name=' + encodeURIComponent((side.meta.team_name || 'T')[0]) + '&background=1a1a1e&color=a1a1aa&size=48&format=svg')}
-                    alt={side.meta.team_name}
-                    on:error={(e) => (e.currentTarget.style.visibility = 'hidden')}
-                    loading="lazy"
-                  />
-                  <div class="activity-team-meta">
-                    {#if side.meta.owner_username}
-                      <a class="activity-team-name" href={'/team/' + encodeURIComponent(side.meta.owner_username)}>{side.meta.team_name}</a>
-                    {:else}
-                      <div class="activity-team-name">{side.meta.team_name}</div>
-                    {/if}
-                    {#if side.meta.owner_name}<div class="activity-owner">{side.meta.owner_name}</div>{/if}
-                  </div>
-                </div>
-                <div class="activity-details">
-                  {#if side.adds.length || side.picksIn.length || side.cashIn > 0}
-                    <div class="activity-detail-group">
-                      <span class="detail-label positive">Added / Received</span>
-                      {#each side.adds as player (player.pid)}
-                        <div class="activity-player">
-                          <img src={playerHeadshot(player.pid)} alt="" on:error={(e) => (e.currentTarget.style.visibility = 'hidden')} loading="lazy" />
-                          <span>{player.name}<small>{player.position}{player.team ? ' · ' + player.team : ''}</small></span>
-                        </div>
-                      {/each}
-                      {#each side.picksIn as pick ('in-' + pick.season + '-' + pick.round)}
-                        <div class="activity-asset">{pick.season} Round {pick.round} pick</div>
-                      {/each}
-                      {#if side.cashIn > 0}<div class="activity-asset">+{side.cashIn} FAAB</div>{/if}
-                    </div>
-                  {/if}
-                  {#if side.drops.length || side.picksOut.length}
-                    <div class="activity-detail-group">
-                      <span class="detail-label negative">Dropped / Sent</span>
-                      {#each side.drops as player (player.pid)}
-                        <div class="activity-player">
-                          <img src={playerHeadshot(player.pid)} alt="" on:error={(e) => (e.currentTarget.style.visibility = 'hidden')} loading="lazy" />
-                          <span>{player.name}<small>{player.position}{player.team ? ' · ' + player.team : ''}</small></span>
-                        </div>
-                      {/each}
-                      {#each side.picksOut as pick ('out-' + pick.season + '-' + pick.round)}
-                        <div class="activity-asset">{pick.season} Round {pick.round} pick</div>
-                      {/each}
-                    </div>
-                  {/if}
-                  {#if !side.adds.length && !side.drops.length && !side.picksIn.length && !side.picksOut.length && !side.cashIn}
-                    <span class="activity-no-details">Transaction details aren’t available.</span>
-                  {/if}
-                </div>
-              </div>
-              {#if i < transaction.sides.length - 1}<div class="activity-swap" aria-hidden="true">⇄</div>{/if}
-            {/each}
-          </div>
-        </article>
-      {/each}
-    </div>
-  {/if}
-</section>
-
-<section class="wrap home-insights-grid" aria-label="Weekly spotlight and record watch" data-testid="home-insights">
+<section class="home-insights-grid" aria-label="Weekly spotlight and record watch" data-testid="home-insights">
   <section class="home-panel weekly-spotlight-panel" aria-labelledby="weekly-spotlight-heading" data-testid="previous-week-spotlight">
     <div class="home-panel-head">
       <div>
@@ -903,7 +808,8 @@
   </section>
 </section>
 
-<section class="wrap home-history-section" aria-labelledby="bfa-history-heading" data-testid="home-bfa-history">
+
+<section class="home-history-section" aria-labelledby="bfa-history-heading" data-testid="home-bfa-history">
   <div class="home-panel">
     <div class="home-panel-head">
       <div>
@@ -991,6 +897,106 @@
     <p class="history-note">BFA season archives store results by fantasy week rather than calendar date, so these comparisons use the same week from previous seasons instead of assigning an unverified date to an old matchup.</p>
   </div>
 </section>
+
+</div>
+<!-- Recent completed league activity across trades, waivers, and free-agent moves. -->
+<aside class="activity-section activity-column" aria-labelledby="activity-h" data-testid="recent-transactions">
+  <SectionHeader
+    eyebrow="League Activity"
+    title="League Activity"
+    description="The latest trades, claims, and roster moves."
+    titleId="activity-h"
+    meta={!transactionsLoading && visibleTransactions.length ? `${visibleTransactions.length} latest moves` : ''}
+  />
+
+  <div class="activity-filters" role="group" aria-label="Filter transactions">
+    <button class:active={activityFilter === 'all'} aria-pressed={activityFilter === 'all'} on:click={() => (activityFilter = 'all')}>All Activity <span class="filter-count">{activityCounts.all}</span></button>
+    <button class:active={activityFilter === 'trade'} aria-pressed={activityFilter === 'trade'} on:click={() => (activityFilter = 'trade')}>Trades <span class="filter-count">{activityCounts.trade}</span></button>
+    <button class:active={activityFilter === 'waiver'} aria-pressed={activityFilter === 'waiver'} on:click={() => (activityFilter = 'waiver')}>Waivers <span class="filter-count">{activityCounts.waiver}</span></button>
+    <button class:active={activityFilter === 'free_agent'} aria-pressed={activityFilter === 'free_agent'} on:click={() => (activityFilter = 'free_agent')}>Free Agents <span class="filter-count">{activityCounts.free_agent}</span></button>
+  </div>
+
+  {#if transactionsLoading}
+    <SkeletonLoader variant="row" count={3} />
+  {:else if !recentTransactions.length}
+    <div class="empty-card" data-testid="transactions-empty">No one has made a move yet.</div>
+  {:else if !visibleTransactions.length}
+    <div class="empty-card">Nothing to show here just yet.</div>
+  {:else}
+    <div class="activity-list" data-testid="transactions-list">
+      {#each visibleTransactions as transaction (transaction.id)}
+        <article class="activity-card rise" data-testid={'transaction-' + transaction.id}>
+          <header class="activity-card-head">
+            <div class="activity-tags">
+              <span class="activity-type" class:trade-type={transaction.type === 'trade'}>{transaction.typeLabel}</span>
+              <span class="activity-week">Week {transaction.week}</span>
+            </div>
+            <time class="activity-when" datetime={transaction.timestamp ? new Date(transaction.timestamp).toISOString() : undefined} title={formatTransactionDate(transaction.timestamp)}>{relativeTime(transaction.timestamp)}</time>
+          </header>
+          <div class="activity-sides" class:multi-side={transaction.sides.length > 1}>
+            {#each transaction.sides as side, i (side.rosterId)}
+              <div class="activity-side">
+                <div class="activity-team">
+                  <img
+                    class="activity-avatar"
+                    src={side.meta.team_avatar || side.meta.owner_avatar || ('https://ui-avatars.com/api/?name=' + encodeURIComponent((side.meta.team_name || 'T')[0]) + '&background=1a1a1e&color=a1a1aa&size=48&format=svg')}
+                    alt={side.meta.team_name}
+                    on:error={(e) => (e.currentTarget.style.visibility = 'hidden')}
+                    loading="lazy"
+                  />
+                  <div class="activity-team-meta">
+                    {#if side.meta.owner_username}
+                      <a class="activity-team-name" href={'/team/' + encodeURIComponent(side.meta.owner_username)}>{side.meta.team_name}</a>
+                    {:else}
+                      <div class="activity-team-name">{side.meta.team_name}</div>
+                    {/if}
+                    {#if side.meta.owner_name}<div class="activity-owner">{side.meta.owner_name}</div>{/if}
+                  </div>
+                </div>
+                <div class="activity-details">
+                  {#if side.adds.length || side.picksIn.length || side.cashIn > 0}
+                    <div class="activity-detail-group">
+                      <span class="detail-label positive">Added / Received</span>
+                      {#each side.adds as player (player.pid)}
+                        <div class="activity-player">
+                          <img src={playerHeadshot(player.pid)} alt="" on:error={(e) => (e.currentTarget.style.visibility = 'hidden')} loading="lazy" />
+                          <span>{player.name}<small>{player.position}{player.team ? ' · ' + player.team : ''}</small></span>
+                        </div>
+                      {/each}
+                      {#each side.picksIn as pick ('in-' + pick.season + '-' + pick.round)}
+                        <div class="activity-asset">{pick.season} Round {pick.round} pick</div>
+                      {/each}
+                      {#if side.cashIn > 0}<div class="activity-asset">+{side.cashIn} FAAB</div>{/if}
+                    </div>
+                  {/if}
+                  {#if side.drops.length || side.picksOut.length}
+                    <div class="activity-detail-group">
+                      <span class="detail-label negative">Dropped / Sent</span>
+                      {#each side.drops as player (player.pid)}
+                        <div class="activity-player">
+                          <img src={playerHeadshot(player.pid)} alt="" on:error={(e) => (e.currentTarget.style.visibility = 'hidden')} loading="lazy" />
+                          <span>{player.name}<small>{player.position}{player.team ? ' · ' + player.team : ''}</small></span>
+                        </div>
+                      {/each}
+                      {#each side.picksOut as pick ('out-' + pick.season + '-' + pick.round)}
+                        <div class="activity-asset">{pick.season} Round {pick.round} pick</div>
+                      {/each}
+                    </div>
+                  {/if}
+                  {#if !side.adds.length && !side.drops.length && !side.picksIn.length && !side.picksOut.length && !side.cashIn}
+                    <span class="activity-no-details">Transaction details aren’t available.</span>
+                  {/if}
+                </div>
+              </div>
+              {#if i < transaction.sides.length - 1}<div class="activity-swap" aria-hidden="true">⇄</div>{/if}
+            {/each}
+          </div>
+        </article>
+      {/each}
+    </div>
+  {/if}
+</aside>
+</div>
 
 <style>
   .home-overview-grid,
@@ -1785,6 +1791,97 @@
     .history-grid { grid-template-columns: 1fr; }
     .activity-side { grid-template-columns: 1fr; gap: .35rem; }
     .activity-details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+
+  /* Desktop dashboard: keep League Activity in a dedicated sidebar column. */
+  .home-dashboard-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.85fr) minmax(320px, .9fr);
+    align-items: start;
+    gap: 1rem;
+    margin-top: 1.15rem;
+    margin-bottom: 2rem;
+  }
+  .home-dashboard-main { min-width: 0; }
+  .home-dashboard-main > .home-overview-grid,
+  .home-dashboard-main > .home-insights-grid {
+    margin-top: 0;
+    margin-bottom: 1rem;
+  }
+  .home-dashboard-main > .home-history-section { margin: 0; }
+  .activity-column {
+    min-width: 0;
+    align-self: stretch;
+    margin: 0;
+    padding: .9rem;
+    background: var(--surface-1);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--r-sm);
+  }
+  .activity-column .section-head { margin-bottom: .7rem; }
+  .activity-column .section-title { font-size: clamp(1.35rem, 2vw, 1.8rem); }
+  .activity-column .section-description { font-size: .72rem; }
+  .activity-column .activity-filters { gap: .3rem; }
+  .activity-column .activity-filters button { padding: .34rem .52rem; font-size: .65rem; }
+  .activity-column .activity-list { grid-template-columns: minmax(0, 1fr); gap: .55rem; }
+  .activity-column .activity-card { display: block; padding: .65rem; }
+  .activity-column .activity-card-head {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: .4rem;
+    margin: 0 0 .55rem;
+    padding: 0 0 .45rem;
+    border: 0;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .activity-column .activity-type { font-size: .56rem; }
+  .activity-column .activity-week,
+  .activity-column .activity-when { font-size: .59rem; }
+  .activity-column .activity-sides { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+  .activity-column .activity-sides.multi-side { grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+  .activity-column .activity-side {
+    display: grid;
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+    align-items: start;
+    gap: .45rem;
+  }
+  .activity-column .activity-team { gap: .35rem; align-items: flex-start; }
+  .activity-column .activity-avatar { width: 27px; height: 27px; }
+  .activity-column .activity-team-name { font-size: .72rem; }
+  .activity-column .activity-owner { font-size: .56rem; }
+  .activity-column .activity-details { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem; }
+  .activity-column .activity-detail-group { padding: .34rem; gap: .2rem; }
+  .activity-column .detail-label { font-size: .48rem; letter-spacing: .05em; }
+  .activity-column .activity-player { gap: .22rem; align-items: flex-start; }
+  .activity-column .activity-player img { width: 19px; height: 19px; }
+  .activity-column .activity-player span { font-size: .59rem; overflow-wrap: anywhere; }
+  .activity-column .activity-player small { font-size: .5rem; }
+  .activity-column .activity-asset,
+  .activity-column .activity-no-details { font-size: .56rem; }
+  .activity-column .activity-swap {
+    transform: rotate(90deg);
+    justify-self: center;
+    font-size: .9rem;
+    padding: 0;
+    line-height: .8;
+  }
+  @media (max-width: 1050px) {
+    .home-dashboard-layout { grid-template-columns: minmax(0, 1fr); }
+    .activity-column { margin-top: .25rem; }
+    .activity-column .activity-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .activity-column .activity-side { grid-template-columns: minmax(110px, .72fr) minmax(0, 1.28fr); }
+  }
+  @media (max-width: 720px) {
+    .home-dashboard-layout { gap: .85rem; }
+    .activity-column .activity-list { grid-template-columns: minmax(0, 1fr); }
+    .activity-column .activity-side { grid-template-columns: minmax(100px, .7fr) minmax(0, 1.3fr); }
+  }
+  @media (max-width: 480px) {
+    .activity-column .activity-side { grid-template-columns: minmax(0, 1fr); }
+    .activity-column .activity-details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 
 </style>
