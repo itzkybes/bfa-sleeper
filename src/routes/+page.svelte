@@ -527,7 +527,8 @@
     {/if}
   </section>
 
-  <section class="home-panel playoff-picture-panel" aria-labelledby="playoff-picture-heading" data-testid="home-playoff-picture">
+  <div class="home-overview-side">
+    <section class="home-panel playoff-picture-panel" aria-labelledby="playoff-picture-heading" data-testid="home-playoff-picture">
     <div class="home-panel-head">
       <div>
         <span class="home-eyebrow">Season Race</span>
@@ -593,80 +594,81 @@
       </div>
     {/if}
   </section>
+
+    <section class="home-panel weekly-spotlight-panel" aria-labelledby="weekly-spotlight-heading" data-testid="previous-week-spotlight">
+      <div class="home-panel-head">
+        <div>
+          <span class="home-eyebrow">Week {previousWeek ?? '—'} Recap</span>
+          <h2 id="weekly-spotlight-heading">Previous Weekly Spotlight</h2>
+          <p>The standout player, team, and matchup from last week.</p>
+        </div>
+      </div>
+
+      {#if insightsLoading}
+        <SkeletonLoader variant="row" count={3} />
+      {:else if weeklySpotlight?.topPlayer || weeklySpotlight?.topTeam}
+        {#if weeklySpotlight.topPlayer}
+          <div class="spotlight-player">
+            <img
+              src={getHeadshot(weeklySpotlight.topPlayer.playerId)}
+              alt={getPlayerName(playersMap[weeklySpotlight.topPlayer.playerId], weeklySpotlight.topPlayer.playerId)}
+              on:error={(e) => (e.currentTarget.style.visibility = 'hidden')}
+              loading="lazy"
+            />
+            <div class="spotlight-player-info">
+              <span class="spotlight-kicker">Player of the Week</span>
+              <strong>{getPlayerName(playersMap[weeklySpotlight.topPlayer.playerId], weeklySpotlight.topPlayer.playerId)}</strong>
+              <small>{weeklySpotlight.topPlayer.teamName}{weeklySpotlight.topPlayer.ownerName ? ` · ${weeklySpotlight.topPlayer.ownerName}` : ''}</small>
+            </div>
+            <div class="spotlight-player-points">
+              <strong>{formatScore(weeklySpotlight.topPlayer.points)}</strong>
+              <small>PTS</small>
+            </div>
+          </div>
+        {:else}
+          <div class="home-empty">Selected starter scores are not available for this week.</div>
+        {/if}
+
+        {#if weeklySpotlight.topTeam}
+          <div class="spotlight-feature-row">
+            <span class="spotlight-kicker">Top Team Score</span>
+            <strong>{weeklySpotlight.topTeam.name}</strong>
+            <span>{formatScore(weeklySpotlight.topTeam.points)} points</span>
+          </div>
+        {/if}
+        <div class="spotlight-stats">
+          {#if weeklySpotlight.biggestWin}
+            <div class="spotlight-stat">
+              <span>Biggest Win</span>
+              <strong>{formatScore(weeklySpotlight.biggestWin.margin)} pts</strong>
+              <small>
+                {weeklySpotlight.biggestWin.winner.name}: {formatScore(weeklySpotlight.biggestWin.winner.points)}
+                · {weeklySpotlight.biggestWin.loser.name}: {formatScore(weeklySpotlight.biggestWin.loser.points)}
+              </small>
+            </div>
+          {/if}
+          {#if weeklySpotlight.closestMatchup}
+            <div class="spotlight-stat">
+              <span>Closest Matchup</span>
+              <strong>{formatScore(weeklySpotlight.closestMatchup.margin)} pts</strong>
+              <small>
+                {weeklySpotlight.closestMatchup.winner.name}: {formatScore(weeklySpotlight.closestMatchup.winner.points)}
+                · {weeklySpotlight.closestMatchup.loser.name}: {formatScore(weeklySpotlight.closestMatchup.loser.points)}
+              </small>
+            </div>
+          {/if}
+        </div>
+      {:else if insightsError}
+        <div class="home-empty">The weekly spotlight is unavailable right now.</div>
+      {:else}
+        <div class="home-empty">No completed-week spotlight is available yet.</div>
+      {/if}
+    </section>
+  </div>
 </section>
 
 
-<section class="home-insights-grid" aria-label="Weekly spotlight and record watch" data-testid="home-insights">
-  <section class="home-panel weekly-spotlight-panel" aria-labelledby="weekly-spotlight-heading" data-testid="previous-week-spotlight">
-    <div class="home-panel-head">
-      <div>
-        <span class="home-eyebrow">Week {previousWeek ?? '—'} Recap</span>
-        <h2 id="weekly-spotlight-heading">Previous Weekly Spotlight</h2>
-        <p>The standout player, team, and matchup from last week.</p>
-      </div>
-    </div>
-
-    {#if insightsLoading}
-      <SkeletonLoader variant="row" count={3} />
-    {:else if weeklySpotlight?.topPlayer || weeklySpotlight?.topTeam}
-      {#if weeklySpotlight.topPlayer}
-        <div class="spotlight-player">
-          <img
-            src={getHeadshot(weeklySpotlight.topPlayer.playerId)}
-            alt={getPlayerName(playersMap[weeklySpotlight.topPlayer.playerId], weeklySpotlight.topPlayer.playerId)}
-            on:error={(e) => (e.currentTarget.style.visibility = 'hidden')}
-            loading="lazy"
-          />
-          <div class="spotlight-player-info">
-            <span class="spotlight-kicker">Player of the Week</span>
-            <strong>{getPlayerName(playersMap[weeklySpotlight.topPlayer.playerId], weeklySpotlight.topPlayer.playerId)}</strong>
-            <small>{weeklySpotlight.topPlayer.teamName}{weeklySpotlight.topPlayer.ownerName ? ` · ${weeklySpotlight.topPlayer.ownerName}` : ''}</small>
-          </div>
-          <div class="spotlight-player-points">
-            <strong>{formatScore(weeklySpotlight.topPlayer.points)}</strong>
-            <small>PTS</small>
-          </div>
-        </div>
-      {:else}
-        <div class="home-empty">Selected starter scores are not available for this week.</div>
-      {/if}
-
-      {#if weeklySpotlight.topTeam}
-        <div class="spotlight-feature-row">
-          <span class="spotlight-kicker">Top Team Score</span>
-          <strong>{weeklySpotlight.topTeam.name}</strong>
-          <span>{formatScore(weeklySpotlight.topTeam.points)} points</span>
-        </div>
-      {/if}
-      <div class="spotlight-stats">
-        {#if weeklySpotlight.biggestWin}
-          <div class="spotlight-stat">
-            <span>Biggest Win</span>
-            <strong>{formatScore(weeklySpotlight.biggestWin.margin)} pts</strong>
-            <small>
-              {weeklySpotlight.biggestWin.winner.name}: {formatScore(weeklySpotlight.biggestWin.winner.points)}
-              · {weeklySpotlight.biggestWin.loser.name}: {formatScore(weeklySpotlight.biggestWin.loser.points)}
-            </small>
-          </div>
-        {/if}
-        {#if weeklySpotlight.closestMatchup}
-          <div class="spotlight-stat">
-            <span>Closest Matchup</span>
-            <strong>{formatScore(weeklySpotlight.closestMatchup.margin)} pts</strong>
-            <small>
-              {weeklySpotlight.closestMatchup.winner.name}: {formatScore(weeklySpotlight.closestMatchup.winner.points)}
-              · {weeklySpotlight.closestMatchup.loser.name}: {formatScore(weeklySpotlight.closestMatchup.loser.points)}
-            </small>
-          </div>
-        {/if}
-      </div>
-    {:else if insightsError}
-      <div class="home-empty">The weekly spotlight is unavailable right now.</div>
-    {:else}
-      <div class="home-empty">No completed-week spotlight is available yet.</div>
-    {/if}
-  </section>
-
+<section class="home-insights-grid" aria-label="Season MVP race" data-testid="home-insights">
   <section class="home-panel mvp-race-panel" aria-labelledby="mvp-race-heading" data-testid="home-mvp-race">
     <div class="home-panel-head">
       <div>
@@ -2105,4 +2107,48 @@
     .activity-column { padding: .68rem; }
   }
 
+
+
+  /* Keep Playoff Picture and Weekly Spotlight together in the right column. */
+  .home-overview-side {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: .65rem;
+    min-width: 0;
+  }
+
+  .home-overview-side > .home-panel {
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* Show the playoff and Toilet Bowl fields as one full-width team per row. */
+  .playoff-picture-panel .picture-group {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: .04rem;
+  }
+
+  .playoff-picture-panel .seed-row {
+    grid-template-columns: 18px 22px minmax(0, 1fr) auto;
+    gap: .35rem;
+    padding: .22rem 0;
+  }
+
+  /* MVP Race is the only panel in this row now, so let it use the full width. */
+  .home-insights-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (max-width: 720px) {
+    .home-overview-side {
+      gap: .6rem;
+    }
+
+    .playoff-picture-panel .seed-row {
+      grid-template-columns: 18px 22px minmax(0, 1fr) auto;
+    }
+  }
 </style>
