@@ -1034,3 +1034,367 @@ main#content .standings-table tbody td .leader-cell,
 main#content .standings-table tbody td .pf .num {
   font-weight: 400 !important;
 }
+
+
+/* ============================================================
+   Shared section and table treatment
+   Keep section titles unboxed and use one calm style for data
+   tables and content panels throughout the site.
+   ============================================================ */
+:root {
+  --section-surface: rgba(16, 26, 48, .88);
+  --section-border: rgba(96, 139, 201, .24);
+  --table-divider: rgba(96, 139, 201, .18);
+}
+
+/* Main content panels share the same surface, border and radius. */
+main#content :is(
+  .block,
+  .standings-block,
+  .h2h-block,
+  .panel,
+  .team-card,
+  .report-card,
+  .recap-block,
+  .home-panel,
+  .mvp-race,
+  .pulse-panel,
+  .movement-panel,
+  .history-panel
+) {
+  background: var(--section-surface) !important;
+  border: 1px solid var(--section-border) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+
+/* Section headings sit directly on the panel surface, not in a
+   separate filled or bordered header box. */
+main#content :is(
+  .block-head,
+  .panel-head,
+  .home-panel-head,
+  .section-head,
+  .section-heading,
+  .matchups-header,
+  .report-head,
+  .section-header
+) {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+
+main#content :is(
+  .block-title,
+  .panel-head h2,
+  .home-panel-head h2,
+  .section-heading h2,
+  .section-header .section-title,
+  .section-title
+) {
+  color: var(--text-primary) !important;
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 1.9vw, 1.5rem) !important;
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+  text-shadow: none;
+}
+
+main#content :is(
+  .block-sub,
+  .panel-head p,
+  .home-panel-head p,
+  .section-description,
+  .section-heading p,
+  .page-sub
+) {
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* A shared, flat table header replaces the previous blue header
+   tiles. Column labels are separated by one subtle horizontal rule. */
+main#content table.bfa-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+main#content table.bfa-table thead th {
+  background: transparent !important;
+  background-image: none !important;
+  color: #b7c7de !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--section-border) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  font-family: var(--font-body);
+  font-size: .67rem;
+  font-weight: 750;
+  line-height: 1.3;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  padding: .72rem .78rem;
+  vertical-align: bottom;
+}
+
+main#content table.bfa-table tbody td {
+  border: 0 !important;
+  border-bottom: 1px solid var(--table-divider) !important;
+  padding: .72rem .78rem;
+  color: var(--text-secondary);
+  line-height: 1.35;
+  vertical-align: middle;
+}
+
+main#content table.bfa-table tbody tr:last-child td {
+  border-bottom: 0 !important;
+}
+
+main#content table.bfa-table tbody tr:hover {
+  background: rgba(63, 116, 190, .09) !important;
+}
+
+/* Grid-based tables, such as future draft picks, use the same
+   understated header treatment as regular HTML tables. */
+main#content .projection-header {
+  background: transparent !important;
+  color: #b7c7de !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--section-border) !important;
+  box-shadow: none !important;
+  letter-spacing: .09em;
+}
+
+@media (max-width: 720px) {
+  main#content table.bfa-table thead th {
+    padding: .58rem .5rem;
+    font-size: .61rem;
+    letter-spacing: .06em;
+  }
+
+  main#content table.bfa-table tbody td {
+    padding: .58rem .5rem;
+  }
+}
+
+
+/* ============================================================
+   Site-wide content layout
+   Match the home dashboard's clean panel and table treatment
+   across every tab, with extra consistency on the records pages.
+   ============================================================ */
+:root {
+  --section-surface: rgba(16, 26, 48, .88);
+  --section-border: rgba(96, 139, 201, .24);
+  --section-divider: rgba(96, 139, 201, .18);
+}
+
+/* Shared section surfaces. Keep nested content simple and flat. */
+main#content :is(
+  .block,
+  .standings-block,
+  .h2h-block,
+  .panel,
+  .team-card,
+  .report-card,
+  .recap-block,
+  .home-panel,
+  .mvp-race,
+  .pulse-panel,
+  .movement-panel,
+  .history-panel,
+  .franchise-records
+) {
+  background: var(--section-surface) !important;
+  border: 1px solid var(--section-border) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+
+/* Remove boxed header bars and give section titles the same hierarchy. */
+main#content :is(.block-head, .panel-head) {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: .28rem;
+  padding: .85rem 1rem .55rem;
+  margin: 0;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+main#content :is(.block-head, .panel-head) :is(h2, .block-title) {
+  margin: 0;
+  color: var(--text-primary) !important;
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 1.9vw, 1.5rem) !important;
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+  text-shadow: none;
+}
+
+main#content :is(.block-sub, .panel-head p) {
+  color: var(--text-secondary) !important;
+  font-family: var(--font-body);
+  font-size: .76rem;
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* The records-player page uses the shared compact SectionHeader. Make
+   it look like the same title + supporting line used by other tabs. */
+main#content .section-header.compact {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: .28rem;
+  padding: .85rem 1rem .55rem;
+  margin: 0;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+main#content .section-header.compact .section-copy {
+  display: flex;
+  flex-direction: column;
+  gap: .28rem;
+}
+
+main#content .section-header.compact .section-title {
+  margin: 0;
+  color: var(--text-primary) !important;
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 1.9vw, 1.5rem) !important;
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+  text-shadow: none;
+}
+
+main#content .section-header.compact .section-description {
+  color: var(--text-secondary) !important;
+  font-family: var(--font-body);
+  font-size: .76rem;
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Other section headings follow the same typography without adding a box. */
+main#content :is(.section-heading, .section-head, .matchups-header) {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+main#content :is(.section-heading, .section-head) :is(h2, .section-title) {
+  color: var(--text-primary) !important;
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 2.1vw, 1.7rem) !important;
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: .045em;
+  text-shadow: none;
+}
+
+main#content :is(.section-heading, .section-head) p {
+  color: var(--text-secondary) !important;
+  font-size: .78rem;
+  line-height: 1.45;
+}
+
+/* Consistent table styling for standings, both records pages, owner hubs,
+   rankings, scoring rules and all other BFA tables. */
+main#content table.bfa-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+  background: transparent;
+  font-size: .82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+main#content table.bfa-table thead th {
+  padding: .65rem .58rem;
+  background: transparent !important;
+  background-image: none !important;
+  color: #b7c7de !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--section-border) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  font-family: var(--font-body);
+  font-size: .65rem;
+  font-weight: 750;
+  line-height: 1.3;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+  vertical-align: bottom;
+}
+
+main#content table.bfa-table tbody td {
+  padding: .65rem .58rem;
+  border: 0 !important;
+  border-bottom: 1px solid var(--section-divider) !important;
+  line-height: 1.35;
+  vertical-align: middle;
+}
+
+main#content table.bfa-table tbody tr:last-child td {
+  border-bottom: 0 !important;
+}
+
+main#content table.bfa-table tbody tr:hover {
+  background: rgba(63, 116, 190, .09) !important;
+}
+
+/* Remove special colored table-header treatments while keeping champion
+   and semantic result highlights in the body. */
+main#content table.bfa-table thead th::before,
+main#content table.bfa-table thead th::after {
+  display: none !important;
+}
+
+main#content .projection-header {
+  background: transparent !important;
+  color: #b7c7de !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--section-border) !important;
+  box-shadow: none !important;
+  letter-spacing: .075em;
+}
+
+@media (max-width: 720px) {
+  main#content :is(.block-head, .panel-head),
+  main#content .section-header.compact {
+    padding: .72rem .78rem .45rem;
+  }
+
+  main#content table.bfa-table thead th {
+    padding: .55rem .4rem;
+    font-size: .6rem;
+    letter-spacing: .045em;
+  }
+
+  main#content table.bfa-table tbody td {
+    padding: .55rem .4rem;
+  }
+}
