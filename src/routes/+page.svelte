@@ -882,7 +882,7 @@
       {#if recordWatch.currentSeasonBest}
         <div class="record-chase">
           <div class="record-chase-heading">
-            <span>{activeSeasonLabel(recordWatch.currentSeasonBest.season)} Best Team Score</span>
+            <span>{recordWatch.currentSeasonBest.season} Best Team Score</span>
             <strong>{formatScore(recordWatch.currentSeasonBest.points)} pts</strong>
           </div>
           <div class="record-progress" aria-label="Current season best compared with the all-time team score record">
