@@ -2,7 +2,8 @@ import {
   computeParticipantPoints,
   hasAuthoritativeTeamScore,
   hasCompleteTeamScoreCoverage,
-  starterPointsByPid
+  starterPointsByPid,
+  aggregatePlayerPoints
 } from './scoring.js';
 
 /**
