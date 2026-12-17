@@ -2242,4 +2242,40 @@
     }
   }
 
+
+
+  /* Remove the gutters between the homepage content panels. */
+  .home-dashboard-main > .home-overview-grid,
+  .home-dashboard-main > .home-insights-grid {
+    column-gap: 0;
+    row-gap: 0;
+    margin-bottom: 0;
+  }
+
+  .home-overview-side {
+    gap: 0;
+  }
+
+  .home-overview-grid,
+  .home-insights-grid {
+    gap: 0;
+  }
+
+  /* MVP player names use normal text weight, not the browser's bold default. */
+  .mvp-race-player > strong {
+    font-weight: 400 !important;
+  }
+
+  @media (max-width: 720px) {
+    .home-dashboard-main > .home-overview-grid,
+    .home-dashboard-main > .home-insights-grid {
+      gap: 0;
+      margin-bottom: 0;
+    }
+
+    .home-overview-side {
+      gap: 0;
+    }
+  }
+
 </style>
