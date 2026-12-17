@@ -413,10 +413,6 @@
       <p class="hero-sub">
         Keep up with rosters, standings, matchups, and league records. Everything comes straight from Sleeper. No fluff. Just the cold hard buckets.
       </p>
-      <div class="hero-actions">
-        <a class="btn primary" href="/rosters" data-testid="hero-cta-rosters">View Rosters →</a>
-        <a class="btn" href="/standings" data-testid="hero-cta-standings">See Standings</a>
-      </div>
     </div>
 
     <aside class="rando rise" aria-label="Rando Player spotlight" data-testid="rando-card">
@@ -456,11 +452,6 @@
         </div>
 
         <div class="rando-actions">
-          {#if potw.ownerUsername}
-            <a class="btn sm" href={`/rosters?rosterId=${encodeURIComponent(potw.roster.roster_id)}`} data-testid="rando-view-roster">Owner's Hub</a>
-          {:else}
-            <a class="btn sm" href="/rosters" data-testid="rando-view-roster">View Rosters</a>
-          {/if}
           <button class="btn sm primary" on:click={pickRandoPlayer} data-testid="rando-shuffle" aria-label="Shuffle">
             ⟲ Shuffle
           </button>
@@ -492,9 +483,6 @@
         <h2 id="previous-matchups-heading">{previousWeek != null ? `Week ${previousWeek} Matchups` : 'Previous Week Matchups'}</h2>
         <p>Final scores from the most recently completed week.</p>
       </div>
-      {#if previousWeek != null}
-        <a class="home-panel-link" href={`/matchups?season=${encodeURIComponent(seasonLabel)}&week=${previousWeek}`}>Full recap <span aria-hidden="true">→</span></a>
-      {/if}
     </div>
 
     {#if insightsLoading}
@@ -558,7 +546,6 @@
           {/if}
         </p>
       </div>
-      <a class="home-panel-link" href="/standings">Standings <span aria-hidden="true">→</span></a>
     </div>
 
     {#if insightsLoading}
@@ -691,7 +678,6 @@
         <h2 id="record-watch-heading">Record Watch</h2>
         <p>All-time team, matchup, and player scoring marks.</p>
       </div>
-      <a class="home-panel-link" href="/records-team">Team Records <span aria-hidden="true">→</span></a>
     </div>
 
     {#if insightsLoading}
@@ -945,11 +931,7 @@
                     loading="lazy"
                   />
                   <div class="activity-team-meta">
-                    {#if side.meta.owner_username}
-                      <a class="activity-team-name" href={'/team/' + encodeURIComponent(side.meta.owner_username)}>{side.meta.team_name}</a>
-                    {:else}
-                      <div class="activity-team-name">{side.meta.team_name}</div>
-                    {/if}
+                    <div class="activity-team-name">{side.meta.team_name}</div>
                     {#if side.meta.owner_name}<div class="activity-owner">{side.meta.owner_name}</div>{/if}
                   </div>
                 </div>
@@ -1794,12 +1776,13 @@
   }
 
 
-  /* Desktop dashboard: keep League Activity in a dedicated sidebar column. */
+
+  /* Balanced homepage dashboard with a quieter League Activity column. */
   .home-dashboard-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1.85fr) minmax(320px, .9fr);
+    grid-template-columns: minmax(0, 1.75fr) minmax(310px, .9fr);
     align-items: start;
-    gap: 1rem;
+    gap: 1.15rem;
     margin-top: 1.15rem;
     margin-bottom: 2rem;
   }
@@ -1807,75 +1790,100 @@
   .home-dashboard-main > .home-overview-grid,
   .home-dashboard-main > .home-insights-grid {
     margin-top: 0;
-    margin-bottom: 1rem;
+    margin-bottom: .9rem;
+    gap: .8rem;
   }
   .home-dashboard-main > .home-history-section { margin: 0; }
+  .home-dashboard-main .home-panel { padding: .85rem; }
+  .home-dashboard-main .home-panel-head { margin-bottom: .65rem; }
+  .home-dashboard-main .home-panel-head p { font-size: .72rem; }
   .activity-column {
     min-width: 0;
-    align-self: stretch;
     margin: 0;
-    padding: .9rem;
-    background: var(--surface-1);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--r-sm);
+    padding: .1rem 0 0 .95rem;
+    border: 0;
+    border-left: 1px solid var(--border-subtle);
+    border-radius: 0;
+    background: transparent;
   }
-  .activity-column .section-head { margin-bottom: .7rem; }
-  .activity-column .section-title { font-size: clamp(1.35rem, 2vw, 1.8rem); }
-  .activity-column .section-description { font-size: .72rem; }
-  .activity-column .activity-filters { gap: .3rem; }
-  .activity-column .activity-filters button { padding: .34rem .52rem; font-size: .65rem; }
-  .activity-column .activity-list { grid-template-columns: minmax(0, 1fr); gap: .55rem; }
-  .activity-column .activity-card { display: block; padding: .65rem; }
+  .activity-column .section-head { margin-bottom: .65rem; gap: .45rem; }
+  .activity-column .section-title { font-size: clamp(1.35rem, 2vw, 1.75rem); }
+  .activity-column .section-description { margin-top: .18rem; font-size: .72rem; }
+  .activity-column .activity-filters { display: flex; flex-wrap: wrap; gap: .28rem; margin-bottom: .65rem; }
+  .activity-column .activity-filters button { padding: .32rem .48rem; font-size: .63rem; border-radius: 5px; }
+  .activity-column .filter-count { min-width: .95rem; height: .95rem; font-size: .56rem; }
+  .activity-column .activity-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .activity-column .activity-card {
+    display: block;
+    padding: .68rem 0;
+    border: 0;
+    border-bottom: 1px solid var(--border-subtle);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    transition: none;
+  }
+  .activity-column .activity-card:hover { border-color: var(--border-subtle); transform: none; }
   .activity-column .activity-card-head {
     display: flex;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
     gap: .4rem;
-    margin: 0 0 .55rem;
-    padding: 0 0 .45rem;
+    margin: 0 0 .45rem;
+    padding: 0;
     border: 0;
-    border-bottom: 1px solid var(--border-subtle);
   }
-  .activity-column .activity-type { font-size: .56rem; }
+  .activity-column .activity-tags { gap: .3rem; }
+  .activity-column .activity-type { padding: .2rem .4rem; font-size: .55rem; }
   .activity-column .activity-week,
-  .activity-column .activity-when { font-size: .59rem; }
-  .activity-column .activity-sides { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+  .activity-column .activity-when { font-size: .58rem; }
+  .activity-column .activity-sides { display: grid; grid-template-columns: minmax(0, 1fr); gap: .42rem; }
   .activity-column .activity-sides.multi-side { grid-template-columns: minmax(0, 1fr); align-items: stretch; }
   .activity-column .activity-side {
     display: grid;
-    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+    grid-template-columns: minmax(90px, .72fr) minmax(0, 1.28fr);
     align-items: start;
-    gap: .45rem;
+    gap: .42rem;
+    min-width: 0;
   }
-  .activity-column .activity-team { gap: .35rem; align-items: flex-start; }
-  .activity-column .activity-avatar { width: 27px; height: 27px; }
-  .activity-column .activity-team-name { font-size: .72rem; }
-  .activity-column .activity-owner { font-size: .56rem; }
-  .activity-column .activity-details { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem; }
-  .activity-column .activity-detail-group { padding: .34rem; gap: .2rem; }
+  .activity-column .activity-team { gap: .34rem; align-items: flex-start; }
+  .activity-column .activity-avatar { width: 25px; height: 25px; }
+  .activity-column .activity-team-name { font-size: .7rem; line-height: 1.1; }
+  .activity-column .activity-owner { font-size: .55rem; }
+  .activity-column .activity-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .3rem; }
+  .activity-column .activity-detail-group {
+    min-width: 0;
+    padding: 0;
+    gap: .22rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
   .activity-column .detail-label { font-size: .48rem; letter-spacing: .05em; }
   .activity-column .activity-player { gap: .22rem; align-items: flex-start; }
   .activity-column .activity-player img { width: 19px; height: 19px; }
-  .activity-column .activity-player span { font-size: .59rem; overflow-wrap: anywhere; }
-  .activity-column .activity-player small { font-size: .5rem; }
+  .activity-column .activity-player span { font-size: .58rem; overflow-wrap: anywhere; }
+  .activity-column .activity-player small { font-size: .49rem; }
   .activity-column .activity-asset,
-  .activity-column .activity-no-details { font-size: .56rem; }
+  .activity-column .activity-no-details { font-size: .55rem; }
   .activity-column .activity-swap {
-    transform: rotate(90deg);
     justify-self: center;
-    font-size: .9rem;
+    align-self: center;
+    transform: rotate(90deg);
     padding: 0;
-    line-height: .8;
+    color: var(--text-tertiary);
+    font-size: .8rem;
+    line-height: .75;
   }
   @media (max-width: 1050px) {
-    .home-dashboard-layout { grid-template-columns: minmax(0, 1fr); }
-    .activity-column { margin-top: .25rem; }
-    .activity-column .activity-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .activity-column .activity-side { grid-template-columns: minmax(110px, .72fr) minmax(0, 1.28fr); }
+    .home-dashboard-layout { grid-template-columns: minmax(0, 1fr); gap: .9rem; }
+    .activity-column { margin-top: .1rem; padding: .9rem 0 0; border-left: 0; border-top: 1px solid var(--border-subtle); }
+    .activity-column .activity-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1rem; }
+    .activity-column .activity-side { grid-template-columns: minmax(100px, .72fr) minmax(0, 1.28fr); }
   }
   @media (max-width: 720px) {
-    .home-dashboard-layout { gap: .85rem; }
+    .home-dashboard-layout { gap: .8rem; }
     .activity-column .activity-list { grid-template-columns: minmax(0, 1fr); }
     .activity-column .activity-side { grid-template-columns: minmax(100px, .7fr) minmax(0, 1.3fr); }
   }
