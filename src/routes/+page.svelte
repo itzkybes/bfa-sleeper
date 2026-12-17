@@ -818,7 +818,7 @@
 
 </div>
 <!-- Recent completed league activity across trades, waivers, and free-agent moves. -->
-<aside class="activity-section activity-column" aria-labelledby="activity-h" data-testid="recent-transactions">
+<aside class="activity-section activity-column home-panel" aria-labelledby="activity-h" data-testid="recent-transactions">
   <SectionHeader
     eyebrow="League Activity"
     title="League Activity"
