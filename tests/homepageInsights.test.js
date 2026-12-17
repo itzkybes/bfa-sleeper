@@ -73,7 +73,7 @@ test('record scores include the playoff field but exclude Toilet Bowl teams', ()
   assert.equal(watch.pointsToRecord, 0);
 });
 
-test('same-week history compares prior seasons only and keeps each season high score', () => {
+test('same-week history fallback compares prior seasons only and keeps each season high score', () => {
   const scores = [
     { season: '2026', week: 8, points: 330 },
     { season: '2025', week: 8, points: 280 },
@@ -82,7 +82,7 @@ test('same-week history compares prior seasons only and keeps each season high s
     { season: '2024', week: 7, points: 350 }
   ];
   const history = buildSameWeekHistory(scores, 8, '2026');
-  assert.deepEqual(history.map((row) => [row.season, row.points]), [['2025', 290], ['2024', 300]]);
+  assert.deepEqual(history.map((row) => [row.season, row.fallback.points]), [['2025', 290], ['2024', 300]]);
 });
 
 
