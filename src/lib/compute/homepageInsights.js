@@ -290,6 +290,79 @@ export function buildHistoricalMatchupRecords(standingsResults = []) {
 }
 
 /** Compare the active season's team score with several all-time BFA records. */
+
+/**
+ * Rank the current season's Regular Season MVP contenders using the same
+ * selected-starter scoring source as the Player Records page. Only completed
+ * regular-season weeks are included; playoff weeks and future weeks are not.
+ */
+export function buildCurrentSeasonMvpRace(standings, limit = 5) {
+  const empty = {
+    players: [],
+    throughWeek: 0,
+    regularSeasonWeeks: 0,
+    regularSeasonComplete: false
+  };
+  if (!standings) return empty;
+
+  const completedThroughWeek = Number(standings.completedThroughWeek) || 0;
+  const regularSeasonWeeks = Number(standings.regularSeasonWeeks) || 0;
+  const playoffStart = Number(standings.playoffStart) || regularSeasonWeeks + 1;
+  const rosterMap = standings.rosterMap || {};
+  const regularEntries = [];
+  let throughWeek = 0;
+
+  for (const [weekText, entries] of Object.entries(standings.collectedMatchups || {})) {
+    const week = Number(weekText);
+    if (
+      !Number.isInteger(week) ||
+      week < 1 ||
+      week > completedThroughWeek ||
+      week >= playoffStart ||
+      (regularSeasonWeeks > 0 && week > regularSeasonWeeks) ||
+      !Array.isArray(entries) ||
+      entries.length === 0
+    ) continue;
+
+    regularEntries.push(...entries);
+    throughWeek = Math.max(throughWeek, week);
+  }
+
+  const playerTotals = Object.values(aggregatePlayerPoints(regularEntries));
+  const safeLimit = Number.isInteger(Number(limit)) && Number(limit) > 0
+    ? Math.min(20, Number(limit))
+    : 5;
+  const players = playerTotals
+    .filter((player) => player.playerId && Number.isFinite(Number(player.points)) && player.points > 0)
+    .sort((a, b) =>
+      b.points - a.points ||
+      String(a.playerId).localeCompare(String(b.playerId))
+    )
+    .slice(0, safeLimit)
+    .map((player, index) => {
+      const rosterId = String(player.rosterId ?? '');
+      const meta = rosterMap[rosterId] || {};
+      return {
+        rank: index + 1,
+        playerId: String(player.playerId),
+        points: Math.round(Number(player.points) * 100) / 100,
+        rosterId,
+        teamName: meta.team_name || meta.teamName || 'Unknown team',
+        ownerName: meta.owner_name || meta.ownerName || '',
+        avatar: meta.team_avatar || meta.owner_avatar || null
+      };
+    });
+
+  return {
+    players,
+    throughWeek,
+    regularSeasonWeeks,
+    regularSeasonComplete: regularSeasonWeeks > 0 &&
+      completedThroughWeek >= regularSeasonWeeks &&
+      throughWeek >= regularSeasonWeeks
+  };
+}
+
 export function buildRecordWatch(teamWeekScores = [], currentSeason = null, historicalRecords = {}) {
   const sorted = (Array.isArray(teamWeekScores) ? teamWeekScores : [])
     .filter((row) => Number.isFinite(Number(row.points)))
