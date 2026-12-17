@@ -252,7 +252,7 @@
     // keep the familiar compact five-player list rather than stretching it.
     if (
       typeof window === 'undefined' ||
-      window.matchMedia('(max-width: 720px)').matches
+      window.matchMedia('(max-width: 850px)').matches
     ) {
       mvpVisibleCount = Math.min(5, players.length);
       return;
@@ -2498,6 +2498,264 @@
 
     .mvp-race-player-name {
       font-size: .76rem;
+    }
+  }
+
+
+  /* Mobile and tablet refinements for every homepage section. */
+  .home-dashboard-layout,
+  .home-dashboard-main,
+  .home-overview-grid,
+  .home-overview-main,
+  .home-overview-side,
+  .activity-column,
+  .home-history-section {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  @media (max-width: 980px) {
+    .hero-inner {
+      gap: 1rem;
+      align-items: stretch;
+    }
+
+    .hero { padding-top: 2rem; padding-bottom: 2rem; }
+  }
+
+  /* Tablet portrait: put all four overview panels in one readable flow
+     instead of squeezing each column into half the available width. */
+  @media (max-width: 850px) {
+    .home-dashboard-main > .home-overview-grid {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: .7rem;
+    }
+
+    .home-overview-main,
+    .home-overview-side {
+      align-self: start;
+      height: auto;
+      gap: .7rem;
+    }
+
+    .home-overview-main > .mvp-race-panel {
+      flex: 0 0 auto;
+      min-height: 0;
+    }
+
+    .home-dashboard-main .home-panel {
+      height: auto;
+      min-height: 0;
+    }
+  }
+
+  /* Use full-width activity cards before their nested trade details get
+     narrow. Keep one transaction per row through phone and tablet widths. */
+  @media (max-width: 900px) {
+    .activity-column .activity-list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .activity-column .activity-card {
+      min-width: 0;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .hero {
+      padding: 1.6rem 0 1.8rem;
+    }
+
+    .hero-inner {
+      gap: .9rem;
+    }
+
+    .hero-copy { min-width: 0; }
+    .hero-title { overflow-wrap: anywhere; }
+
+    .home-dashboard-layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: .75rem;
+      margin-top: .7rem;
+    }
+
+    .home-dashboard-main {
+      gap: .75rem;
+    }
+
+    .home-dashboard-main > .home-overview-grid {
+      row-gap: .65rem;
+    }
+
+    .home-dashboard-main .home-panel {
+      width: 100%;
+      padding: .72rem;
+    }
+
+    .home-panel-head {
+      gap: .55rem;
+      margin-bottom: .55rem;
+    }
+
+    .home-panel-head h2 {
+      overflow-wrap: anywhere;
+    }
+
+    .home-panel-head p {
+      font-size: .7rem;
+    }
+
+    .previous-matchup-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .playoff-picture-panel .seed-row {
+      grid-template-columns: 18px 22px minmax(0, 1fr) max-content;
+      gap: .3rem;
+      padding: .24rem 0;
+    }
+
+    .playoff-picture-panel .seed-team strong {
+      font-size: .68rem;
+    }
+
+    .playoff-picture-panel .seed-team small,
+    .playoff-picture-panel .seed-points {
+      font-size: .6rem;
+    }
+
+    .mvp-race-row {
+      grid-template-columns: 18px 34px minmax(0, 1fr) max-content;
+      gap: .42rem;
+    }
+
+    .mvp-race-player-name { font-size: .76rem; }
+    .mvp-race-player > span { font-size: .59rem; }
+
+    .activity-column {
+      width: 100%;
+      padding: .75rem;
+    }
+
+    .activity-column .activity-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .35rem;
+    }
+
+    .activity-column .activity-filters button {
+      min-height: 40px;
+      padding: .42rem .65rem;
+      font-size: .68rem;
+    }
+
+    .activity-column .activity-card-head {
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .activity-column .activity-when {
+      white-space: normal;
+      text-align: right;
+    }
+
+    .activity-column .activity-sides.multi-side {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .activity-column .activity-swap {
+      transform: rotate(90deg);
+      justify-self: center;
+    }
+  }
+
+  /* History cards remain easy to read rather than becoming two tiny columns. */
+  @media (max-width: 560px) {
+    .history-grid {
+      grid-template-columns: minmax(0, 1fr);
+      grid-auto-rows: auto;
+    }
+
+    .history-card { height: auto; }
+  }
+
+  @media (max-width: 420px) {
+    .hero-title {
+      font-size: clamp(1.9rem, 9vw, 2.4rem);
+    }
+
+    .rando-body { gap: .7rem; }
+    .rando-headshot { width: 54px; height: 54px; }
+    .rando-name { font-size: 1.08rem; }
+
+    .home-dashboard-main .home-panel {
+      padding: .65rem;
+    }
+
+    .spotlight-player {
+      grid-template-columns: 48px minmax(0, 1fr) auto;
+      gap: .42rem;
+      padding: .48rem;
+    }
+
+    .spotlight-player > img {
+      width: 48px;
+      height: 48px;
+    }
+
+    .spotlight-player-info strong { font-size: .88rem; }
+    .spotlight-player-info small { font-size: .58rem; }
+    .spotlight-player-points strong { font-size: .9rem; }
+
+    .spotlight-stats {
+      grid-template-columns: minmax(0, 1fr);
+      gap: .4rem;
+    }
+
+    .playoff-picture-panel .seed-row {
+      grid-template-columns: 16px 20px minmax(0, 1fr) max-content;
+      gap: .26rem;
+    }
+
+    .playoff-picture-panel .seed-row img,
+    .playoff-picture-panel .seed-row .home-team-mark.compact {
+      width: 19px;
+      height: 19px;
+    }
+
+    .playoff-picture-panel .seed-team strong { font-size: .66rem; }
+    .playoff-picture-panel .seed-team small,
+    .playoff-picture-panel .seed-points { font-size: .57rem; }
+
+    .mvp-race-row {
+      grid-template-columns: 16px 32px minmax(0, 1fr) max-content;
+      gap: .3rem;
+      padding: .34rem;
+    }
+
+    .mvp-race-headshot {
+      width: 32px;
+      height: 32px;
+    }
+
+    .mvp-race-player-name { font-size: .72rem; }
+    .mvp-race-player > span { font-size: .55rem; }
+    .mvp-race-points strong { font-size: .78rem; }
+
+    .activity-column .activity-side {
+      grid-template-columns: minmax(0, 1fr);
+      gap: .35rem;
+    }
+
+    .activity-column .activity-details {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .activity-column .activity-detail-group {
+      padding: .3rem .35rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: 5px;
+      background: var(--surface-2);
     }
   }
 
