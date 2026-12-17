@@ -472,6 +472,7 @@
 <div class="wrap home-dashboard-layout" data-testid="home-dashboard">
   <div class="home-dashboard-main">
 <section class="home-overview-grid" aria-label="Weekly league overview" data-testid="home-weekly-overview">
+  <div class="home-overview-main">
   <section class="home-panel previous-matchups-panel" aria-labelledby="previous-matchups-heading" data-testid="previous-week-matchups">
     <div class="home-panel-head">
       <div>
@@ -526,6 +527,65 @@
       <div class="home-empty">The most recent completed week does not have a full set of saved scores yet.</div>
     {/if}
   </section>
+
+<section class="home-panel mvp-race-panel" aria-labelledby="mvp-race-heading" data-testid="home-mvp-race">
+    <div class="home-panel-head">
+      <div>
+        <span class="home-eyebrow">{seasonLabel ? `Season ${seasonLabel}` : 'Current Season'}</span>
+        <h2 id="mvp-race-heading">MVP Race</h2>
+        <p>Regular-season leaders by selected-starter points.</p>
+      </div>
+      {#if !insightsLoading && mvpRace?.throughWeek > 0}
+        <span class="mvp-race-through">{mvpRace.regularSeasonComplete ? 'Final' : `Through Week ${mvpRace.throughWeek}`}</span>
+      {/if}
+    </div>
+
+    {#if insightsLoading}
+      <SkeletonLoader variant="row" count={5} />
+    {:else if insightsError}
+      <div class="home-empty">The current-season MVP race is unavailable right now.</div>
+    {:else if mvpRace?.players?.length}
+      <ol class="mvp-race-list">
+        {#each mvpRace.players as player (player.playerId)}
+          <li class="mvp-race-row" class:leader={player.rank === 1}>
+            <span class="mvp-race-rank">{player.rank}</span>
+            <img
+              class="mvp-race-headshot"
+              src={getHeadshot(player.playerId)}
+              alt=""
+              loading="lazy"
+              on:error={(e) => (e.currentTarget.style.visibility = 'hidden')}
+            />
+            <div class="mvp-race-player">
+              <span class="mvp-race-player-name">{getPlayerName(playersMap[player.playerId], player.playerId)}</span>
+              <span>
+                {#if player.avatar}
+                  <img class="mvp-race-team-avatar" src={player.avatar} alt="" loading="lazy" />
+                {/if}
+                {player.teamName}
+              </span>
+            </div>
+            <div class="mvp-race-points">
+              <strong>{formatScore(player.points)}</strong>
+              <small>PTS</small>
+            </div>
+          </li>
+        {/each}
+      </ol>
+      <p class="mvp-race-note">
+        {#if mvpRace.regularSeasonComplete}
+          Final regular-season totals.
+        {:else if mvpRace.throughWeek > 0}
+          Totals include completed regular-season weeks only.
+        {:else}
+          Waiting for completed regular-season scoring.
+        {/if}
+      </p>
+    {:else}
+      <div class="home-empty">Player scoring will appear once completed regular-season snapshots are available.</div>
+    {/if}
+  </section>
+  </div>
 
   <div class="home-overview-side">
     <section class="home-panel playoff-picture-panel" aria-labelledby="playoff-picture-heading" data-testid="home-playoff-picture">
@@ -668,65 +728,7 @@
 </section>
 
 
-<section class="home-insights-grid" aria-label="Season MVP race" data-testid="home-insights">
-  <section class="home-panel mvp-race-panel" aria-labelledby="mvp-race-heading" data-testid="home-mvp-race">
-    <div class="home-panel-head">
-      <div>
-        <span class="home-eyebrow">{seasonLabel ? `Season ${seasonLabel}` : 'Current Season'}</span>
-        <h2 id="mvp-race-heading">MVP Race</h2>
-        <p>Regular-season leaders by selected-starter points.</p>
-      </div>
-      {#if !insightsLoading && mvpRace?.throughWeek > 0}
-        <span class="mvp-race-through">{mvpRace.regularSeasonComplete ? 'Final' : `Through Week ${mvpRace.throughWeek}`}</span>
-      {/if}
-    </div>
 
-    {#if insightsLoading}
-      <SkeletonLoader variant="row" count={5} />
-    {:else if insightsError}
-      <div class="home-empty">The current-season MVP race is unavailable right now.</div>
-    {:else if mvpRace?.players?.length}
-      <ol class="mvp-race-list">
-        {#each mvpRace.players as player (player.playerId)}
-          <li class="mvp-race-row" class:leader={player.rank === 1}>
-            <span class="mvp-race-rank">{player.rank}</span>
-            <img
-              class="mvp-race-headshot"
-              src={getHeadshot(player.playerId)}
-              alt=""
-              loading="lazy"
-              on:error={(e) => (e.currentTarget.style.visibility = 'hidden')}
-            />
-            <div class="mvp-race-player">
-              <strong>{getPlayerName(playersMap[player.playerId], player.playerId)}</strong>
-              <span>
-                {#if player.avatar}
-                  <img class="mvp-race-team-avatar" src={player.avatar} alt="" loading="lazy" />
-                {/if}
-                {player.teamName}
-              </span>
-            </div>
-            <div class="mvp-race-points">
-              <strong>{formatScore(player.points)}</strong>
-              <small>PTS</small>
-            </div>
-          </li>
-        {/each}
-      </ol>
-      <p class="mvp-race-note">
-        {#if mvpRace.regularSeasonComplete}
-          Final regular-season totals.
-        {:else if mvpRace.throughWeek > 0}
-          Totals include completed regular-season weeks only.
-        {:else}
-          Waiting for completed regular-season scoring.
-        {/if}
-      </p>
-    {:else}
-      <div class="home-empty">Player scoring will appear once completed regular-season snapshots are available.</div>
-    {/if}
-  </section>
-</section>
 
 
 <section class="home-history-section" aria-labelledby="bfa-history-heading" data-testid="home-bfa-history">
@@ -2328,6 +2330,72 @@
   @media (max-width: 720px) {
     .home-dashboard-main {
       gap: .85rem;
+    }
+  }
+
+
+  /* Pair dashboard cards into two independently stacked columns:
+     left = matchups + MVP; right = playoff picture + weekly spotlight. */
+  .home-dashboard-main > .home-overview-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    column-gap: .8rem;
+    row-gap: 0;
+    margin: 0 !important;
+  }
+
+  .home-overview-main,
+  .home-overview-side {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    align-self: start;
+    min-width: 0;
+    gap: .8rem;
+  }
+
+  .home-dashboard-main .home-overview-main > .home-panel,
+  .home-dashboard-main .home-overview-side > .home-panel {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    min-width: 0;
+    overflow: visible;
+  }
+
+  .home-dashboard-main .home-panel-head {
+    min-height: 0;
+  }
+
+  .home-dashboard-main > .home-history-section {
+    margin: 0 !important;
+  }
+
+  .mvp-race-player-name {
+    min-width: 0;
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: .82rem;
+    font-weight: 400 !important;
+    line-height: 1.2;
+    text-transform: none;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 720px) {
+    .home-dashboard-main > .home-overview-grid {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: .65rem;
+    }
+
+    .home-overview-main,
+    .home-overview-side {
+      gap: .65rem;
+    }
+
+    .mvp-race-player-name {
+      font-size: .76rem;
     }
   }
 
