@@ -727,8 +727,6 @@
 </section>
 
 
-<section class="home-history-section"
-
 <section class="home-history-section" aria-labelledby="bfa-history-heading" data-testid="home-bfa-history">
   <div class="home-panel">
     <div class="home-panel-head">
