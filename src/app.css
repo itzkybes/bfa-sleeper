@@ -1219,7 +1219,7 @@ main#content :is(
 }
 
 /* Remove boxed header bars and give section titles the same hierarchy. */
-main#content :is(.block-head, .panel-head, .home-panel-head) {
+main#content :is(.block-head, .panel-head) {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -1233,7 +1233,7 @@ main#content :is(.block-head, .panel-head, .home-panel-head) {
   box-shadow: none !important;
 }
 
-main#content :is(.block-head, .panel-head, .home-panel-head) :is(h2, .block-title) {
+main#content :is(.block-head, .panel-head) :is(h2, .block-title) {
   margin: 0;
   color: var(--text-primary) !important;
   font-family: var(--font-display);
@@ -1245,7 +1245,7 @@ main#content :is(.block-head, .panel-head, .home-panel-head) :is(h2, .block-titl
   text-shadow: none;
 }
 
-main#content :is(.block-sub, .panel-head p, .home-panel-head p) {
+main#content :is(.block-sub, .panel-head p) {
   color: var(--text-secondary) !important;
   font-family: var(--font-body);
   font-size: .76rem;
@@ -1383,7 +1383,7 @@ main#content .projection-header {
 }
 
 @media (max-width: 720px) {
-  main#content :is(.block-head, .panel-head, .home-panel-head),
+  main#content :is(.block-head, .panel-head),
   main#content .section-header.compact {
     padding: .72rem .78rem .45rem;
   }
