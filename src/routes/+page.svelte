@@ -13,7 +13,7 @@
     buildWeeklySpotlight,
     buildTeamWeekScores,
     buildHistoricalMatchupRecords,
-    buildRecordWatch,
+    buildCurrentSeasonMvpRace,
     buildSameWeekHistory
   } from '$lib/compute/homepageInsights';
   import SkeletonLoader from '$lib/components/SkeletonLoader.svelte';
@@ -40,7 +40,7 @@
   let previousMatchups = [];
   let playoffPicture = null;
   let weeklySpotlight = null;
-  let recordWatch = null;
+  let mvpRace = null;
   let historyRows = [];
 
   $: playoffField = playoffPicture
@@ -285,13 +285,9 @@
         locked: regularSeasonWeeks > 0 && completedThroughWeek >= regularSeasonWeeks
       };
 
+      mvpRace = buildCurrentSeasonMvpRace(activeStandings);
       const teamWeekScores = buildTeamWeekScores(availableResults);
       const historicalRecords = buildHistoricalMatchupRecords(availableResults);
-      recordWatch = buildRecordWatch(
-        teamWeekScores,
-        activeStandings.season,
-        historicalRecords
-      );
       historyRows = buildSameWeekHistory(
         teamWeekScores,
         previousWeek,
@@ -671,129 +667,67 @@
     {/if}
   </section>
 
-  <section class="home-panel record-watch-panel" aria-labelledby="record-watch-heading" data-testid="home-record-watch">
+  <section class="home-panel mvp-race-panel" aria-labelledby="mvp-race-heading" data-testid="home-mvp-race">
     <div class="home-panel-head">
       <div>
-        <span class="home-eyebrow">BFA Records</span>
-        <h2 id="record-watch-heading">Record Watch</h2>
-        <p>All-time team, matchup, and player scoring marks.</p>
+        <span class="home-eyebrow">{seasonLabel ? `Season ${seasonLabel}` : 'Current Season'}</span>
+        <h2 id="mvp-race-heading">MVP Race</h2>
+        <p>Regular-season leaders by selected-starter points.</p>
       </div>
+      {#if !insightsLoading && mvpRace?.throughWeek > 0}
+        <span class="mvp-race-through">{mvpRace.regularSeasonComplete ? 'Final' : `Through Week ${mvpRace.throughWeek}`}</span>
+      {/if}
     </div>
 
     {#if insightsLoading}
-      <SkeletonLoader variant="row" count={3} />
-    {:else if recordWatch?.allTimeBest || recordWatch?.biggestWin || recordWatch?.closestMatchup || recordWatch?.highestScoringMatchup || recordWatch?.highestPlayerScore}
-      <div class="record-watch-grid">
-        {#if recordWatch.allTimeBest}
-          <article class="record-watch-card">
-            <span class="spotlight-kicker">Highest Team Score</span>
-            <strong class="record-watch-value">{formatScore(recordWatch.allTimeBest.points)} <small>PTS</small></strong>
-            <div class="record-watch-record">
-              {#if recordWatch.allTimeBest.avatar}
-                <img src={recordWatch.allTimeBest.avatar} alt="" loading="lazy" />
-              {:else}
-                <span class="home-team-mark">{teamInitials(recordWatch.allTimeBest.teamName)}</span>
-              {/if}
-              <div>
-                <strong>{recordWatch.allTimeBest.teamName}</strong>
-                <small>{recordWatch.allTimeBest.season} · Week {recordWatch.allTimeBest.week} · {recordWatch.allTimeBest.phase}</small>
-              </div>
-            </div>
-          </article>
-        {/if}
-
-        {#if recordWatch.biggestWin}
-          <article class="record-watch-card">
-            <span class="spotlight-kicker">Biggest Win</span>
-            <strong class="record-watch-value">{formatScore(recordWatch.biggestWin.margin)} <small>PTS</small></strong>
-            <div class="record-matchup-line">
-              <span>{recordWatch.biggestWin.winner.name}</span>
-              <strong>{formatScore(recordWatch.biggestWin.winner.points)}</strong>
-            </div>
-            <div class="record-matchup-line">
-              <span>{recordWatch.biggestWin.loser.name}</span>
-              <strong>{formatScore(recordWatch.biggestWin.loser.points)}</strong>
-            </div>
-            <small class="record-watch-meta">{recordWatch.biggestWin.season} · Week {recordWatch.biggestWin.week} · {recordWatch.biggestWin.phase}</small>
-          </article>
-        {/if}
-
-        {#if recordWatch.closestMatchup}
-          <article class="record-watch-card">
-            <span class="spotlight-kicker">Closest Matchup</span>
-            <strong class="record-watch-value">{formatScore(recordWatch.closestMatchup.margin)} <small>PTS</small></strong>
-            <div class="record-matchup-line">
-              <span>{recordWatch.closestMatchup.teamA.name}</span>
-              <strong>{formatScore(recordWatch.closestMatchup.teamA.points)}</strong>
-            </div>
-            <div class="record-matchup-line">
-              <span>{recordWatch.closestMatchup.teamB.name}</span>
-              <strong>{formatScore(recordWatch.closestMatchup.teamB.points)}</strong>
-            </div>
-            <small class="record-watch-meta">{recordWatch.closestMatchup.season} · Week {recordWatch.closestMatchup.week} · {recordWatch.closestMatchup.phase}</small>
-          </article>
-        {/if}
-
-        {#if recordWatch.highestScoringMatchup}
-          <article class="record-watch-card">
-            <span class="spotlight-kicker">Highest Combined Matchup</span>
-            <strong class="record-watch-value">{formatScore(recordWatch.highestScoringMatchup.totalPoints)} <small>PTS</small></strong>
-            <div class="record-matchup-line">
-              <span>{recordWatch.highestScoringMatchup.teamA.name}</span>
-              <strong>{formatScore(recordWatch.highestScoringMatchup.teamA.points)}</strong>
-            </div>
-            <div class="record-matchup-line">
-              <span>{recordWatch.highestScoringMatchup.teamB.name}</span>
-              <strong>{formatScore(recordWatch.highestScoringMatchup.teamB.points)}</strong>
-            </div>
-            <small class="record-watch-meta">{recordWatch.highestScoringMatchup.season} · Week {recordWatch.highestScoringMatchup.week} · {recordWatch.highestScoringMatchup.phase}</small>
-          </article>
-        {/if}
-
-        {#if recordWatch.highestPlayerScore}
-          <article class="record-watch-card">
-            <span class="spotlight-kicker">Highest Player Week</span>
-            <strong class="record-watch-value">{formatScore(recordWatch.highestPlayerScore.points)} <small>PTS</small></strong>
-            <div class="record-watch-record">
-              <img src={getHeadshot(recordWatch.highestPlayerScore.playerId)} alt="" loading="lazy" on:error={(e) => (e.currentTarget.style.visibility = 'hidden')} />
-              <div>
-                <strong>{getPlayerName(playersMap[recordWatch.highestPlayerScore.playerId], recordWatch.highestPlayerScore.playerId)}</strong>
-                <small>{recordWatch.highestPlayerScore.teamName}</small>
-                <small>{recordWatch.highestPlayerScore.season} · Week {recordWatch.highestPlayerScore.week} · {recordWatch.highestPlayerScore.phase}</small>
-              </div>
-            </div>
-          </article>
-        {/if}
-      </div>
-
-      {#if recordWatch.currentSeasonBest}
-        <div class="record-chase">
-          <div class="record-chase-heading">
-            <span>{recordWatch.currentSeasonBest.season} Best Team Score</span>
-            <strong>{formatScore(recordWatch.currentSeasonBest.points)} pts</strong>
-          </div>
-          <div class="record-progress" aria-label="Current season best compared with the all-time team score record">
-            <span style={`width: ${Math.min(100, (recordWatch.currentSeasonBest.points / recordWatch.allTimeBest.points) * 100)}%`}></span>
-          </div>
-          <small>
-            {#if recordWatch.pointsToRecord === 0}
-              The current season has matched the BFA team score record.
-            {:else}
-              {formatScore(recordWatch.pointsToRecord)} points away from the BFA team score record.
-            {/if}
-          </small>
-        </div>
-      {:else}
-        <div class="home-empty compact-empty">No complete team-score week is available for this season yet.</div>
-      {/if}
+      <SkeletonLoader variant="row" count={5} />
     {:else if insightsError}
-      <div class="home-empty">BFA scoring records are unavailable right now.</div>
+      <div class="home-empty">The current-season MVP race is unavailable right now.</div>
+    {:else if mvpRace?.players?.length}
+      <ol class="mvp-race-list">
+        {#each mvpRace.players as player (player.playerId)}
+          <li class="mvp-race-row" class:leader={player.rank === 1}>
+            <span class="mvp-race-rank">{player.rank}</span>
+            <img
+              class="mvp-race-headshot"
+              src={getHeadshot(player.playerId)}
+              alt=""
+              loading="lazy"
+              on:error={(e) => (e.currentTarget.style.visibility = 'hidden')}
+            />
+            <div class="mvp-race-player">
+              <strong>{getPlayerName(playersMap[player.playerId], player.playerId)}</strong>
+              <span>
+                {#if player.avatar}
+                  <img class="mvp-race-team-avatar" src={player.avatar} alt="" loading="lazy" />
+                {/if}
+                {player.teamName}
+              </span>
+            </div>
+            <div class="mvp-race-points">
+              <strong>{formatScore(player.points)}</strong>
+              <small>PTS</small>
+            </div>
+          </li>
+        {/each}
+      </ol>
+      <p class="mvp-race-note">
+        {#if mvpRace.regularSeasonComplete}
+          Final regular-season totals.
+        {:else if mvpRace.throughWeek > 0}
+          Totals include completed regular-season weeks only.
+        {:else}
+          Waiting for completed regular-season scoring.
+        {/if}
+      </p>
     {:else}
-      <div class="home-empty">No completed scoring records are available yet.</div>
+      <div class="home-empty">Player scoring will appear once completed regular-season snapshots are available.</div>
     {/if}
   </section>
 </section>
 
+
+<section class="home-history-section"
 
 <section class="home-history-section" aria-labelledby="bfa-history-heading" data-testid="home-bfa-history">
   <div class="home-panel">
@@ -1800,11 +1734,10 @@
   .activity-column {
     min-width: 0;
     margin: 0;
-    padding: .1rem 0 0 .95rem;
-    border: 0;
-    border-left: 1px solid var(--border-subtle);
-    border-radius: 0;
-    background: transparent;
+    padding: .78rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--r-sm);
+    background: var(--surface-1);
   }
   .activity-column .section-head { margin-bottom: .65rem; gap: .45rem; }
   .activity-column .section-title { font-size: clamp(1.35rem, 2vw, 1.75rem); }
@@ -2070,6 +2003,109 @@
     .home-dashboard-main .home-panel-head h2 { font-size: 1.18rem; }
     .record-watch-grid { grid-template-columns: minmax(0, 1fr); }
     .history-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  /* MVP leaderboard and matching League Activity panel. */
+  .mvp-race-panel { align-self: stretch; }
+  .mvp-race-through {
+    flex: 0 0 auto;
+    color: var(--text-tertiary);
+    font-size: .62rem;
+    font-weight: 750;
+    white-space: nowrap;
+    padding-top: .12rem;
+  }
+  .mvp-race-list {
+    list-style: none;
+    display: grid;
+    gap: .28rem;
+    margin: 0;
+    padding: 0;
+  }
+  .mvp-race-row {
+    display: grid;
+    grid-template-columns: 19px 38px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .55rem;
+    min-width: 0;
+    padding: .42rem .45rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--r-sm);
+    background: var(--surface-2);
+  }
+  .mvp-race-row.leader {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--border-subtle));
+    background: var(--accent-soft);
+  }
+  .mvp-race-rank {
+    color: var(--text-tertiary);
+    font-size: .72rem;
+    font-weight: 850;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .mvp-race-headshot {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--surface-1);
+  }
+  .mvp-race-player { min-width: 0; display: flex; flex-direction: column; gap: .16rem; }
+  .mvp-race-player > strong {
+    min-width: 0;
+    color: var(--text-primary);
+    font-family: var(--font-display);
+    font-size: .82rem;
+    line-height: 1.08;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+  .mvp-race-player > span {
+    display: flex;
+    align-items: center;
+    gap: .28rem;
+    min-width: 0;
+    color: var(--text-tertiary);
+    font-size: .59rem;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+  .mvp-race-team-avatar { width: 16px; height: 16px; border-radius: 50%; object-fit: cover; flex: 0 0 auto; }
+  .mvp-race-points { text-align: right; white-space: nowrap; }
+  .mvp-race-points strong {
+    display: block;
+    color: var(--text-primary);
+    font-size: .9rem;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .mvp-race-points small { color: var(--text-tertiary); font-size: .53rem; font-weight: 800; }
+  .mvp-race-note { margin: .45rem 0 0; color: var(--text-tertiary); font-size: .58rem; line-height: 1.35; }
+
+  .activity-column { padding: .78rem; }
+  .activity-column .section-head { margin-bottom: .55rem; }
+  .activity-column .section-title { font-size: clamp(1.25rem, 1.8vw, 1.55rem); }
+  .activity-column .section-description { font-size: .68rem; }
+  .activity-column .activity-filters { margin-bottom: .45rem; }
+  .activity-column .activity-card { padding: .58rem 0; }
+  .activity-column .activity-list { gap: 0; }
+
+  @media (max-width: 1050px) {
+    .activity-column {
+      margin-top: .1rem;
+      padding: .78rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--r-sm);
+    }
+  }
+  @media (max-width: 480px) {
+    .mvp-race-row { grid-template-columns: 17px 34px minmax(0, 1fr) auto; gap: .4rem; padding: .38rem; }
+    .mvp-race-headshot { width: 34px; height: 34px; }
+    .mvp-race-player > strong { font-size: .74rem; }
+    .mvp-race-player > span { font-size: .55rem; }
+    .mvp-race-points strong { font-size: .82rem; }
+    .activity-column { padding: .68rem; }
   }
 
 </style>
