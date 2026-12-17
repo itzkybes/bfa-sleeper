@@ -138,28 +138,56 @@ test('historical records include player and matchup scorelines while excluding T
   assert.equal(watch.highestScoringMatchup.totalPoints, 550);
 });
 
-test('same-week history shows the highest combined matchup score for each prior season', () => {
+test('same-week history shows each prior season high-scoring and closest matchups', () => {
   const historicalMatchups = [
     {
-      key: '2025-8-1', season: '2025', week: 8, totalPoints: 510,
+      key: '2025-8-1', season: '2025', week: 8, totalPoints: 510, margin: 10,
       teamA: { name: 'One', points: 260 }, teamB: { name: 'Two', points: 250 }
     },
     {
-      key: '2025-8-2', season: '2025', week: 8, totalPoints: 540,
+      key: '2025-8-2', season: '2025', week: 8, totalPoints: 540, margin: 60,
       teamA: { name: 'Three', points: 300 }, teamB: { name: 'Four', points: 240 }
     },
     {
-      key: '2024-8-1', season: '2024', week: 8, totalPoints: 500,
-      teamA: { name: 'Five', points: 255 }, teamB: { name: 'Six', points: 245 }
+      key: '2025-8-3', season: '2025', week: 8, totalPoints: 500, margin: 2,
+      teamA: { name: 'Five', points: 251 }, teamB: { name: 'Six', points: 249 }
     },
     {
-      key: '2024-7-1', season: '2024', week: 7, totalPoints: 600,
-      teamA: { name: 'Seven', points: 300 }, teamB: { name: 'Eight', points: 300 }
+      key: '2024-8-1', season: '2024', week: 8, totalPoints: 500, margin: 10,
+      teamA: { name: 'Seven', points: 255 }, teamB: { name: 'Eight', points: 245 }
+    },
+    {
+      key: '2024-8-2', season: '2024', week: 8, totalPoints: 490, margin: 4,
+      teamA: { name: 'Nine', points: 247 }, teamB: { name: 'Ten', points: 243 }
+    },
+    {
+      key: '2024-7-1', season: '2024', week: 7, totalPoints: 600, margin: 0,
+      teamA: { name: 'Eleven', points: 300 }, teamB: { name: 'Twelve', points: 300 }
     }
   ];
   const history = buildSameWeekHistory([], 8, '2026', historicalMatchups);
-  assert.deepEqual(history.map((row) => [row.season, row.totalPoints]), [
-    ['2025', 540],
-    ['2024', 500]
-  ]);
+  assert.deepEqual(
+    history.map((row) => [
+      row.season,
+      row.highestScoring.totalPoints,
+      row.closestGame.margin
+    ]),
+    [
+      ['2025', 540, 2],
+      ['2024', 500, 4]
+    ]
+  );
+});
+
+test('same-week history fallback keeps prior season highs when matchup rows are missing', () => {
+  const scores = [
+    { season: '2025', week: 8, points: 280 },
+    { season: '2025', week: 8, points: 290 },
+    { season: '2024', week: 8, points: 300 }
+  ];
+  const history = buildSameWeekHistory(scores, 8, '2026');
+  assert.deepEqual(
+    history.map((row) => [row.season, row.fallback.points]),
+    [['2025', 290], ['2024', 300]]
+  );
 });
