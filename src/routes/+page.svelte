@@ -615,7 +615,7 @@
   <SectionHeader
     eyebrow="League Activity"
     title="League Activity"
-    description="Trades, waiver claims, and free-agent moves from around the league."
+    description="The latest trades, claims, and roster moves."
     titleId="activity-h"
     meta={!transactionsLoading && visibleTransactions.length ? `${visibleTransactions.length} latest moves` : ''}
   />
@@ -907,9 +907,9 @@
   <div class="home-panel">
     <div class="home-panel-head">
       <div>
-        <span class="home-eyebrow">BFA Almanac · Fantasy Week {previousWeek ?? '—'}</span>
+        <span class="home-eyebrow">Fantasy Week {previousWeek ?? '—'}</span>
         <h2 id="bfa-history-heading">This Week in BFA History</h2>
-        <p>The highest-scoring matchup from this fantasy week in earlier BFA seasons.</p>
+        <p>The biggest scoring game and closest finish from this week in past seasons.</p>
       </div>
     </div>
 
@@ -920,40 +920,65 @@
         {#each historyRows as row (row.key)}
           <article class="history-card">
             <span class="history-season">{row.season} Season</span>
-            {#if row.teamA && row.teamB}
-              <div class="history-matchup">
-                <div class="history-score-row">
-                  {#if row.teamA.avatar}
-                    <img src={row.teamA.avatar} alt="" loading="lazy" />
-                  {:else}
-                    <span class="home-team-mark compact">{teamInitials(row.teamA.name)}</span>
-                  {/if}
-                  <strong>{row.teamA.name}</strong>
-                  <b>{formatScore(row.teamA.points)}</b>
+            {#if row.highestScoring}
+              <div class="history-game">
+                <div class="history-game-head">
+                  <span>Highest scoring</span>
+                  <strong>{formatScore(row.highestScoring.totalPoints)} combined</strong>
                 </div>
                 <div class="history-score-row">
-                  {#if row.teamB.avatar}
-                    <img src={row.teamB.avatar} alt="" loading="lazy" />
+                  {#if row.highestScoring.teamA.avatar}
+                    <img src={row.highestScoring.teamA.avatar} alt="" loading="lazy" />
                   {:else}
-                    <span class="home-team-mark compact">{teamInitials(row.teamB.name)}</span>
+                    <span class="home-team-mark compact">{teamInitials(row.highestScoring.teamA.name)}</span>
                   {/if}
-                  <strong>{row.teamB.name}</strong>
-                  <b>{formatScore(row.teamB.points)}</b>
+                  <strong>{row.highestScoring.teamA.name}</strong>
+                  <b>{formatScore(row.highestScoring.teamA.points)}</b>
                 </div>
+                <div class="history-score-row">
+                  {#if row.highestScoring.teamB.avatar}
+                    <img src={row.highestScoring.teamB.avatar} alt="" loading="lazy" />
+                  {:else}
+                    <span class="home-team-mark compact">{teamInitials(row.highestScoring.teamB.name)}</span>
+                  {/if}
+                  <strong>{row.highestScoring.teamB.name}</strong>
+                  <b>{formatScore(row.highestScoring.teamB.points)}</b>
+                </div>
+                <small class="history-game-meta">Week {row.highestScoring.week} · {row.highestScoring.phase}</small>
               </div>
-              <div class="history-total">Combined {formatScore(row.totalPoints)} PTS</div>
-              <span class="history-detail">Week {row.week} · {row.phase}</span>
-            {:else}
-              <div class="history-team">
-                {#if row.avatar}
-                  <img src={row.avatar} alt="" loading="lazy" />
-                {:else}
-                  <span class="home-team-mark compact">{teamInitials(row.teamName)}</span>
-                {/if}
-                <strong>{row.teamName}</strong>
+            {/if}
+            {#if row.closestGame}
+              <div class="history-game closest-history-game">
+                <div class="history-game-head">
+                  <span>Closest finish</span>
+                  <strong>{formatScore(row.closestGame.margin)} point margin</strong>
+                </div>
+                <div class="history-score-row">
+                  {#if row.closestGame.teamA.avatar}
+                    <img src={row.closestGame.teamA.avatar} alt="" loading="lazy" />
+                  {:else}
+                    <span class="home-team-mark compact">{teamInitials(row.closestGame.teamA.name)}</span>
+                  {/if}
+                  <strong>{row.closestGame.teamA.name}</strong>
+                  <b>{formatScore(row.closestGame.teamA.points)}</b>
+                </div>
+                <div class="history-score-row">
+                  {#if row.closestGame.teamB.avatar}
+                    <img src={row.closestGame.teamB.avatar} alt="" loading="lazy" />
+                  {:else}
+                    <span class="home-team-mark compact">{teamInitials(row.closestGame.teamB.name)}</span>
+                  {/if}
+                  <strong>{row.closestGame.teamB.name}</strong>
+                  <b>{formatScore(row.closestGame.teamB.points)}</b>
+                </div>
+                <small class="history-game-meta">Week {row.closestGame.week} · {row.closestGame.phase}</small>
               </div>
-              <div class="history-score">{formatScore(row.points)} <small>PTS</small></div>
-              <span class="history-detail">Week {row.week} · {row.phase}</span>
+            {/if}
+            {#if row.fallback}
+              <div class="history-fallback">
+                <strong>{row.fallback.teamName}</strong>
+                <span>{formatScore(row.fallback.points)} pts · Week {row.fallback.week}</span>
+              </div>
             {/if}
           </article>
         {/each}
@@ -1609,4 +1634,157 @@
     }
     .activity-filters button { flex: 0 0 auto; }
   }
+
+  /* Compact homepage layout: keep the same information with less vertical weight. */
+  .home-overview-grid,
+  .home-insights-grid {
+    gap: .75rem;
+    margin-top: 1.15rem;
+    margin-bottom: 1.15rem;
+  }
+  .home-panel { padding: .9rem; }
+  .home-panel-head { gap: .75rem; margin-bottom: .75rem; }
+  .home-eyebrow { font-size: .59rem; margin-bottom: .22rem; letter-spacing: .12em; }
+  .home-panel-head h2 { font-size: clamp(1.2rem, 2.2vw, 1.65rem); }
+  .home-panel-head p { margin-top: .3rem; font-size: .74rem; line-height: 1.35; }
+  .home-panel-link { font-size: .68rem; padding-top: .18rem; }
+  .home-empty { padding: .9rem .7rem; font-size: .76rem; }
+  .previous-matchup-grid { gap: .5rem; }
+  .previous-matchup-card { padding: .58rem .65rem; }
+  .previous-matchup-card-head { margin-bottom: .3rem; font-size: .57rem; }
+  .previous-matchup-team { grid-template-columns: 25px minmax(0, 1fr) auto; gap: .4rem; padding: .23rem 0; }
+  .previous-matchup-team img, .previous-matchup-team .home-team-mark { width: 24px; height: 24px; }
+  .previous-team-name { font-size: .7rem; }
+  .previous-team-score { font-size: .74rem; }
+  .picture-group + .picture-group { margin-top: .6rem; padding-top: .55rem; }
+  .picture-group-head { padding-bottom: .28rem; font-size: .66rem; }
+  .seed-row { grid-template-columns: 18px 22px minmax(0, 1fr) auto; gap: .35rem; padding: .2rem 0; }
+  .seed-row img, .seed-row .home-team-mark.compact { width: 21px; height: 21px; }
+  .seed-team strong { font-size: .66rem; }
+  .seed-team small, .seed-points { font-size: .59rem; }
+  .spotlight-player { grid-template-columns: 54px minmax(0, 1fr) auto; gap: .6rem; padding: .62rem; }
+  .spotlight-player > img { width: 54px; height: 54px; }
+  .spotlight-kicker { font-size: .56rem; }
+  .spotlight-player-info strong { font-size: .98rem; }
+  .spotlight-player-info small, .spotlight-player-points small { font-size: .62rem; }
+  .spotlight-player-points strong { font-size: 1.02rem; }
+  .spotlight-feature-row { gap: .25rem .5rem; padding: .55rem .1rem .45rem; font-size: .7rem; }
+  .spotlight-stats { gap: .45rem; margin-top: .5rem; }
+  .spotlight-stat { padding: .55rem; gap: .1rem; }
+  .spotlight-stat span { font-size: .55rem; }
+  .spotlight-stat strong { font-size: .92rem; }
+  .spotlight-stat small { font-size: .61rem; line-height: 1.25; }
+  .record-watch-grid { gap: .45rem; }
+  .record-watch-card { padding: .58rem; }
+  .record-watch-value { margin: .12rem 0 .35rem; font-size: 1.18rem; }
+  .record-watch-record { gap: .42rem; }
+  .record-watch-record img { width: 30px; height: 30px; }
+  .record-watch-record strong { font-size: .69rem; }
+  .record-watch-record small { font-size: .59rem; }
+  .record-matchup-line { padding: .14rem 0; font-size: .61rem; }
+  .record-watch-meta { margin-top: .3rem; font-size: .57rem; }
+  .record-chase { padding: .6rem .1rem 0; }
+  .record-chase-heading { font-size: .63rem; }
+  .record-chase > small { font-size: .59rem; }
+  .home-history-section { margin-bottom: 2rem; }
+  .history-grid { gap: .55rem; }
+  .history-card { padding: .6rem; }
+  .history-season { font-size: .58rem; }
+  .history-game { margin-top: .45rem; padding-top: .42rem; border-top: 1px solid var(--border-subtle); }
+  .history-game-head { display: flex; justify-content: space-between; align-items: center; gap: .35rem; margin-bottom: .22rem; }
+  .history-game-head span { color: var(--accent); font-size: .55rem; font-weight: 850; letter-spacing: .07em; text-transform: uppercase; }
+  .history-game-head strong { color: var(--text-tertiary); font-size: .56rem; white-space: nowrap; }
+  .history-score-row { grid-template-columns: 20px minmax(0, 1fr) auto; gap: .32rem; margin-top: .14rem; }
+  .history-score-row img, .history-score-row .home-team-mark { width: 20px; height: 20px; }
+  .history-score-row strong { font-size: .61rem; }
+  .history-score-row b { font-size: .63rem; }
+  .history-game-meta { display: block; margin-top: .18rem; color: var(--text-tertiary); font-size: .54rem; }
+
+  /* League activity: compact horizontal transaction cards with cleaner team lanes. */
+  .activity-section { padding-top: 1.5rem; padding-bottom: 2rem; }
+  .activity-section .section-head { margin-bottom: .75rem; gap: .65rem; }
+  .activity-section .section-title { font-size: clamp(1.55rem, 3vw, 2.25rem); }
+  .activity-section .section-description { margin-top: .2rem; font-size: .78rem; }
+  .activity-filters { gap: .35rem; margin-bottom: .7rem; }
+  .activity-filters button { padding: .36rem .65rem; font-size: .69rem; }
+  .filter-count { min-width: 1.05rem; height: 1.05rem; font-size: .59rem; }
+  .activity-list { grid-template-columns: 1fr; gap: .55rem; }
+  .activity-card {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    align-items: stretch;
+    gap: .7rem;
+    padding: .65rem .75rem;
+    border-radius: 7px;
+  }
+  .activity-card-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: .38rem;
+    margin: 0;
+    padding: .1rem .65rem .1rem 0;
+    border: 0;
+    border-right: 1px solid var(--border-subtle);
+  }
+  .activity-tags { gap: .3rem; }
+  .activity-type { padding: .22rem .46rem; font-size: .58rem; }
+  .activity-week, .activity-when { font-size: .62rem; }
+  .activity-sides { gap: .45rem; }
+  .activity-sides.multi-side { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; }
+  .activity-side {
+    display: grid;
+    grid-template-columns: minmax(110px, .72fr) minmax(0, 1.28fr);
+    align-items: center;
+    gap: .5rem;
+  }
+  .activity-team { gap: .42rem; }
+  .activity-avatar { width: 30px; height: 30px; }
+  .activity-team-name { font-size: .78rem; line-height: 1.05; }
+  .activity-owner { font-size: .6rem; margin-top: .08rem; }
+  .activity-details { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .3rem; }
+  .activity-detail-group { padding: .36rem .42rem; gap: .2rem; border: 1px solid var(--border-subtle); }
+  .detail-label { font-size: .52rem; letter-spacing: .08em; }
+  .activity-player { gap: .3rem; }
+  .activity-player img { width: 22px; height: 22px; }
+  .activity-player span { font-size: .64rem; line-height: 1.1; }
+  .activity-player small { font-size: .54rem; margin-top: .05rem; }
+  .activity-asset, .activity-no-details { font-size: .61rem; }
+  .activity-swap { font-size: 1rem; padding: 0 .05rem; }
+
+  @media (max-width: 980px) {
+    .activity-card { grid-template-columns: 100px minmax(0, 1fr); }
+    .activity-side { grid-template-columns: 1fr; align-content: start; }
+  }
+  @media (max-width: 720px) {
+    .home-panel { padding: .78rem; }
+    .activity-card { grid-template-columns: 1fr; gap: .45rem; }
+    .activity-card-head {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 0 .4rem;
+      border-right: 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .activity-sides.multi-side { grid-template-columns: 1fr; gap: .35rem; }
+    .activity-side { grid-template-columns: minmax(100px, .7fr) minmax(0, 1.3fr); }
+    .activity-swap { transform: rotate(90deg); justify-self: center; }
+    .history-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 480px) {
+    .hero { padding: 1.65rem 0 1.8rem; }
+    .hero-title { font-size: clamp(2rem, 9vw, 2.7rem); }
+    .hero-sub { font-size: .83rem; margin-bottom: .85rem; }
+    .rando { padding: .85rem; }
+    .rando-label { margin-bottom: .5rem; }
+    .rando-headshot { width: 60px; height: 60px; }
+    .rando-name { font-size: 1.15rem; }
+    .rando-actions { margin-top: .6rem; }
+    .history-grid { grid-template-columns: 1fr; }
+    .activity-side { grid-template-columns: 1fr; gap: .35rem; }
+    .activity-details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
 </style>
