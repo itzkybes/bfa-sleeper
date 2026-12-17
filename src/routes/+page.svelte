@@ -1892,4 +1892,184 @@
     .activity-column .activity-details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 
+  /* Consistent dashboard sizing with less unused space. */
+  .home-dashboard-layout {
+    grid-template-columns: minmax(0, 1.75fr) minmax(300px, .9fr);
+    gap: .85rem;
+    margin-top: .85rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .home-dashboard-main > .home-overview-grid,
+  .home-dashboard-main > .home-insights-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: .65rem;
+    margin-bottom: .65rem;
+  }
+
+  .home-dashboard-main .home-panel {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    padding: .78rem;
+  }
+
+  .home-dashboard-main .home-panel-head {
+    min-height: 3.35rem;
+    gap: .55rem;
+    margin-bottom: .6rem;
+  }
+
+  .home-dashboard-main .home-panel-head h2 {
+    font-size: clamp(1.1rem, 1.8vw, 1.45rem);
+    line-height: 1.05;
+  }
+
+  .home-dashboard-main .home-panel-head p {
+    margin-top: .22rem;
+    font-size: .68rem;
+  }
+
+  .previous-matchup-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    gap: .38rem;
+  }
+
+  .previous-matchup-card {
+    padding: .45rem .5rem;
+  }
+
+  .previous-matchup-card-head {
+    margin-bottom: .18rem;
+    font-size: .53rem;
+  }
+
+  .previous-matchup-team {
+    grid-template-columns: 21px minmax(0, 1fr) auto;
+    gap: .32rem;
+    padding: .14rem 0;
+  }
+
+  .previous-matchup-team img,
+  .previous-matchup-team .home-team-mark {
+    width: 20px;
+    height: 20px;
+  }
+
+  .previous-team-name { font-size: .64rem; }
+  .previous-team-score { font-size: .68rem; }
+
+  .playoff-picture-panel .picture-group {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    gap: .04rem .45rem;
+  }
+
+  .playoff-picture-panel .picture-group-head {
+    grid-column: 1 / -1;
+    padding-bottom: .24rem;
+    font-size: .64rem;
+  }
+
+  .playoff-picture-panel .picture-group + .picture-group {
+    margin-top: .4rem;
+    padding-top: .38rem;
+  }
+
+  .playoff-picture-panel .seed-row {
+    grid-template-columns: 16px 19px minmax(0, 1fr) auto;
+    gap: .25rem;
+    padding: .14rem 0;
+  }
+
+  .playoff-picture-panel .seed-row img,
+  .playoff-picture-panel .seed-row .home-team-mark.compact {
+    width: 19px;
+    height: 19px;
+  }
+
+  .playoff-picture-panel .seed-team strong { font-size: .62rem; }
+  .playoff-picture-panel .seed-team small,
+  .playoff-picture-panel .seed-points { font-size: .55rem; }
+
+  .record-watch-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+    gap: .38rem;
+  }
+
+  .record-watch-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 6.5rem;
+    padding: .5rem;
+  }
+
+  .record-watch-card .spotlight-kicker {
+    font-size: .5rem;
+    letter-spacing: .075em;
+  }
+
+  .record-watch-value {
+    margin: .12rem 0 .32rem;
+    font-size: 1.05rem;
+  }
+
+  .record-watch-record { gap: .35rem; }
+  .record-watch-record img { width: 26px; height: 26px; }
+  .record-watch-record strong { font-size: .63rem; }
+  .record-watch-record small { font-size: .53rem; }
+  .record-matchup-line { gap: .3rem; padding: .12rem 0; font-size: .57rem; }
+  .record-watch-meta { margin-top: auto; padding-top: .22rem; font-size: .52rem; }
+  .record-chase { padding: .5rem .1rem 0; }
+  .record-chase-heading { font-size: .62rem; }
+  .record-chase > small { font-size: .59rem; }
+
+  .home-history-section { margin-top: 0; }
+  .home-dashboard-main .home-history-section > .home-panel { padding: .78rem; }
+  .history-grid {
+    grid-auto-rows: 1fr;
+    align-items: stretch;
+    gap: .55rem;
+  }
+  .history-card {
+    height: 100%;
+    padding: .65rem;
+  }
+
+  @media (max-width: 1050px) {
+    .home-dashboard-layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: .75rem;
+    }
+    .activity-column { padding-top: .75rem; }
+  }
+
+  @media (max-width: 720px) {
+    .home-dashboard-layout { gap: .7rem; }
+    .home-dashboard-main > .home-overview-grid,
+    .home-dashboard-main > .home-insights-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: .6rem;
+      margin-bottom: .6rem;
+    }
+    .home-dashboard-main .home-panel { height: auto; padding: .75rem; }
+    .home-dashboard-main .home-panel-head { min-height: 0; }
+    .playoff-picture-panel .picture-group { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .record-watch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .history-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 480px) {
+    .home-dashboard-layout { margin-top: .65rem; }
+    .home-dashboard-main .home-panel { padding: .68rem; }
+    .home-dashboard-main .home-panel-head h2 { font-size: 1.18rem; }
+    .record-watch-grid { grid-template-columns: minmax(0, 1fr); }
+    .history-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+
 </style>
