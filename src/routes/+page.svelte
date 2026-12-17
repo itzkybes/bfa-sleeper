@@ -2151,4 +2151,95 @@
       grid-template-columns: 18px 22px minmax(0, 1fr) auto;
     }
   }
+
+
+  /* Keep overview panels at their natural height. The long playoff list
+     must not stretch or squeeze its neighboring panels. */
+  .home-dashboard-main > .home-overview-grid,
+  .home-dashboard-main > .home-insights-grid {
+    align-items: start;
+  }
+
+  .home-dashboard-main .home-panel {
+    height: auto;
+    min-height: 0;
+  }
+
+  .home-dashboard-main .home-panel-head {
+    min-height: 0;
+    margin-bottom: .5rem;
+  }
+
+  .home-overview-side {
+    align-self: start;
+    min-width: 0;
+  }
+
+  .home-overview-side > .home-panel {
+    flex: 0 0 auto;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  .playoff-picture-panel,
+  .playoff-picture-panel .picture-group {
+    min-width: 0;
+    overflow: visible;
+  }
+
+  .playoff-picture-panel .picture-group {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: .08rem;
+  }
+
+  .playoff-picture-panel .seed-row {
+    grid-template-columns: 18px 22px minmax(0, 1fr) auto;
+    align-items: center;
+    min-width: 0;
+    gap: .35rem;
+    padding: .24rem 0;
+  }
+
+  .playoff-picture-panel .seed-team {
+    min-width: 0;
+  }
+
+  .playoff-picture-panel .seed-team strong {
+    display: block;
+    min-width: 0;
+    line-height: 1.18;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .playoff-picture-panel .seed-points {
+    justify-self: end;
+    white-space: nowrap;
+    font-size: .58rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .home-dashboard-main > .home-insights-grid .home-panel {
+    height: auto;
+  }
+
+  @media (max-width: 720px) {
+    .home-dashboard-main > .home-overview-grid {
+      align-items: start;
+    }
+
+    .home-overview-side > .home-panel {
+      width: 100%;
+    }
+
+    .playoff-picture-panel .picture-group {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .playoff-picture-panel .seed-row {
+      grid-template-columns: 18px 22px minmax(0, 1fr) auto;
+    }
+  }
+
 </style>
