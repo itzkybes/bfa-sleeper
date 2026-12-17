@@ -328,9 +328,8 @@ export function buildRecordWatch(teamWeekScores = [], currentSeason = null, hist
 }
 
 /**
- * Show the highest combined-score matchup from each previous season for the
- * selected fantasy week. The optional fallback preserves compatibility with
- * older snapshots that have team scores but no usable head-to-head rows.
+ * Return two useful history notes for the selected fantasy week in every
+ * prior season: the highest combined score and the closest finish.
  */
 export function buildSameWeekHistory(teamWeekScores = [], week = null, currentSeason = null, historicalMatchups = []) {
   const targetWeek = Number(week);
@@ -343,16 +342,23 @@ export function buildSameWeekHistory(teamWeekScores = [], week = null, currentSe
       String(row.season) === String(currentSeason)
     ) continue;
     const key = String(row.season);
-    const prior = matchupsBySeason.get(key);
-    if (!prior || Number(row.totalPoints) > Number(prior.totalPoints)) {
-      matchupsBySeason.set(key, row);
-    }
+    if (!matchupsBySeason.has(key)) matchupsBySeason.set(key, []);
+    matchupsBySeason.get(key).push(row);
   }
 
   if (matchupsBySeason.size) {
-    return [...matchupsBySeason.values()].sort(
-      (a, b) => Number(b.season) - Number(a.season)
-    );
+    return [...matchupsBySeason.entries()]
+      .map(([season, matchups]) => ({
+        key: season + '-' + targetWeek,
+        season,
+        highestScoring: matchups.slice().sort(
+          (a, b) => b.totalPoints - a.totalPoints || b.margin - a.margin
+        )[0] || null,
+        closestGame: matchups.slice().sort(
+          (a, b) => a.margin - b.margin || b.totalPoints - a.totalPoints
+        )[0] || null
+      }))
+      .sort((a, b) => Number(b.season) - Number(a.season));
   }
 
   const olderSeasons = new Map();
@@ -368,7 +374,13 @@ export function buildSameWeekHistory(teamWeekScores = [], week = null, currentSe
     }
   }
 
-  return [...olderSeasons.values()].sort(
-    (a, b) => Number(b.season) - Number(a.season)
-  );
+  return [...olderSeasons.values()]
+    .sort((a, b) => Number(b.season) - Number(a.season))
+    .map((row) => ({
+      key: String(row.season) + '-' + targetWeek,
+      season: row.season,
+      fallback: row,
+      highestScoring: null,
+      closestGame: null
+    }));
 }
