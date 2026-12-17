@@ -756,10 +756,8 @@
             <span>Biggest Win</span>
             <strong>{formatScore(weeklySpotlight.biggestWin.margin)} pts</strong>
             <small>
-              {weeklySpotlight.biggestWin.winner.name}
-              {formatScore(weeklySpotlight.biggestWin.winner.points)} to
-              {weeklySpotlight.biggestWin.loser.name}
-              {formatScore(weeklySpotlight.biggestWin.loser.points)}
+              {weeklySpotlight.biggestWin.winner.name}: {formatScore(weeklySpotlight.biggestWin.winner.points)}
+              · {weeklySpotlight.biggestWin.loser.name}: {formatScore(weeklySpotlight.biggestWin.loser.points)}
             </small>
           </div>
         {/if}
@@ -768,10 +766,8 @@
             <span>Closest Matchup</span>
             <strong>{formatScore(weeklySpotlight.closestMatchup.margin)} pts</strong>
             <small>
-              {weeklySpotlight.closestMatchup.winner.name}
-              {formatScore(weeklySpotlight.closestMatchup.winner.points)} to
-              {weeklySpotlight.closestMatchup.loser.name}
-              {formatScore(weeklySpotlight.closestMatchup.loser.points)}
+              {weeklySpotlight.closestMatchup.winner.name}: {formatScore(weeklySpotlight.closestMatchup.winner.points)}
+              · {weeklySpotlight.closestMatchup.loser.name}: {formatScore(weeklySpotlight.closestMatchup.loser.points)}
             </small>
           </div>
         {/if}
@@ -788,7 +784,7 @@
       <div>
         <span class="home-eyebrow">BFA Records</span>
         <h2 id="record-watch-heading">Record Watch</h2>
-        <p>How this season's best team score compares with the all-time mark.</p>
+        <p>All-time team, matchup, and player scoring marks.</p>
       </div>
       <a class="home-panel-link" href="/records-team">Team Records <span aria-hidden="true">→</span></a>
     </div>
@@ -903,6 +899,7 @@
       <div class="home-empty">BFA scoring records are unavailable right now.</div>
     {:else}
       <div class="home-empty">No completed scoring records are available yet.</div>
+    {/if}
   </section>
 </section>
 
